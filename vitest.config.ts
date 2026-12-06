@@ -1,7 +1,11 @@
-import { configDefaults, defineConfig } from 'vitest/config';
+import { defineConfig } from 'vitest/config';
 
 import { WeightSequencer } from './scripts/shardSequencer';
-import { HEAVY_TEST_FILES, sharedTestConfig } from './vitest.shared';
+import {
+  HEAVY_TEST_FILES,
+  sharedTestConfig,
+  VITEST_TEST_EXCLUDE,
+} from './vitest.shared';
 
 // The fast tier, and the default for `pnpm test`: no campaign-scale files, and
 // the campaign-scale cases inside mixed files skip themselves on VITEST_TIER.
@@ -17,7 +21,7 @@ const shardSequence =
 export default defineConfig({
   test: {
     ...sharedTestConfig('fast'),
-    exclude: [...configDefaults.exclude, ...HEAVY_TEST_FILES],
+    exclude: [...VITEST_TEST_EXCLUDE, ...HEAVY_TEST_FILES],
     ...(shardSequence === undefined ? {} : { sequence: shardSequence }),
   },
 });

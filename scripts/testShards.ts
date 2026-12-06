@@ -4,6 +4,31 @@ import { join, relative } from 'node:path';
 import { HEAVY_TEST_FILES } from '../vitest.shared';
 
 /**
+ * Directory names in Vitest's default `exclude`. A test under one of these
+ * never reaches `pnpm test`, so it is not a shard either.
+ */
+const EXCLUDED_DIRS = new Set([
+  'node_modules',
+  'dist',
+  'cypress',
+  '.idea',
+  '.git',
+  '.cache',
+  '.output',
+  '.temp',
+]);
+
+const EXCLUDED_CONFIG =
+  /^(?:karma|rollup|webpack|vite|vitest|jest|ava|babel|nyc|cypress|tsup|build|eslint|prettier)\.config\.[^/]+$/;
+
+/**
+ * Filename half of `VITEST_TEST_INCLUDE`: `.test` or `.spec`, then an optional
+ * `c` or `m`, then `js`/`ts` with an optional `x`. `foo.test.d.ts` does not
+ * match. Directory and config exclusions follow `VITEST_TEST_EXCLUDE`.
+ */
+const TEST_FILE = /^(?:[^/]+\/)*[^/]+\.(?:test|spec)\.(?:[cm])?[jt]sx?$/;
+
+/**
  * Duration-balanced Vitest shards for CI.
  *
  * Vitest's own `--shard` slices a hash order of filenames. That happens to
@@ -40,20 +65,41 @@ export interface CommittedShardPlan {
 
 const HEAVY_FILES = new Set<string>(HEAVY_TEST_FILES);
 
+export function isVitestTestPath(relativePath: string): boolean {
+  const normalized = relativePath.replaceAll('\\', '/').replace(/^\.\//, '');
+  if (normalized.length === 0 || normalized.startsWith('/')) return false;
+  const segments = normalized.split('/');
+  if (
+    segments.some(
+      (segment) =>
+        segment.length === 0 ||
+        segment === '.' ||
+        segment === '..' ||
+        EXCLUDED_DIRS.has(segment),
+    )
+  ) {
+    return false;
+  }
+  const base = segments[segments.length - 1];
+  if (base === undefined || EXCLUDED_CONFIG.test(base)) return false;
+  return TEST_FILE.test(normalized);
+}
+
 export function discoverTestFiles(root: string): readonly string[] {
-  const testsDir = join(root, 'tests');
   const found: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (EXCLUDED_DIRS.has(entry.name)) continue;
       const path = join(dir, entry.name);
       if (entry.isDirectory()) {
         walk(path);
-      } else if (entry.isFile() && entry.name.endsWith('.test.ts')) {
-        found.push(relative(root, path).replaceAll('\\', '/'));
+      } else if (entry.isFile()) {
+        const rel = relative(root, path).replaceAll('\\', '/');
+        if (isVitestTestPath(rel)) found.push(rel);
       }
     }
   };
-  walk(testsDir);
+  walk(root);
   found.sort();
   return found;
 }

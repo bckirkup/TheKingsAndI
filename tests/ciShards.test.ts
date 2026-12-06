@@ -3,12 +3,18 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
+import { configDefaults } from 'vitest/config';
 
-import { HEAVY_TEST_FILES } from '../vitest.shared';
+import {
+  HEAVY_TEST_FILES,
+  VITEST_TEST_EXCLUDE,
+  VITEST_TEST_INCLUDE,
+} from '../vitest.shared';
 import { compareByWeight } from '../scripts/shardSequencer';
 import {
   discoverTestFiles,
   filesForTier,
+  isVitestTestPath,
   loadCommittedPlan,
   loadShardWeights,
   planAllTiers,
@@ -21,6 +27,29 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('CI test shards', () => {
+  it('uses Vitest include and exclude, including spec and tsx tests', () => {
+    expect(configDefaults.include).toEqual([...VITEST_TEST_INCLUDE]);
+    expect(configDefaults.exclude).toEqual([...VITEST_TEST_EXCLUDE]);
+    for (const path of [
+      'tests/rosterRendering.test.tsx',
+      'tests/rosterRendering.spec.ts',
+      'tests/rosterRendering.spec.mts',
+      'src/piece.test.ts',
+      'sim/cli.spec.tsx',
+    ]) {
+      expect(isVitestTestPath(path)).toBe(true);
+    }
+    expect(isVitestTestPath('tests/readme.ts')).toBe(false);
+    expect(isVitestTestPath('tests/foo.test.d.ts')).toBe(false);
+    expect(isVitestTestPath('node_modules/pkg/foo.test.ts')).toBe(false);
+    expect(isVitestTestPath('dist/foo.test.ts')).toBe(false);
+    expect(isVitestTestPath('cypress/component.test.tsx')).toBe(false);
+    expect(isVitestTestPath('.git/foo.test.ts')).toBe(false);
+    expect(isVitestTestPath('.cache/tmp.test.ts')).toBe(false);
+    expect(isVitestTestPath('vitest.config.ts')).toBe(false);
+    expect(isVitestTestPath('eslint.config.js')).toBe(false);
+  });
+
   it('packs equal files across shards so one runner is not the whole floor', () => {
     const files = ['a', 'b', 'c', 'd', 'e'];
     const weightFor = (): number => 100;

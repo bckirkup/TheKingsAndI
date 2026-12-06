@@ -370,9 +370,12 @@ inside a job whose timeout is 15 minutes. On the 2026-11-29 nightly,
 (1642 s). Two shards reach those floors on a 4-vCPU runner; a third shard does
 not, because a file runs on one worker. The assignment is
 [`scripts/test-shards.json`](../scripts/test-shards.json), packed from
-[`scripts/test-shard-weights.json`](../scripts/test-shard-weights.json). A test
-file with no weight fails `tests/ciShards.test.ts`. Refresh the seconds from a
-runner log, then `pnpm plan:shards`. CI sets `CI_TEST_SHARD=1` so each shard
+[`scripts/test-shard-weights.json`](../scripts/test-shard-weights.json).
+Discovery uses the same include and exclude as Vitest (`test` and `spec`,
+including `tsx`), so a supported filename cannot run under `pnpm test` and be
+missing from a shard. A test file with no weight fails `tests/ciShards.test.ts`.
+Refresh the seconds from a runner log, then `pnpm plan:shards`. CI sets
+`CI_TEST_SHARD=1` so each shard
 runs longest-file-first, which is the schedule the packer assumed. Coverage
 shards write Vitest blob reports; the merge job runs `vitest --merge-reports`
 and uploads one `coverage/lcov.info` for Sonar. `workflow_dispatch` with a
