@@ -102,6 +102,7 @@ const cannedCampaignRunner: CampaignRunner = async (
       schemaVersion: 0,
       psychConfigVersion: 'canned',
       determinismId: 'canned-campaign-runner',
+      simPolicyId: 'shared-opponent-scoring-v1',
       seed: options.seed,
       leader: options.leader,
       opponent: 'random',

@@ -155,6 +155,7 @@ describeHeavy('simulation harness determinism', () => {
       checkpointVersion: 3,
     });
     expect(migrated.checkpointVersion).toBe(4);
+    expect(migrated.simPolicyId).toBe('thin-opponent-heuristic-v0');
     expect(migrated.leaderObservation).toEqual({
       matchesObserved: 0,
       refusalPermille: 0,
@@ -165,12 +166,37 @@ describeHeavy('simulation harness determinism', () => {
     expect(migrated.opponentObservation).toEqual(migrated.leaderObservation);
   });
 
+  it('rejects resume of a legacy thin-opponent checkpoint under shared scoring', async () => {
+    const current = (
+      await runCampaign({
+        matches: 1,
+        leader: 'supportive',
+        seed: 12,
+        engineKind: 'fake',
+      })
+    ).checkpoint;
+    const legacy = {
+      ...current,
+      simPolicyId: 'thin-opponent-heuristic-v0' as const,
+    };
+    await expect(
+      runCampaign({
+        matches: 2,
+        leader: 'supportive',
+        seed: 12,
+        engineKind: 'fake',
+        checkpoint: legacy,
+      }),
+    ).rejects.toThrow(/simPolicyId mismatch/);
+  });
+
   it('preserves the last checkpoint when a sibling write is truncated', async () => {
     const checkpoint: CampaignCheckpoint = {
       checkpointVersion: 4,
       schemaVersion: 1,
       psychConfigVersion: 'psychology-v1',
       determinismId: 'sim-fake/depth-fixed',
+      simPolicyId: 'shared-opponent-scoring-v1',
       seed: 12,
       leader: 'supportive',
       opponent: 'random',

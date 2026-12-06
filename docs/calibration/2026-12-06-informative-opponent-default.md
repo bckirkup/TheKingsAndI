@@ -92,3 +92,8 @@ random-opponent artifact (attrition and trust still separate).
   sweep condition from ADR 0063 / the 2026-08-27 coverage note.
 - World/season pairings still choose styles explicitly; they never relied on the
   CLI default.
+- Follow-up hardening after review: per-agent journal `decisionIndex` (authored
+  dumps stay seat-local), non-adaptive rich black moves use the raw port so they
+  do not enter the shared journal, and campaign/shard `simPolicyId`
+  (`shared-opponent-scoring-v1`) rejects silent resume across the thin→shared
+  chooser boundary.

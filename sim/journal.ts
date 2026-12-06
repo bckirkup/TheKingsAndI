@@ -194,6 +194,7 @@ function moveEnvelope(
   refusedSans: ReadonlySet<string> | undefined,
   optionSet: readonly Option[],
   innerChoice: HeadlessMoveChoice | undefined,
+  decisionIndex: number,
 ): number[] | undefined {
   const samplers = options.envelopeSamplers;
   // Envelope is the NPC coverage set for the *measured* seat (ADR 0063 §3).
@@ -203,7 +204,6 @@ function moveEnvelope(
   if (samplers === undefined || samplers.length === 0) {
     return undefined;
   }
-  const decisionIndex = options.entries.length;
   const indices = new Set<number>();
   // The resident policy's own live pick is enveloped by observation: an NPC
   // style actually chose it under the real stream (ADR 0063 §3).
@@ -245,9 +245,9 @@ function overrideEnvelope(
   options: JournalOptions,
   ply: number,
   innerOverride: boolean | undefined,
+  decisionIndex: number,
 ): number[] | undefined {
   const samplers = options.envelopeSamplers;
-  const decisionIndex = options.entries.length;
   const indices = new Set<number>();
   if (innerOverride !== undefined) indices.add(innerOverride ? 0 : 1);
   if (samplers === undefined || samplers.length === 0) {
@@ -270,6 +270,10 @@ export function createJournallingLeader(
   options: JournalOptions,
 ): HeadlessLeaderPort {
   const scripted = options.agent.scripted === true;
+  // Per-agent ask index for authored dumps/responses (ADR 0062). Journal entry
+  // order stays global; decisionIndex must not advance when the other seat
+  // journals into the same array.
+  let askIndex = 0;
   const record = (
     observation: Observation,
     optionSet: readonly Option[],
@@ -300,6 +304,7 @@ export function createJournallingLeader(
             ),
           }),
     });
+    askIndex += 1;
     return resolved ?? -1;
   };
   return {
@@ -324,13 +329,14 @@ export function createJournallingLeader(
         : undefined;
       const scriptedChoice = selectedIndex(optionSet, scriptedMove);
       const observationDigest = digest(observation);
+      const decisionIndex = askIndex;
       const decision = decisionChoice(
         options.agent.decide({
           observation,
           observationDigest,
           options: optionSet,
           agent: options.agent.identity,
-          decisionIndex: options.entries.length,
+          decisionIndex,
           ...(scriptedChoice === undefined ? {} : { scriptedChoice }),
         }),
       );
@@ -354,6 +360,7 @@ export function createJournallingLeader(
         refusedSans,
         optionSet,
         fallback,
+        decisionIndex,
       );
       const chosen = record(
         observation,
@@ -390,13 +397,14 @@ export function createJournallingLeader(
       const scriptedChoice =
         scriptedOverride === undefined ? undefined : scriptedOverride ? 0 : 1;
       const observationDigest = digest(observation);
+      const decisionIndex = askIndex;
       const decision = decisionChoice(
         options.agent.decide({
           observation,
           observationDigest,
           options: OVERRIDE_OPTIONS,
           agent: options.agent.identity,
-          decisionIndex: options.entries.length,
+          decisionIndex,
           ...(scriptedChoice === undefined ? {} : { scriptedChoice }),
         }),
       );
@@ -405,7 +413,7 @@ export function createJournallingLeader(
         scriptedOverride === undefined
           ? inner.shouldOverride(random, ply, context)
           : scriptedOverride;
-      const envelope = overrideEnvelope(options, ply, fallback);
+      const envelope = overrideEnvelope(options, ply, fallback, decisionIndex);
       const chosen = record(
         observation,
         OVERRIDE_OPTIONS,

@@ -156,12 +156,13 @@ export async function runMatch(
     ? 'tyrannical'
     : (opponent as OpponentArchetype);
   // Always inject the rich harness move policy so black matches white on
-  // repetition, pawn prospect, and style-shaped risk. Override insistence for
-  // the five OpponentArchetype styles stays on the historical
-  // `overrideRefusals: archetype === 'tyrannical'` path — wiring
-  // shouldOverride here would drop tyrannical black to the white 85% rate and
-  // soften the punishing peer. Adaptive styles keep their observation-shaped
-  // shouldOverride.
+  // repetition, pawn prospect, and style-shaped risk. Non-adaptive seats use
+  // the raw port so black moves do not enter the shared journal (authored
+  // decisionIndex stays on the measured seat); adaptive seats keep journaling
+  // through opponentPort as before. Override insistence for the five
+  // OpponentArchetype styles stays on the historical
+  // `overrideRefusals: archetype === 'tyrannical'` path.
+  const movePort = adaptiveOpponent ? opponentPort : rawOpponentPort;
   const opponentMoveChooser: EnemyMoveChooser = async (
     board,
     side,
@@ -170,16 +171,8 @@ export async function runMatch(
     refusedSans,
     context,
   ) =>
-    (
-      await opponentPort.chooseMove(
-        board,
-        side,
-        random,
-        ply,
-        refusedSans,
-        context,
-      )
-    )?.san;
+    (await movePort.chooseMove(board, side, random, ply, refusedSans, context))
+      ?.san;
   return runHeadlessMatch({
     random,
     maxPlies: options.maxPlies ?? MAX_PLIES,

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { LivingBoard } from '../src/chess';
+import { LivingBoard, extractMoveFeatures } from '../src/chess';
 import { createSeededRandom } from '../src/core/random';
+import { createFakeEnginePort } from '../src/engine/fake';
 import {
   ARCHETYPE_CAPTURE_RISK,
   chooseOpponentMove,
@@ -11,10 +12,21 @@ import {
   scoreLeaderMove,
   tacticalScore,
 } from '../src/orchestration/leaderPolicy';
+import {
+  runHeadlessMatch,
+  type HeadlessLeaderPort,
+} from '../src/orchestration';
 import { DEFAULT_OPPONENT, parseArguments } from '../sim/cli';
 import { leaderPolicy } from '../sim/leaders';
 import { parseSweepArgs } from '../sim/sweep';
 import { plainChessMeanWinScore } from '../sim/baseline';
+import {
+  createJournallingLeader,
+  scriptedAgent,
+  type JournalEntry,
+} from '../sim/journal';
+import { createStartingRoster } from '../sim/roster';
+import { runMatch } from '../sim/match';
 
 const LEADER_CONTEXT = {
   matchIndex: 1,
@@ -165,5 +177,128 @@ describe('matched plain-chess opponent', () => {
       blackLeader: 'random',
     });
     expect(Math.abs(matched - mismatched)).toBeGreaterThan(5);
+  });
+});
+
+describe('per-agent journal ask index', () => {
+  function indexingLeader(
+    id: string,
+    indexes: number[],
+  ): {
+    readonly port: HeadlessLeaderPort;
+    readonly agent: ReturnType<typeof scriptedAgent> & {
+      decide: (request: {
+        readonly decisionIndex?: number;
+        readonly scriptedChoice?: number;
+      }) => { readonly chosen: number };
+    };
+  } {
+    const inner: HeadlessLeaderPort = {
+      chooseMove(board, side) {
+        const intent = board
+          .legalMoves()
+          .find((candidate) => board.pieceAt(candidate.from)?.side === side);
+        if (intent === undefined) return undefined;
+        const mover = board.pieceAt(intent.from);
+        if (mover === undefined) return undefined;
+        return {
+          moverId: mover.id,
+          intent,
+          san: extractMoveFeatures(board, intent).san,
+        };
+      },
+      shouldOverride: () => false,
+    };
+    const agent = {
+      ...scriptedAgent(id),
+      scripted: true as const,
+      decide(request: {
+        readonly decisionIndex?: number;
+        readonly scriptedChoice?: number;
+      }) {
+        if (request.decisionIndex !== undefined) {
+          indexes.push(request.decisionIndex);
+        }
+        return { chosen: request.scriptedChoice ?? 0 };
+      },
+    };
+    return { port: inner, agent };
+  }
+
+  it('keeps white decisionIndex contiguous under the harness rich black chooser', async () => {
+    const board = LivingBoard.standard();
+    const shared: JournalEntry[] = [];
+    const whiteIndexes: number[] = [];
+    const white = indexingLeader('scripted:leader', whiteIndexes);
+    await runMatch({
+      seed: 7,
+      leader: 'tyrannical',
+      opponent: 'tyrannical',
+      matchIndex: 1,
+      campaignMatch: 1,
+      roster: createStartingRoster(board, 'w', 20, 0.5),
+      enemyRoster: createStartingRoster(board, 'b', 20, 0.5),
+      engine: createFakeEnginePort(),
+      journalEntries: shared,
+      leaderJournalAgent: white.agent,
+      opponentJournalAgent: scriptedAgent('scripted:opponent'),
+      maxPlies: 6,
+    });
+    expect(whiteIndexes.length).toBeGreaterThan(0);
+    expect(whiteIndexes).toEqual(whiteIndexes.map((_, index) => index));
+  });
+
+  it('isolates ask indexes when both seats journal into one array', async () => {
+    const board = LivingBoard.standard();
+    const entries: JournalEntry[] = [];
+    const whiteIndexes: number[] = [];
+    const blackIndexes: number[] = [];
+    const white = indexingLeader('scripted:leader', whiteIndexes);
+    const black = indexingLeader('scripted:opponent', blackIndexes);
+    const leader = createJournallingLeader(white.port, {
+      agent: white.agent,
+      entries,
+      match: 1,
+    });
+    const opponent = createJournallingLeader(black.port, {
+      agent: black.agent,
+      entries,
+      match: 1,
+    });
+    await runHeadlessMatch({
+      random: createSeededRandom(12),
+      maxPlies: 4,
+      playerSide: 'w',
+      leader,
+      opponent,
+      initialRoster: createStartingRoster(board, 'w', 20, 0.5),
+      initialEnemyRoster: createStartingRoster(board, 'b', 20, 0.5),
+      engine: createFakeEnginePort(),
+      opponentMoveChooser: async (
+        currentBoard,
+        side,
+        random,
+        ply,
+        refusedSans,
+        context,
+      ) =>
+        (
+          await opponent.chooseMove(
+            currentBoard,
+            side,
+            random,
+            ply,
+            refusedSans,
+            context,
+          )
+        )?.san,
+      opponentOverrideChooser: (random, ply, context) =>
+        opponent.shouldOverride(random, ply, context),
+    });
+    expect(whiteIndexes.length).toBeGreaterThan(0);
+    expect(blackIndexes.length).toBeGreaterThan(0);
+    expect(whiteIndexes).toEqual(whiteIndexes.map((_, index) => index));
+    expect(blackIndexes).toEqual(blackIndexes.map((_, index) => index));
+    expect(entries.length).toBe(whiteIndexes.length + blackIndexes.length);
   });
 });
