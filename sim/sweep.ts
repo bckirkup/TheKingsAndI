@@ -16,7 +16,12 @@
 import { ENGINE_CONFIG } from '../src/psychology/config';
 
 import { runCampaign } from './campaign';
-import { ENGINES, OPPONENT_ARCHETYPES, type Leader } from './cli';
+import {
+  DEFAULT_OPPONENT,
+  ENGINES,
+  OPPONENT_ARCHETYPES,
+  type Leader,
+} from './cli';
 import { plainChessMeanWinScore } from './baseline';
 import { disposeSimEngine, type SimEngineKind } from './engine';
 import { csvField } from './metrics';
@@ -536,7 +541,7 @@ export function parseSweepArgs(argv: readonly string[]): SweepCliOptions {
   if (!ENGINES.includes(engine as SimEngineKind)) {
     throw new Error(`--engine must be one of: ${ENGINES.join(', ')}.`);
   }
-  const opponentValue = map.get('opponent') ?? 'random';
+  const opponentValue = map.get('opponent') ?? DEFAULT_OPPONENT;
   if (
     !OPPONENT_ARCHETYPES.includes(
       opponentValue as (typeof OPPONENT_ARCHETYPES)[number],

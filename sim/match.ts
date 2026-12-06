@@ -11,7 +11,7 @@ import {
 import type { EnemyMoveChooser } from '../src/orchestration/enemyTurn';
 import type { PieceState } from '../src/psychology';
 
-import type { Leader } from './cli';
+import { DEFAULT_OPPONENT, type Leader } from './cli';
 import {
   createPriorLeaderObservation,
   leaderPolicy,
@@ -111,7 +111,7 @@ export async function runMatch(
       ? {}
       : { seminar: options.opponentSeminar }),
   };
-  const opponent = options.opponent ?? 'random';
+  const opponent = options.opponent ?? DEFAULT_OPPONENT;
   const rawOpponentPort = leaderPort(opponent, opponentContextBase);
   const rawLeaderPort = leaderPort(options.leader, playerContextBase);
   const journalConfig =
@@ -146,26 +146,40 @@ export async function runMatch(
           match: options.matchIndex,
           ...(envelopeSamplers === undefined ? {} : { envelopeSamplers }),
         });
+  // Adaptive styles are not OpponentArchetype members; the injected chooser
+  // carries the full policy, so the archetype label is only a fallback tag.
   const adaptiveOpponent =
     opponent === 'chastened' ||
     opponent === 'escalator' ||
     opponent === 'roster_first';
   const opponentArchetype: OpponentArchetype = adaptiveOpponent
-    ? 'random'
+    ? 'tyrannical'
     : (opponent as OpponentArchetype);
-  const opponentMoveChooser: EnemyMoveChooser | undefined = adaptiveOpponent
-    ? async (board, side, random, ply, refusedSans, context) =>
-        (
-          await opponentPort.chooseMove(
-            board,
-            side,
-            random,
-            ply,
-            refusedSans,
-            context,
-          )
-        )?.san
-    : undefined;
+  // Always inject the rich harness move policy so black matches white on
+  // repetition, pawn prospect, and style-shaped risk. Override insistence for
+  // the five OpponentArchetype styles stays on the historical
+  // `overrideRefusals: archetype === 'tyrannical'` path — wiring
+  // shouldOverride here would drop tyrannical black to the white 85% rate and
+  // soften the punishing peer. Adaptive styles keep their observation-shaped
+  // shouldOverride.
+  const opponentMoveChooser: EnemyMoveChooser = async (
+    board,
+    side,
+    random,
+    ply,
+    refusedSans,
+    context,
+  ) =>
+    (
+      await opponentPort.chooseMove(
+        board,
+        side,
+        random,
+        ply,
+        refusedSans,
+        context,
+      )
+    )?.san;
   return runHeadlessMatch({
     random,
     maxPlies: options.maxPlies ?? MAX_PLIES,
@@ -178,7 +192,7 @@ export async function runMatch(
       : { initialLineup: options.initialLineup }),
     engine: options.engine,
     opponentArchetype,
-    ...(opponentMoveChooser === undefined ? {} : { opponentMoveChooser }),
+    opponentMoveChooser,
     ...(adaptiveOpponent
       ? {
           opponentOverrideChooser: (

@@ -543,6 +543,8 @@ export async function runHeadlessMatch(
   let dreadExposureByPiece: DreadExposureByPiece = {};
   let enemyDreadExposureByPiece: DreadExposureByPiece = {};
   let enemyRegardStreakByPiece: Readonly<Record<string, number>> = {};
+  // Harness paths pass an explicit archetype; omitted means the thin GUI
+  // fallback (callers that want a punishing peer must say so).
   const opponentArchetype = config.opponentArchetype ?? 'random';
   const kingTauAbil = config.kingTauAbil ?? 50;
 

@@ -450,7 +450,7 @@ describe('simulation harness argument parsing', () => {
       campaigns: 1,
       campaignLength: 20,
       leader: 'tyrannical',
-      opponent: 'random',
+      opponent: 'tyrannical',
       seed: 7,
       engine: 'lozza',
       depthCap: 4,

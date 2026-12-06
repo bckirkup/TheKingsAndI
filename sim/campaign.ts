@@ -15,7 +15,7 @@ import {
   type PieceState,
 } from '../src/psychology';
 import type { PieceId } from '../src/core/ids';
-import type { Leader } from './cli';
+import { DEFAULT_OPPONENT, type Leader } from './cli';
 import { capEngineDepth, createSimEngine, type SimEngineKind } from './engine';
 import { runMatch } from './match';
 import {
@@ -448,7 +448,7 @@ export async function runCampaign(
   const instrumentedBaseEngine = instrumentEngine(baseEngine, costTracker);
   const engine = capEngineDepth(instrumentedBaseEngine, options.depthCap);
   const initialTrust = options.initialTrust ?? leaderTrustBias(options.leader);
-  const opponent = options.opponent ?? 'random';
+  const opponent = options.opponent ?? DEFAULT_OPPONENT;
   const enemyTrackedIdentities = options.enemyTrackedIdentities ?? 16;
   const enemyInitialTrust = leaderTrustBias(opponent);
   const checkpoint = options.checkpoint;
@@ -719,9 +719,9 @@ function validateCheckpoint(
       `Checkpoint leader mismatch: checkpoint=${checkpoint.leader}, run=${options.leader}.`,
     );
   }
-  if (checkpoint.opponent !== (options.opponent ?? 'random')) {
+  if (checkpoint.opponent !== (options.opponent ?? DEFAULT_OPPONENT)) {
     throw new Error(
-      `Checkpoint opponent mismatch: checkpoint=${checkpoint.opponent}, run=${options.opponent ?? 'random'}.`,
+      `Checkpoint opponent mismatch: checkpoint=${checkpoint.opponent}, run=${options.opponent ?? DEFAULT_OPPONENT}.`,
     );
   }
   if (

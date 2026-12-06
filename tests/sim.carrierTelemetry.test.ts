@@ -10,11 +10,13 @@ describe('campaign carrier telemetry', () => {
     const original = cfg.SHAME_PER_WITNESS_PERMILLE ?? 0;
     try {
       cfg.SHAME_PER_WITNESS_PERMILLE = 0;
+      // Seed 5 still produces an unvindicated override with witnesses on match
+      // 2 once the shared rich black policy is injected (seed 7 no longer does).
       const result = await runCampaign({
         matches: 2,
         leader: 'tyrannical',
         opponent: 'tyrannical',
-        seed: 7,
+        seed: 5,
         engineKind: 'fake',
         depthCap: 1,
         onCheckpoint: (checkpoint) => {

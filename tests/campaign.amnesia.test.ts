@@ -6,6 +6,9 @@ import { runCampaign, type CampaignCheckpoint } from '../sim/campaign';
 describe('campaign roster state carry', () => {
   it('preserves a captured piece when it re-fields in the next match', async () => {
     const checkpoints: CampaignCheckpoint[] = [];
+    // Shared black move scoring (repetition / pawn / risk parity with white)
+    // changes attrition vs the pre-unification thin opponent path; seed 7 still
+    // yields a captured-and-re-fielded g2 with non-default carry state.
     const result = await runCampaign({
       seed: 7,
       matches: 2,
@@ -19,7 +22,7 @@ describe('campaign roster state carry', () => {
     });
 
     expect(checkpoints).toHaveLength(2);
-    expect(result.metrics[0]?.survivingRosterSize).toBe(2);
+    expect(result.metrics[0]?.survivingRosterSize).toBe(3);
 
     const firstMatchState = checkpoints[0]?.roster.find(
       (piece) => piece.id === 'w:P:g2',

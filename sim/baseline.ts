@@ -14,7 +14,13 @@ import type { ControlHorizon } from './metrics';
 
 const MAX_PLIES = 200;
 
-/** Plain-chess control: same move picker as a scripted leader, no psychology. */
+/**
+ * Plain-chess control: same move picker as a scripted leader, no psychology.
+ *
+ * Callers that emit `plain_chess_win_delta` must pass the psychology arm's
+ * opponent as `blackLeader` (matched strength). A weaker black control
+ * inflates the delta — see docs/calibration/2026-08-18-rebaseline-on-the-fixed-harness.md.
+ */
 export function runPlainChessMatch(options: {
   readonly seed: number;
   readonly whiteLeader: Leader;
