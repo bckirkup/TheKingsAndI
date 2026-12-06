@@ -76,9 +76,12 @@ subject is a user-facing UI feature (AGENTS.md, PR Requirements).
 
 GitHub Actions owns routine verification — see `docs/testing_strategy.md` §7.
 
-- **PR / `main`:** `.github/workflows/ci.yml` — lint, typecheck, build, fast-tier
-  Vitest coverage, and `pnpm sim --matches=6 --leader=tyrannical --engine=fake`.
-- **Nightly / dispatch:** `.github/workflows/nightly.yml` — `pnpm test:heavy`,
+- **PR / `main`:** `.github/workflows/ci.yml` — lint, typecheck, and build;
+  fast-tier Vitest coverage as two duration-balanced shards whose blob reports
+  merge into one `coverage/lcov.info` for Sonar; and
+  `pnpm sim --matches=6 --leader=tyrannical --engine=fake`.
+- **Nightly / dispatch:** `.github/workflows/nightly.yml` — `pnpm test:heavy`
+  as two duration-balanced shards (a dispatch filter stays one job),
   the 20-match two-leader smoke, Lozza N≈100 calibration as parallel
   tyrannical / supportive / sweep jobs (supportive needs a long timeout),
   and Stockfish only via `workflow_dispatch` with an explicit match budget.

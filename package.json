@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:heavy": "vitest run --config vitest.heavy.config.ts",
     "test:coverage": "vitest run --coverage",
+    "plan:shards": "tsx scripts/planTestShards.ts --write",
     "sim": "tsx sim/cli.ts",
     "sim:seminar": "tsx sim/seminarCli.ts",
     "season": "tsx sim/seasonCli.ts",

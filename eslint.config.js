@@ -76,6 +76,17 @@ export default tseslint.config(
     ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'vendor/**'],
   },
   {
+    // The shard-matrix printer runs on the Actions runner before pnpm install,
+    // so it stays plain JavaScript. ESLint's recommended set has no Node globals.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       'no-restricted-properties': [
         'error',

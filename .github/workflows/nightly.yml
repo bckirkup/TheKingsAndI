@@ -225,14 +225,64 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  plan-vitest:
+    # Same committed pack as PR CI. A dispatch filter skips the matrix and
+    # runs the single-pattern job below instead.
+    name: Plan heavy Vitest shards
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' &&
+       inputs.run_vitest == true &&
+       inputs.vitest_filter == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      heavy: ${{ steps.plan.outputs.heavy }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: plan
+        run: node scripts/printShardMatrix.mjs heavy
+
   vitest-heavy:
     # The campaign-scale tier that used to run on every push: whole seeded
     # campaigns, seasons, and seminars inside Vitest. It was 56 of the 67
-    # minutes of PR CI, so it now runs unattended here.
-    name: Heavy Vitest balance tests
+    # minutes of PR CI, so it now runs unattended here. One runner then took
+    # 54 minutes (2026-11-29). Two duration-balanced shards sit on the
+    # longest file, tests/sim.sweep.test.ts at about 27 minutes.
+    name: Heavy Vitest (${{ matrix.shard.id }})
+    needs: plan-vitest
+    if: needs.plan-vitest.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Parsed when plan-vitest is skipped (filtered or Stockfish-only
+        # dispatch). The job if-condition still skips it.
+        shard: ${{ fromJson(needs.plan-vitest.outputs.heavy || '[{"id":"unused","files":"tests/does-not-exist.test.ts"}]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run the heavy Vitest shard
+        env:
+          CI_TEST_SHARD: '1'
+          CAMPAIGN_MATCHES: ${{ inputs.campaign_matches || 'all' }}
+        run: |
+          HEAVY_CAMPAIGN_MATCHES="$CAMPAIGN_MATCHES" \
+            pnpm exec vitest run --config vitest.heavy.config.ts \
+            ${{ matrix.shard.files }}
+
+  vitest-heavy-filter:
+    name: Heavy Vitest (filter)
     if: >-
-      github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_dispatch' && inputs.run_vitest == true)
+      github.event_name == 'workflow_dispatch' &&
+      inputs.run_vitest == true &&
+      inputs.vitest_filter != ''
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -243,17 +293,13 @@ jobs:
           node-version: '20'
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Run the heavy Vitest tier
+      - name: Run the filtered heavy Vitest tier
         env:
           VITEST_FILTER: ${{ inputs.vitest_filter }}
           CAMPAIGN_MATCHES: ${{ inputs.campaign_matches || 'all' }}
         run: |
-          if [ -n "$VITEST_FILTER" ]; then
-            HEAVY_CAMPAIGN_MATCHES="$CAMPAIGN_MATCHES" \
-              pnpm test:heavy "$VITEST_FILTER"
-          else
-            HEAVY_CAMPAIGN_MATCHES="$CAMPAIGN_MATCHES" pnpm test:heavy
-          fi
+          HEAVY_CAMPAIGN_MATCHES="$CAMPAIGN_MATCHES" \
+            pnpm test:heavy "$VITEST_FILTER"
 
   sim-smoke-full:
     # The 20-match, two-leader form of the PR smoke. PR CI runs 6 matches of
