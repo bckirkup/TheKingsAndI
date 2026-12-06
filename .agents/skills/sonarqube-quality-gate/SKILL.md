@@ -11,8 +11,11 @@ description: Work with the SonarQube Cloud analysis and quality gate for The Kin
 - Coverage comes from `pnpm test:coverage` → `coverage/lcov.info`, read via
   `sonar.javascript.lcov.reportPaths` in `sonar-project.properties`.
 - Analysed sources: `src` and `sim`. `docs/` is out of scope.
-- The gate applies to **new code**. Requires the `SONAR_TOKEN` repo secret; if it
-  is absent the job skips rather than failing, so forks are never blocked.
+- The gate applies to **new code**. Requires the `SONAR_TOKEN` repo secret. If it
+  is absent, or SonarCloud's `api/authentication/validate` reports it invalid,
+  the job skips the scan rather than failing, so a fork or a token idle for 60
+  days does not block the pull request. A valid token still fails the job when
+  the scan fails.
 
 ## Inspecting issues without leaving the terminal
 

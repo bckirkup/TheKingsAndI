@@ -178,6 +178,25 @@ jobs:
         with:
           name: coverage-lcov
           path: coverage
-      - name: SonarQube scan
+      # An empty token skips the scan (forks). A present but rejected token used
+      # to fail the job before analysis: SonarCloud drops tokens idle for 60
+      # days, and the last successful scan was 2026-09-29. A valid token still
+      # fails this job when the scan itself fails.
+      - name: Check Sonar token
+        id: sonar-auth
         if: ${{ env.SONAR_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --output /tmp/sonar-auth.json --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${SONAR_TOKEN}" \
+            --max-time 20 \
+            https://sonarcloud.io/api/authentication/validate)"
+          if [ "$code" = "200" ] && python3 -c 'import json,sys; data=json.load(open("/tmp/sonar-auth.json")); sys.exit(0 if data.get("valid") is True else 1)'; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Sonar token rejected::SONAR_TOKEN was not accepted (HTTP ${code}). The scan is skipped so an expired token does not fail the pull request."
+          fi
+      - name: SonarQube scan
+        if: ${{ steps.sonar-auth.outputs.ok == 'true' }}
         uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
