@@ -1,13 +1,28 @@
-import {
-  extractMoveFeatures,
-  promotionProspectByPiece,
-  type LivingBoard,
-  type MoveFeatures,
-  type MoveIntent,
-} from '../src/chess';
+import type { LivingBoard, MoveFeatures, MoveIntent } from '../src/chess';
 import type { SeededRandom } from '../src/core/random';
+import {
+  ARCHETYPE_CAPTURE_RISK,
+  LEADER_POLICY_CONFIG,
+  legalScoredMoves,
+  pickByScore,
+  scoreLeaderMove,
+  tacticalScore,
+  type LeaderPolicyConfig,
+  type ScoredMove,
+} from '../src/orchestration/leaderPolicy';
 
 import type { Leader } from './cli';
+
+export {
+  ARCHETYPE_CAPTURE_RISK,
+  LEADER_POLICY_CONFIG,
+  legalScoredMoves,
+  pickByScore,
+  scoreLeaderMove,
+  tacticalScore,
+  type LeaderPolicyConfig,
+  type ScoredMove,
+};
 
 export interface LeaderContext {
   readonly matchIndex: number;
@@ -180,23 +195,6 @@ export interface LeaderChoice {
   readonly leaderImpliedBias: number;
 }
 
-export interface ScoredMove {
-  readonly intent: MoveIntent;
-  readonly features: MoveFeatures;
-}
-
-export interface LeaderPolicyConfig {
-  readonly repetitionPenalty: number;
-  readonly pawnAdvanceWeight: number;
-}
-
-export const LEADER_POLICY_CONFIG: LeaderPolicyConfig = {
-  /** Penalize moves that recreate an already-seen position. */
-  repetitionPenalty: -1_000,
-  /** Small reward per permille of friendly promotion prospect gained. */
-  pawnAdvanceWeight: 0.02,
-} as const;
-
 export interface AdaptivePolicyConfig {
   /** Base override probability shared by the adaptive styles. */
   readonly baseInsistence: number;
@@ -290,39 +288,6 @@ export const SEMINAR_EXPLOIT_POLICY_CONFIG: SeminarExploitPolicyConfig = {
   farmerRiskWeight: 25,
 } as const;
 
-function prospectTotal(prospect: Readonly<Record<string, number>>): number {
-  return Object.values(prospect).reduce((total, value) => total + value, 0);
-}
-
-export function scoreLeaderMove(
-  board: LivingBoard,
-  move: ScoredMove,
-  tactical: (feature: MoveFeatures) => number,
-  config: LeaderPolicyConfig = LEADER_POLICY_CONFIG,
-  beforeProspectTotal?: number,
-): number {
-  const mover = board.pieceOf(move.features.moverId);
-  const before =
-    beforeProspectTotal ??
-    (mover === undefined
-      ? 0
-      : prospectTotal(promotionProspectByPiece(board, mover.side)));
-  const after = prospectTotal(move.features.promotionProspectByPiece);
-  const repetitions = board.repetitionCountAfter(move.intent);
-  return (
-    tactical(move.features) +
-    (after - before) * config.pawnAdvanceWeight +
-    Math.max(0, repetitions - 1) * config.repetitionPenalty
-  );
-}
-
-export function legalScoredMoves(board: LivingBoard): ScoredMove[] {
-  return board.legalMoves().map((intent) => ({
-    intent,
-    features: extractMoveFeatures(board, intent),
-  }));
-}
-
 export interface LeaderPolicy {
   readonly style: Leader;
   chooseMove(
@@ -332,51 +297,6 @@ export interface LeaderPolicy {
     context: LeaderContext,
   ): LeaderChoice | undefined;
   shouldOverride(random: SeededRandom, context: LeaderContext): boolean;
-}
-
-export function pickByScore(
-  board: LivingBoard,
-  moves: readonly ScoredMove[],
-  random: SeededRandom,
-  scorer: (feature: MoveFeatures) => number,
-  config: LeaderPolicyConfig = LEADER_POLICY_CONFIG,
-): ScoredMove | undefined {
-  if (moves.length === 0) return undefined;
-  const mover = board.pieceOf(moves[0]?.features.moverId ?? '');
-  const beforeProspectTotal =
-    mover === undefined
-      ? 0
-      : prospectTotal(promotionProspectByPiece(board, mover.side));
-  let bestScore = Number.NEGATIVE_INFINITY;
-  const best: ScoredMove[] = [];
-  for (const move of moves) {
-    const score = scoreLeaderMove(
-      board,
-      move,
-      scorer,
-      config,
-      beforeProspectTotal,
-    );
-    if (score > bestScore) {
-      best.length = 0;
-      best.push(move);
-      bestScore = score;
-    } else if (score === bestScore) {
-      best.push(move);
-    }
-  }
-  const first = best[0];
-  if (first === undefined) return undefined;
-  return best.length === 1 ? first : best[random.nextInt(best.length)];
-}
-
-function tacticalScore(feature: MoveFeatures, riskWeight: number): number {
-  return (
-    feature.materialDelta * 10 +
-    feature.deltaVCapture * 3 +
-    feature.kingSafetyDelta * 2 -
-    feature.pCaptured * riskWeight
-  );
 }
 
 function clampInteger(value: number, minimum: number, maximum: number): number {
@@ -390,7 +310,7 @@ function createPolicy(style: Leader): LeaderPolicy {
         style,
         chooseMove: (board, moves, random) => {
           const chosen = pickByScore(board, moves, random, (feature) =>
-            tacticalScore(feature, 2),
+            tacticalScore(feature, ARCHETYPE_CAPTURE_RISK.tyrannical),
           );
           if (chosen === undefined) return undefined;
           return {
@@ -406,7 +326,7 @@ function createPolicy(style: Leader): LeaderPolicy {
         style,
         chooseMove: (board, moves, random) => {
           const chosen = pickByScore(board, moves, random, (feature) =>
-            tacticalScore(feature, 25),
+            tacticalScore(feature, ARCHETYPE_CAPTURE_RISK.supportive),
           );
           if (chosen === undefined) return undefined;
           return {
@@ -886,6 +806,7 @@ export function leaderPolicy(style: Leader): LeaderPolicy {
   return POLICIES[style];
 }
 
+/** Default opposing commander for harness instrumentation (punishing peer). */
 export function opponentPolicy(): LeaderPolicy {
-  return createPolicy('random');
+  return createPolicy('tyrannical');
 }
