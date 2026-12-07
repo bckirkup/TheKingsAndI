@@ -2,11 +2,15 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { format } from 'prettier';
+
 import { planAllTiers } from './testShards';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const plan = planAllTiers(root);
-const serialized = `${JSON.stringify(plan, null, 2)}\n`;
+// Prettier collapses a one-file shard onto one line. JSON.stringify does not,
+// and `pnpm lint` checks this file.
+const serialized = await format(JSON.stringify(plan), { parser: 'json' });
 
 if (process.argv.includes('--write')) {
   writeFileSync(join(root, 'scripts', 'test-shards.json'), serialized);

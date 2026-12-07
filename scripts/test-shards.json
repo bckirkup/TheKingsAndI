@@ -1,11 +1,6 @@
 {
   "fast": [
-    {
-      "id": "1",
-      "files": [
-        "tests/ransom.test.ts"
-      ]
-    },
+    { "id": "1", "files": ["tests/ransom.test.ts"] },
     {
       "id": "2",
       "files": [
