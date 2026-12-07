@@ -363,12 +363,15 @@ produces unattended balance measurements; large parameter sweeps are intended
 for the Spot scale-out path rather than this workflow.
 
 **Sharding.** File-level shards, not more runners than the longest file can
-use. On the 2026-09-30 main coverage job, `pnpm test:coverage` took 813 s
-inside a job whose timeout is 15 minutes. On the 2026-11-29 nightly,
-`pnpm test:heavy` took 3240 s. Per-file times put the fast floor at
-`tests/ransom.test.ts` (477 s) and the heavy floor at `tests/sim.sweep.test.ts`
-(1642 s). Two shards reach those floors on a 4-vCPU runner; a third shard does
-not, because a file runs on one worker. The assignment is
+use. On the 2026-09-30 main coverage job, `pnpm test:coverage` took 813 s.
+On the 2026-11-29 nightly, `pnpm test:heavy` took 3240 s. Per-file times from
+that period put the fast floor at `tests/ransom.test.ts` (477 s) and the heavy
+floor at `tests/sim.sweep.test.ts` (1642 s). Two shards reach those floors on
+a 4-vCPU runner; a third shard does not, because a file runs on one worker.
+The fast-shard job allows 45 minutes. After black plays through the full
+harness policy, `tests/ransom.test.ts` was still running when a 15-minute
+shard was cancelled, and the unsharded coverage job that passed needed about
+30 minutes. The assignment is
 [`scripts/test-shards.json`](../scripts/test-shards.json), packed from
 [`scripts/test-shard-weights.json`](../scripts/test-shard-weights.json).
 Discovery uses the same include and exclude as Vitest (`test` and `spec`,
