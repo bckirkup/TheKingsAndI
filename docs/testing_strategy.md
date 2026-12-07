@@ -331,8 +331,8 @@ gates; agents triage failures and interpret balance deltas.
 
 | Trigger | Workflow | Engine | What it proves |
 |---|---|---|---|
-| Every PR / `main` push | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `--engine=fake` | Lint, typecheck, build, fast Vitest goldens + sensitivity + coverage, 6-match smoke degeneracy bounds, Sonar. The `app` and `sim-smoke` jobs run in parallel; the gate is budgeted at ~5 min |
-| Nightly cron, or `workflow_dispatch` | [`.github/workflows/nightly.yml`](../.github/workflows/nightly.yml) | Fake heavy tier and Lozza `--depth-cap=4` | The whole campaign-scale Vitest tier (`vitest.heavy.config.ts`), the 20-match two-leader smoke, N≈100 tyrannical and supportive Lozza campaigns as **parallel jobs** (supportive alone is ~90 min on the cold clamped artifact), and an `OUTCOME_TRUST_LOSS_SCALE` sweep; metrics uploaded as artifacts |
+| Every PR / `main` push | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `--engine=fake` | Lint, typecheck, and build in one job; fast Vitest plus coverage as **two duration-balanced shards**; 6-match smoke; merged lcov into Sonar. Lint, shards, and smoke run together. The gate's wall clock is the longer shard plus Sonar, about 10 min: the longest fast file is the floor |
+| Nightly cron, or `workflow_dispatch` | [`.github/workflows/nightly.yml`](../.github/workflows/nightly.yml) | Fake heavy tier and Lozza `--depth-cap=4` | The campaign-scale Vitest tier (`vitest.heavy.config.ts`) as **two duration-balanced shards**, the 20-match two-leader smoke, N≈100 tyrannical and supportive Lozza campaigns as **parallel jobs** (supportive alone is ~90 min on the cold clamped artifact), and an `OUTCOME_TRUST_LOSS_SCALE` sweep; metrics uploaded as artifacts |
 | Manual `workflow_dispatch` only | same nightly workflow, `engine=stockfish` | Stockfish uncapped | Explicit budgeted fidelity spot check (`stockfish_matches`, default 1). Never on the cron path |
 
 **PR path rules.** Keep Stockfish, campaign-scale balance measurements, and
@@ -357,10 +357,29 @@ optionally narrowed by a positional filter (`pnpm test:heavy season`).
 The cases the fast tier drops were measured at 56 of the 67 minutes the PR gate
 used to take. Each runs whole seeded campaigns inside Vitest, so they are
 behaviour measurements rather than harness correctness checks. `vitest-heavy` now
-runs on the cron path as well as on demand. The Lozza
-calibration job remains on the cron path because it produces unattended balance
-measurements; large parameter sweeps are intended for the Spot scale-out path
-rather than this workflow.
+runs on the cron path as well as on demand, split into the same kind of shards
+as the PR suite. The Lozza calibration job remains on the cron path because it
+produces unattended balance measurements; large parameter sweeps are intended
+for the Spot scale-out path rather than this workflow.
+
+**Sharding.** File-level shards, not more runners than the longest file can
+use. On the 2026-09-30 main coverage job, `pnpm test:coverage` took 813 s
+inside a job whose timeout is 15 minutes. On the 2026-11-29 nightly,
+`pnpm test:heavy` took 3240 s. Per-file times put the fast floor at
+`tests/ransom.test.ts` (477 s) and the heavy floor at `tests/sim.sweep.test.ts`
+(1642 s). Two shards reach those floors on a 4-vCPU runner; a third shard does
+not, because a file runs on one worker. The assignment is
+[`scripts/test-shards.json`](../scripts/test-shards.json), packed from
+[`scripts/test-shard-weights.json`](../scripts/test-shard-weights.json).
+Discovery uses the same include and exclude as Vitest (`test` and `spec`,
+including `tsx`), so a supported filename cannot run under `pnpm test` and be
+missing from a shard. A test file with no weight fails `tests/ciShards.test.ts`.
+Refresh the seconds from a runner log, then `pnpm plan:shards`. CI sets
+`CI_TEST_SHARD=1` so each shard
+runs longest-file-first, which is the schedule the packer assumed. Coverage
+shards write Vitest blob reports; the merge job runs `vitest --merge-reports`
+and uploads one `coverage/lcov.info` for Sonar. `workflow_dispatch` with a
+Vitest filter still runs one unsharded heavy job.
 
 The PR smoke is 6 matches rather than 20. Detectors that need more samples
 (class-bias variance after 20 matches, the seed-matched counterfactual

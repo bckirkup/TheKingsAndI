@@ -43,15 +43,10 @@ jobs:
             grep -q '^description:' "$f" || { echo "$f missing description:"; exit 1; }
           done
 
-  app:
-    name: Lint / typecheck / build / fast tests
+  static:
+    name: Lint / typecheck / build
     runs-on: ubuntu-latest
-    # One file, tests/ransom.test.ts, was still running when the 30-minute job
-    # was cancelled (the other 96 fast files had already passed). Black now
-    # plays through the full harness policy, so that seminar file no longer
-    # fits the old 8-minute measurement. Sixty minutes covers it. The lasting
-    # split is the sharded workflow.
-    timeout-minutes: 60
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
@@ -63,7 +58,87 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
-      - run: pnpm test:coverage
+
+  plan-shards:
+    # Reads the committed duration pack. Node on the runner is enough; the
+    # script has no dependencies. Test jobs wait on this, so it stays tiny.
+    name: Plan test shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      fast: ${{ steps.plan.outputs.fast }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: plan
+        run: node scripts/printShardMatrix.mjs fast
+
+  test:
+    # Two shards is the knee. The 2026-09-30 coverage job spent 813 s in
+    # `pnpm test:coverage` inside a 15-minute job. The longest file
+    # (tests/ransom.test.ts, 477 s) is the floor; a third shard does not
+    # shorten the wall clock. See docs/testing_strategy.md §7.
+    name: Fast tests (${{ matrix.shard.id }})
+    needs: plan-shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # An empty output (plan-shards failed) makes fromJson fail the workflow
+        # on its own. The fallback keeps that failure on the plan job.
+        shard: ${{ fromJson(needs.plan-shards.outputs.fast || '[{"id":"unused","files":"tests/does-not-exist.test.ts"}]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Run coverage shard
+        env:
+          CI_TEST_SHARD: '1'
+        run: |
+          pnpm exec vitest run \
+            --reporter=default \
+            --reporter=blob \
+            --outputFile.blob=".vitest-reports/blob-${{ matrix.shard.id }}.json" \
+            --coverage \
+            ${{ matrix.shard.files }}
+      - name: Upload coverage blob
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-blob-${{ matrix.shard.id }}
+          path: .vitest-reports/blob-${{ matrix.shard.id }}.json
+          if-no-files-found: error
+
+  coverage:
+    name: Merge coverage
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Download coverage blobs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: coverage-blob-*
+          path: .vitest-reports-in
+      - name: Merge shard coverage
+        run: |
+          mkdir -p .vitest-reports
+          find .vitest-reports-in -type f -name 'blob-*.json' -exec cp {} .vitest-reports/ \;
+          shards=$(find .vitest-reports-in -mindepth 1 -maxdepth 1 -type d | wc -l)
+          blobs=$(find .vitest-reports -name 'blob-*.json' | wc -l)
+          test "$shards" -ge 1
+          test "$blobs" -eq "$shards"
+          pnpm exec vitest run --merge-reports=.vitest-reports --coverage
       - name: Upload coverage
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -72,8 +147,8 @@ jobs:
           if-no-files-found: error
 
   sim-smoke:
-    # Runs beside `app` rather than after it: the smoke is the second-longest
-    # step in the gate, so serializing it doubles the wall clock for nothing.
+    # Runs beside the test shards rather than after them: the smoke is short
+    # next to coverage, so serializing it only adds its own wall clock.
     # 6 matches keeps this inside the <3 min budget in
     # docs/testing_strategy.md §1; nightly runs the 20-match, two-leader form.
     name: Headless sim smoke (fake engine)
@@ -92,7 +167,7 @@ jobs:
   sonar:
     name: SonarQube Cloud
     runs-on: ubuntu-latest
-    needs: app
+    needs: coverage
     timeout-minutes: 15
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

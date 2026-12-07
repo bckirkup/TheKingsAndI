@@ -15,6 +15,25 @@ export const HEAVY_TEST_FILES = [
   'tests/chess.board.fuzz.test.ts', // large identity-fuzz corpus
 ] as const;
 
+/**
+ * Vitest 2.1.8's default test include. The shard planner matches this same
+ * pattern, so a `.spec.ts` or `.test.tsx` file cannot run locally and be
+ * absent from CI. `tests/ciShards.test.ts` fails if this drifts from
+ * `configDefaults.include`.
+ */
+export const VITEST_TEST_INCLUDE = [
+  '**/*.{test,spec}.?(c|m)[jt]s?(x)',
+] as const;
+
+/** Vitest 2.1.8's default exclude. Locked to `configDefaults.exclude` by the shard test. */
+export const VITEST_TEST_EXCLUDE = [
+  '**/node_modules/**',
+  '**/dist/**',
+  '**/cypress/**',
+  '**/.{idea,git,cache,output,temp}/**',
+  '**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*',
+] as const;
+
 const workerCount = availableParallelism();
 
 /**
@@ -24,6 +43,8 @@ const workerCount = availableParallelism();
 export function sharedTestConfig(tier: 'fast' | 'heavy') {
   return {
     environment: 'node',
+    include: [...VITEST_TEST_INCLUDE],
+    exclude: [...VITEST_TEST_EXCLUDE],
     setupFiles: ['./tests/setup.ts'],
     pool: 'threads',
     poolOptions: {
