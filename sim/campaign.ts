@@ -15,7 +15,14 @@ import {
   type PieceState,
 } from '../src/psychology';
 import type { PieceId } from '../src/core/ids';
-import type { Leader } from './cli';
+import { DEFAULT_OPPONENT, type Leader } from './cli';
+import {
+  LEGACY_SIM_POLICY_ID,
+  SIM_POLICY_ID,
+  type SimPolicyId,
+} from './simPolicy';
+
+export { SIM_POLICY_ID, LEGACY_SIM_POLICY_ID } from './simPolicy';
 import { capEngineDepth, createSimEngine, type SimEngineKind } from './engine';
 import { runMatch } from './match';
 import {
@@ -58,6 +65,8 @@ export interface CampaignCheckpoint {
   readonly schemaVersion: number;
   readonly psychConfigVersion: string;
   readonly determinismId: string;
+  /** Harness move-selection / opponent-injection revision (`sim/simPolicy.ts`). */
+  readonly simPolicyId: SimPolicyId;
   readonly seed: number;
   readonly leader: Leader;
   readonly opponent: Leader;
@@ -327,9 +336,13 @@ export function parseCampaignCheckpoint(value: unknown): CampaignCheckpoint {
     return {
       ...(value as unknown as Omit<
         CampaignCheckpoint,
-        'checkpointVersion' | 'leaderObservation' | 'opponentObservation'
+        | 'checkpointVersion'
+        | 'leaderObservation'
+        | 'opponentObservation'
+        | 'simPolicyId'
       >),
       checkpointVersion: 4,
+      simPolicyId: LEGACY_SIM_POLICY_ID,
       leaderObservation: createPriorLeaderObservation(),
       opponentObservation: createPriorLeaderObservation(),
     };
@@ -337,6 +350,13 @@ export function parseCampaignCheckpoint(value: unknown): CampaignCheckpoint {
   if (value.checkpointVersion !== 4) {
     throw new Error(
       `Campaign checkpoint checkpointVersion mismatch: checkpoint=${String(value.checkpointVersion)}, run=4.`,
+    );
+  }
+  const simPolicyId =
+    value.simPolicyId === undefined ? LEGACY_SIM_POLICY_ID : value.simPolicyId;
+  if (simPolicyId !== SIM_POLICY_ID && simPolicyId !== LEGACY_SIM_POLICY_ID) {
+    throw new Error(
+      `Campaign checkpoint simPolicyId unknown: ${String(simPolicyId)}.`,
     );
   }
   for (const [observationName, observation] of [
@@ -356,7 +376,10 @@ export function parseCampaignCheckpoint(value: unknown): CampaignCheckpoint {
       );
     }
   }
-  return value as unknown as CampaignCheckpoint;
+  return {
+    ...(value as unknown as Omit<CampaignCheckpoint, 'simPolicyId'>),
+    simPolicyId,
+  };
 }
 
 export function leaderTrustBias(leader: Leader): number {
@@ -413,6 +436,7 @@ function createCampaignCheckpoint(options: {
     schemaVersion: SCHEMA_VERSION,
     psychConfigVersion: PSYCH_CONFIG_VERSION,
     determinismId: options.determinismId,
+    simPolicyId: SIM_POLICY_ID,
     seed: options.seed,
     leader: options.leader,
     opponent: options.opponent,
@@ -448,7 +472,7 @@ export async function runCampaign(
   const instrumentedBaseEngine = instrumentEngine(baseEngine, costTracker);
   const engine = capEngineDepth(instrumentedBaseEngine, options.depthCap);
   const initialTrust = options.initialTrust ?? leaderTrustBias(options.leader);
-  const opponent = options.opponent ?? 'random';
+  const opponent = options.opponent ?? DEFAULT_OPPONENT;
   const enemyTrackedIdentities = options.enemyTrackedIdentities ?? 16;
   const enemyInitialTrust = leaderTrustBias(opponent);
   const checkpoint = options.checkpoint;
@@ -714,14 +738,19 @@ function validateCheckpoint(
       `Checkpoint determinismId mismatch: checkpoint=${checkpoint.determinismId}, run=${determinismId}.`,
     );
   }
+  if (checkpoint.simPolicyId !== SIM_POLICY_ID) {
+    throw new Error(
+      `Checkpoint simPolicyId mismatch: checkpoint=${checkpoint.simPolicyId}, run=${SIM_POLICY_ID}.`,
+    );
+  }
   if (checkpoint.leader !== options.leader) {
     throw new Error(
       `Checkpoint leader mismatch: checkpoint=${checkpoint.leader}, run=${options.leader}.`,
     );
   }
-  if (checkpoint.opponent !== (options.opponent ?? 'random')) {
+  if (checkpoint.opponent !== (options.opponent ?? DEFAULT_OPPONENT)) {
     throw new Error(
-      `Checkpoint opponent mismatch: checkpoint=${checkpoint.opponent}, run=${options.opponent ?? 'random'}.`,
+      `Checkpoint opponent mismatch: checkpoint=${checkpoint.opponent}, run=${options.opponent ?? DEFAULT_OPPONENT}.`,
     );
   }
   if (

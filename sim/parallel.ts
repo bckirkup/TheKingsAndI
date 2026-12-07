@@ -33,6 +33,7 @@ import {
 } from './engine';
 import { shardCost, type ShardCost } from './cost';
 import type { JournalEntry } from './journal';
+import { SIM_POLICY_ID } from './simPolicy';
 
 export const PARALLEL_MANIFEST_VERSION = 1;
 const CAMPAIGN_SEED_SALT = 0xa5f1523d;
@@ -151,6 +152,7 @@ export interface ShardManifest {
   readonly schemaVersion: number;
   readonly psychConfigVersion: string;
   readonly determinismId: string;
+  readonly simPolicyId: string;
   readonly masterSeed: number;
   readonly campaignCount: number;
   readonly campaignLength: number;
@@ -332,6 +334,7 @@ export async function runShard(options: ShardOptions): Promise<ShardResult> {
       schemaVersion: SCHEMA_VERSION,
       psychConfigVersion: PSYCH_CONFIG_VERSION,
       determinismId,
+      simPolicyId: SIM_POLICY_ID,
       masterSeed: options.masterSeed,
       campaignCount: options.plan.campaigns,
       campaignLength: options.plan.campaignLength,
@@ -554,6 +557,7 @@ function identityKey(manifest: ShardManifest): string {
     manifest.schemaVersion,
     manifest.psychConfigVersion,
     manifest.determinismId,
+    manifest.simPolicyId,
     manifest.masterSeed,
     manifest.campaignCount,
     manifest.campaignLength,
@@ -655,6 +659,7 @@ export function aggregateShardArtifacts(
       schemaVersion: first.schemaVersion,
       psychConfigVersion: first.psychConfigVersion,
       determinismId: first.determinismId,
+      simPolicyId: first.simPolicyId,
       masterSeed: first.masterSeed,
       campaignCount: first.campaignCount,
       campaignLength: first.campaignLength,

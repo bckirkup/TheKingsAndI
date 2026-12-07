@@ -70,6 +70,14 @@ export const OPPONENT_ARCHETYPES = [
 ] as const;
 type OpponentStyle = (typeof OPPONENT_ARCHETYPES)[number];
 
+/**
+ * Punishing peer used whenever a harness path records win score without an
+ * explicit `--opponent=`. `random` saturates win score and hides style
+ * separation — see docs/calibration/2026-08-18-rebaseline-on-the-fixed-harness.md.
+ */
+export const DEFAULT_OPPONENT: (typeof OPPONENT_ARCHETYPES)[number] =
+  'tyrannical';
+
 export type Leader = (typeof LEADERS)[number];
 
 export function opponentArchetypeForLeader(leader: Leader): OpponentArchetype {
@@ -217,7 +225,7 @@ function parseArguments(
   if (!LEADERS.includes(leaderValue as Leader)) {
     throw new Error(`--leader must be one of: ${LEADERS.join(', ')}.`);
   }
-  const opponentValue = values.get('opponent') ?? 'random';
+  const opponentValue = values.get('opponent') ?? DEFAULT_OPPONENT;
   if (!OPPONENT_ARCHETYPES.includes(opponentValue as OpponentStyle)) {
     throw new Error(
       `--opponent must be one of: ${OPPONENT_ARCHETYPES.join(', ')}.`,

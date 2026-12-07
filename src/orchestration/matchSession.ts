@@ -251,6 +251,8 @@ export class MatchSession {
     this.matchSeed = seed;
     this.random = createSeededRandom(seed);
     this.playerSide = config.playerSide ?? 'w';
+    // Persistence supplies the career archetype; omitted stays the thin
+    // refusal-visible fallback. Harness defaults live in `DEFAULT_OPPONENT`.
     this.opponentArchetype = config.opponentArchetype ?? 'random';
     this.journalMatch = config.journal?.match;
     this.journalAgent = config.journal?.agent ?? humanAgent();

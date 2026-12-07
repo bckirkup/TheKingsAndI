@@ -99,6 +99,7 @@ function campaignResult(seed: number) {
       schemaVersion: 0,
       psychConfigVersion: 'wiring',
       determinismId: 'wiring-campaign',
+      simPolicyId: 'shared-opponent-scoring-v1',
       seed,
       leader: 'supportive' as const,
       opponent: 'random',

@@ -1,13 +1,6 @@
 {
   "fast": [
-    {
-      "id": "1",
-      "files": [
-        "tests/ransom.test.ts",
-        "tests/campaign.amnesia.test.ts",
-        "tests/headlessMatch.test.ts"
-      ]
-    },
+    { "id": "1", "files": ["tests/ransom.test.ts"] },
     {
       "id": "2",
       "files": [
@@ -18,11 +11,14 @@
         "tests/seminarSeat.test.ts",
         "tests/containment.test.ts",
         "tests/sim.test.ts",
+        "tests/campaign.amnesia.test.ts",
+        "tests/headlessMatch.test.ts",
         "tests/sim.carrierTelemetry.test.ts",
         "tests/kingExposure.test.ts",
         "tests/leaders.test.ts",
         "tests/courage.test.ts",
         "tests/journal.session.test.ts",
+        "tests/opponentPolicy.test.ts",
         "tests/chess.board.test.ts",
         "tests/matchSession.test.ts",
         "tests/engine.d172.test.ts",
@@ -114,6 +110,7 @@
       "id": "1",
       "files": [
         "tests/sim.sweep.test.ts",
+        "tests/world.test.ts",
         "tests/seminarSeat.test.ts",
         "tests/emotionCensus.test.ts",
         "tests/parallel.test.ts",
@@ -132,13 +129,13 @@
         "tests/ransom.test.ts",
         "tests/phaseC.carriers.test.ts",
         "tests/campaign.retirement-grace.test.ts",
-        "tests/world.test.ts",
         "tests/journal.test.ts",
         "tests/morningLift.test.ts",
         "tests/campaign.amnesia.test.ts",
         "tests/sim.carrierTelemetry.test.ts",
         "tests/kingExposure.test.ts",
         "tests/leaders.test.ts",
+        "tests/opponentPolicy.test.ts",
         "tests/courage.test.ts",
         "tests/journal.session.test.ts",
         "tests/chess.board.test.ts",

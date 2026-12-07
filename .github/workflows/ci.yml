@@ -73,14 +73,16 @@ jobs:
         run: node scripts/printShardMatrix.mjs fast
 
   test:
-    # Two shards is the knee. The 2026-09-30 coverage job spent 813 s in
-    # `pnpm test:coverage` inside a 15-minute job. The longest file
-    # (tests/ransom.test.ts, 477 s) is the floor; a third shard does not
-    # shorten the wall clock. See docs/testing_strategy.md §7.
+    # Two shards is the knee. A third shard does not shorten the wall clock,
+    # because a file runs on one worker. After shared opponent scoring,
+    # tests/ransom.test.ts is ~610 s locally without coverage and longer under
+    # CI coverage — it was still running when the 15-minute shard was cancelled
+    # (2026-12-06). Weight 960 s; job timeout 45 minutes covers the floor plus
+    # install. See docs/testing_strategy.md §7.
     name: Fast tests (${{ matrix.shard.id }})
     needs: plan-shards
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

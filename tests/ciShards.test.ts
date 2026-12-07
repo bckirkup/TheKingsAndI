@@ -90,8 +90,14 @@ describe('CI test shards', () => {
         shardMakespan(shard.files, weightFor, config.threads),
       );
       const singleRunner = shardMakespan(files, weightFor, config.threads);
-      expect(Math.max(...spans)).toBeLessThanOrEqual(floor);
-      expect(Math.max(...spans)).toBeLessThan(singleRunner);
+      const longestShard = Math.max(...spans);
+      // Sharding may not beat a single runner when one file is the entire
+      // floor (other work fits beside it on the remaining threads).
+      expect(longestShard).toBeLessThanOrEqual(floor);
+      expect(longestShard).toBeLessThanOrEqual(singleRunner);
+      if (singleRunner > floor) {
+        expect(longestShard).toBeLessThan(singleRunner);
+      }
     }
   });
 
