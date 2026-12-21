@@ -1,0 +1,230 @@
+.theme-studio {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 1.25rem 1.5rem 2.5rem;
+  background: var(--studio-bg, var(--bg));
+  color: var(--studio-ink, var(--text));
+  font-family: var(--font-ui);
+}
+
+.theme-studio__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.theme-studio__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-title, 1.6rem);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-brand, 0.08em);
+  text-transform: uppercase;
+}
+
+.theme-studio__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.theme-studio__caption {
+  max-width: 44rem;
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.theme-studio__status {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+}
+
+.theme-studio__error {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid currentColor;
+  font-weight: 600;
+}
+
+.theme-studio__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(16rem, 22rem);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.theme-studio__stage {
+  min-width: 0;
+}
+
+.theme-studio__board-slot,
+.juice-board {
+  width: min(100%, 560px);
+  aspect-ratio: 1;
+}
+
+.theme-studio__board-slot {
+  border: 1px dashed currentColor;
+}
+
+.juice-board {
+  position: relative;
+  outline: 1px solid currentColor;
+}
+
+.juice-squares {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.juice-piece {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.juice-piece--ghost {
+  opacity: 0.4;
+}
+
+.juice-piece[data-selected='true'] .piece-token,
+.juice-piece:focus-visible .piece-token {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.piece-token {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.piece-token svg {
+  width: 68%;
+  height: 68%;
+  overflow: visible;
+}
+
+.piece-token__badge {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.juice-particle {
+  position: absolute;
+  z-index: 2;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  margin-left: -4px;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.speech-bubble {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  overflow: hidden;
+  background: var(--studio-bubble, var(--surface));
+  color: var(--studio-bubble-ink, var(--text));
+  font-size: 0.8rem;
+  line-height: 1.25;
+  pointer-events: none;
+  animation-name: speech-hold;
+  animation-duration: var(--speech-hold, 2400ms);
+  animation-timing-function: ease;
+  animation-fill-mode: forwards;
+}
+
+@keyframes speech-hold {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.piece-inspector {
+  min-height: 12rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid currentColor;
+}
+
+.piece-inspector h2 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.piece-inspector__tagline {
+  margin: 0 0 0.9rem;
+}
+
+.piece-inspector__facts {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.piece-inspector__facts div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.piece-inspector__facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.piece-inspector__facts dd {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 860px) {
+  .theme-studio__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* kill sway, shake, lunge, particle motion */
+  .juice-board,
+  .juice-piece,
+  .juice-particle,
+  .speech-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}
