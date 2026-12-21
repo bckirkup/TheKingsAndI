@@ -7,7 +7,9 @@ import { PieceToken } from '../../src/ui/themeSlice/PieceToken';
 import {
   lungeOffset,
   particleOffset,
+  ghostShift,
   placeBubble,
+  separateBubbles,
   squareOrigin,
 } from '../../src/ui/themeSlice/layout';
 import type {
@@ -96,6 +98,84 @@ describe('bubble placement', () => {
     expect(base.leftPx + bubbleWidthPx).toBeLessThan(boardPx - anchorStep);
     expect(shifted.leftPx + bubbleWidthPx).toBeLessThanOrEqual(boardPx);
     expect(shifted.leftPx - base.leftPx).toBeGreaterThanOrEqual(anchorStep);
+  });
+
+  it('shifts a taken piece off the capturer and back onto the board at the h-file', () => {
+    expect(ghostShift(true, 0, 70, 560)).toBe(0);
+    const peek = ghostShift(false, 210, 70, 560);
+    const edge = ghostShift(false, 490, 70, 560);
+    expect(peek).toBe(70);
+    expect(edge).toBe(-70);
+    expect(210 + 70 + peek).toBeLessThanOrEqual(560);
+    expect(490 + edge).toBeGreaterThanOrEqual(0);
+  });
+
+  it('keeps the bubble off the piece square, including the top rank', () => {
+    const boardPx = 560;
+    const bubbleWidthPx = 160;
+    const bubbleHeightPx = 72;
+    for (const square of ['e4', 'a1', 'h8'] as const) {
+      const piece = squareOrigin(square, boardPx);
+      if (piece === null) throw new Error(`missing ${square}`);
+      const bubble = placeBubble({
+        square,
+        anchorX: 0,
+        anchorY: 0,
+        boardPx,
+        bubbleWidthPx,
+        bubbleHeightPx,
+        stackIndex: 0,
+      });
+      const overlaps =
+        bubble.leftPx < piece.leftPx + piece.sizePx &&
+        bubble.leftPx + bubbleWidthPx > piece.leftPx &&
+        bubble.topPx < piece.topPx + piece.sizePx &&
+        bubble.topPx + bubbleHeightPx > piece.topPx;
+      expect(overlaps).toBe(false);
+    }
+  });
+
+  it('separates bubbles that clamping would pile on the same edge', () => {
+    const boardPx = 560;
+    const widthPx = 196;
+    const heightPx = 96;
+    const piled = { leftPx: 0, topPx: -40 };
+    const placed = separateBubbles(
+      [piled, piled, piled],
+      widthPx,
+      heightPx,
+      boardPx,
+    );
+    expect(placed).toHaveLength(3);
+    for (let index = 0; index < placed.length; index += 1) {
+      const bubble = placed[index];
+      if (bubble === undefined) throw new Error('missing bubble');
+      expect(bubble.leftPx).toBeGreaterThanOrEqual(0);
+      expect(bubble.topPx).toBeGreaterThanOrEqual(0);
+      expect(bubble.leftPx + widthPx).toBeLessThanOrEqual(boardPx);
+      expect(bubble.topPx + heightPx).toBeLessThanOrEqual(boardPx);
+      for (
+        let otherIndex = index + 1;
+        otherIndex < placed.length;
+        otherIndex += 1
+      ) {
+        const other = placed[otherIndex];
+        if (other === undefined) throw new Error('missing other bubble');
+        const overlaps =
+          bubble.leftPx < other.leftPx + widthPx &&
+          bubble.leftPx + widthPx > other.leftPx &&
+          bubble.topPx < other.topPx + heightPx &&
+          bubble.topPx + heightPx > other.topPx;
+        expect(overlaps).toBe(false);
+      }
+    }
+    const alone = separateBubbles(
+      [{ leftPx: 180, topPx: 200 }],
+      widthPx,
+      heightPx,
+      boardPx,
+    );
+    expect(alone).toEqual([{ leftPx: 180, topPx: 200 }]);
   });
 
   it('puts rank 1 below rank 8 and file a left of file h', () => {

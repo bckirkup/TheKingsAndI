@@ -87,6 +87,16 @@ export function ThemeSliceScreen({
     };
   }, [attempt, setId]);
 
+  useEffect(() => {
+    if (manifest === null || board.speech.length === 0) return;
+    const timer = setTimeout(() => {
+      setBoard((current) =>
+        current.speech.length === 0 ? current : { ...current, speech: [] },
+      );
+    }, manifest.speech.holdMs);
+    return () => clearTimeout(timer);
+  }, [board.speech, manifest]);
+
   const selected =
     selectedId === null
       ? null
@@ -113,8 +123,11 @@ export function ThemeSliceScreen({
               data-testid={`theme-${id}`}
               aria-pressed={id === setId}
               onClick={() => {
+                feed.stop();
                 setSetId(id);
                 setAttempt((current) => current + 1);
+                setBoard(scriptedOpening());
+                setSelectedId(null);
               }}
             >
               {themeLabel(id)}

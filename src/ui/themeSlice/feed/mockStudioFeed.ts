@@ -206,6 +206,9 @@ export function createMockStudioFeed(options?: MockStudioOptions): StudioFeed {
     playMutiny() {
       play(mutinyScript());
     },
+    stop() {
+      clearTimers();
+    },
     dispose() {
       disposed = true;
       clearTimers();

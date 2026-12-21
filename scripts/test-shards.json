@@ -101,6 +101,8 @@
         "tests/spite.test.ts",
         "tests/terminalState.test.ts",
         "tests/themeSlice/contract.test.ts",
+        "tests/themeSlice/feed.test.ts",
+        "tests/themeSlice/layout.test.ts",
         "tests/themeSlice/manifests.test.ts",
         "tests/themeTokens.test.ts",
         "tests/transcript.test.ts"
@@ -218,6 +220,8 @@
         "tests/spite.test.ts",
         "tests/terminalState.test.ts",
         "tests/themeSlice/contract.test.ts",
+        "tests/themeSlice/feed.test.ts",
+        "tests/themeSlice/layout.test.ts",
         "tests/themeSlice/manifests.test.ts",
         "tests/themeTokens.test.ts",
         "tests/transcript.test.ts"

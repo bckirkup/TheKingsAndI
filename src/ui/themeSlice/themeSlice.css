@@ -72,6 +72,7 @@
 
 .juice-board {
   position: relative;
+  overflow: hidden;
   outline: 1px solid currentColor;
 }
 
@@ -149,8 +150,8 @@
   overflow: hidden;
   background: var(--studio-bubble, var(--surface));
   color: var(--studio-bubble-ink, var(--text));
-  font-size: 0.8rem;
-  line-height: 1.25;
+  font-size: 0.75rem;
+  line-height: 1.2;
   pointer-events: none;
   animation-name: speech-hold;
   animation-duration: var(--speech-hold, 2400ms);
@@ -162,11 +163,14 @@
   0% {
     opacity: 0;
   }
-  10% {
+  12% {
+    opacity: 1;
+  }
+  72% {
     opacity: 1;
   }
   100% {
-    opacity: 1;
+    opacity: 0;
   }
 }
 

@@ -271,6 +271,8 @@ export interface StudioFeed {
   subscribe(listener: (envelope: PresentationEnvelope) => void): () => void;
   playCapture(): void;
   playMutiny(): void;
+  /** Drop beats that have not been delivered yet. */
+  stop(): void;
   dispose(): void;
 }
 

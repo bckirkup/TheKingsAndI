@@ -31,7 +31,9 @@ export function PieceToken({
       data-on-board={onBoard ? 'true' : 'false'}
     >
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <RoleShape role={role} color={color} />
+        <g stroke="#f3ead4" strokeWidth="4" strokeLinejoin="round">
+          <RoleShape role={role} color={color} />
+        </g>
       </svg>
       <span className="piece-token__badge">{badge}</span>
     </span>

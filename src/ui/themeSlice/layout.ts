@@ -6,6 +6,7 @@
 
 const STACK_GAP_PX = 8;
 const DOCK_INSET_PX = 8;
+const PIECE_BUBBLE_GAP_PX = 6;
 
 export function placeBubble(input: {
   readonly square: string;
@@ -16,14 +17,9 @@ export function placeBubble(input: {
   readonly bubbleHeightPx: number;
   readonly stackIndex: number;
 }): { readonly leftPx: number; readonly topPx: number } {
-  const center = pieceCenter(
-    input.square,
-    input.boardPx,
-    input.anchorX,
-    input.anchorY,
-  );
+  const origin = squareOrigin(input.square, input.boardPx);
   const gap = input.bubbleHeightPx + STACK_GAP_PX;
-  if (center === null) {
+  if (origin === null) {
     // Illegal squares dock at the top-left and stack downward.
     return {
       leftPx: clampOrigin(DOCK_INSET_PX, input.bubbleWidthPx, input.boardPx),
@@ -34,16 +30,26 @@ export function placeBubble(input: {
       ),
     };
   }
-  // Centered on the piece. The top edge sits one bubble-height above the
-  // center, then one more gap for each bubble already stacked there.
+  const left =
+    origin.leftPx + origin.sizePx / 2 - input.bubbleWidthPx / 2 + input.anchorX;
+  // Sit fully above the square. A rank-8 piece has no room there, so the
+  // bubble drops below the square instead of covering the token.
+  const aboveTop =
+    origin.topPx -
+    PIECE_BUBBLE_GAP_PX -
+    input.bubbleHeightPx -
+    input.stackIndex * gap +
+    input.anchorY;
+  const belowTop =
+    origin.topPx +
+    origin.sizePx +
+    PIECE_BUBBLE_GAP_PX +
+    input.stackIndex * gap +
+    input.anchorY;
   return {
-    leftPx: clampOrigin(
-      center.x - input.bubbleWidthPx / 2,
-      input.bubbleWidthPx,
-      input.boardPx,
-    ),
+    leftPx: clampOrigin(left, input.bubbleWidthPx, input.boardPx),
     topPx: clampOrigin(
-      center.y - input.bubbleHeightPx - input.stackIndex * gap,
+      aboveTop >= 0 ? aboveTop : belowTop,
       input.bubbleHeightPx,
       input.boardPx,
     ),
@@ -96,6 +102,22 @@ export function particleOffset(
   return { x: stepX * ring * spreadPx, y: stepY * ring * spreadPx };
 }
 
+/**
+ * A taken piece shares its square with the capturer. Shift the ghost
+ * sideways so the token still reads, and flip the shift on the h-file
+ * so it stays on the board.
+ */
+export function ghostShift(
+  onBoard: boolean,
+  leftPx: number,
+  sizePx: number,
+  boardPx: number,
+): number {
+  if (onBoard) return 0;
+  if (leftPx + sizePx * 2 <= boardPx) return sizePx;
+  return -sizePx;
+}
+
 /** Top-left of a legal square, or null when the square cannot be placed. */
 export function squareOrigin(
   square: string,
@@ -115,20 +137,6 @@ export function squareOrigin(
   };
 }
 
-function pieceCenter(
-  square: string,
-  boardPx: number,
-  anchorX: number,
-  anchorY: number,
-): { readonly x: number; readonly y: number } | null {
-  const origin = squareOrigin(square, boardPx);
-  if (origin === null) return null;
-  return {
-    x: origin.leftPx + origin.sizePx / 2 + anchorX,
-    y: origin.topPx + origin.sizePx / 2 + anchorY,
-  };
-}
-
 function parseSquare(
   square: string,
 ): { readonly file: number; readonly rank: number } | null {
@@ -137,6 +145,81 @@ function parseSquare(
   const rank = square.charCodeAt(1) - 48;
   if (file < 0 || file > 7 || rank < 1 || rank > 8) return null;
   return { file, rank };
+}
+
+export interface BubbleRect {
+  readonly leftPx: number;
+  readonly topPx: number;
+  readonly widthPx: number;
+  readonly heightPx: number;
+}
+
+/**
+ * Keep a stack of bubbles inside the board and off one another.
+ * Clamping alone piles every bubble that wanted to leave the top edge
+ * onto the same origin. Each later bubble tries the preferred spot, then
+ * a short list of vertical and horizontal shifts, and takes the first
+ * that does not intersect a bubble already placed.
+ */
+export function separateBubbles(
+  preferred: readonly { readonly leftPx: number; readonly topPx: number }[],
+  widthPx: number,
+  heightPx: number,
+  boardPx: number,
+  obstacles: readonly BubbleRect[] = [],
+): { readonly leftPx: number; readonly topPx: number }[] {
+  const gap = heightPx + STACK_GAP_PX;
+  const shifts: readonly (readonly [number, number])[] = [
+    [0, 0],
+    [0, gap],
+    [0, -gap],
+    [0, gap * 2],
+    [0, -gap * 2],
+    [widthPx + STACK_GAP_PX, 0],
+    [-(widthPx + STACK_GAP_PX), 0],
+    [0, gap * 3],
+  ];
+  const placed: BubbleRect[] = obstacles.map((obstacle) => ({ ...obstacle }));
+  const result: { leftPx: number; topPx: number }[] = [];
+  for (const spot of preferred) {
+    let chosen = {
+      leftPx: clampOrigin(spot.leftPx, widthPx, boardPx),
+      topPx: clampOrigin(spot.topPx, heightPx, boardPx),
+    };
+    for (const [dx, dy] of shifts) {
+      const candidate = {
+        leftPx: clampOrigin(spot.leftPx + dx, widthPx, boardPx),
+        topPx: clampOrigin(spot.topPx + dy, heightPx, boardPx),
+      };
+      const rect: BubbleRect = {
+        leftPx: candidate.leftPx,
+        topPx: candidate.topPx,
+        widthPx,
+        heightPx,
+      };
+      if (!placed.some((other) => intersects(rect, other))) {
+        chosen = candidate;
+        break;
+      }
+    }
+    placed.push({
+      leftPx: chosen.leftPx,
+      topPx: chosen.topPx,
+      widthPx,
+      heightPx,
+    });
+    result.push(chosen);
+  }
+  return result;
+}
+
+function intersects(left: BubbleRect, right: BubbleRect): boolean {
+  return (
+    left.leftPx < right.leftPx + right.widthPx &&
+    left.leftPx + left.widthPx > right.leftPx &&
+    left.topPx < right.topPx + right.heightPx &&
+    left.topPx + left.heightPx > right.topPx
+  );
 }
 
 function clampOrigin(origin: number, size: number, boardPx: number): number {

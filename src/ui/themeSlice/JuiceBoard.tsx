@@ -16,9 +16,11 @@ import {
   type ThemeManifest,
 } from './contract';
 import {
+  ghostShift,
   lungeOffset,
   particleOffset,
   placeBubble,
+  separateBubbles,
   squareOrigin,
 } from './layout';
 
@@ -27,8 +29,8 @@ import './themeSlice.css';
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 const RANKS = [8, 7, 6, 5, 4, 3, 2, 1] as const;
 const PARTICLE_INDEXES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
-const BUBBLE_WIDTH_PX = 168;
-const BUBBLE_HEIGHT_PX = 72;
+const BUBBLE_WIDTH_PX = 196;
+const BUBBLE_HEIGHT_PX = 96;
 const UNMEASURED_BOARD_PX = 560;
 
 export interface JuiceBoardProps {
@@ -217,6 +219,7 @@ function AnimatedPiece({
     [activeLunge, manifest.animation_presets, phase, piece.id, reducedMotion],
   );
   if (frame === null) return null;
+  const nudge = ghostShift(piece.onBoard, frame.leftPx, frame.sizePx, boardPx);
   const className = piece.onBoard
     ? 'juice-piece'
     : 'juice-piece juice-piece--ghost';
@@ -229,7 +232,7 @@ function AnimatedPiece({
       aria-pressed={selected}
       aria-label={`${theme.name}, ${visual.badge}`}
       style={{
-        left: frame.leftPx,
+        left: frame.leftPx + nudge,
         top: frame.topPx,
         width: frame.sizePx,
         height: frame.sizePx,
@@ -442,10 +445,10 @@ function placedSpeech(
     });
   }
   const stacked = new Map<string, number>();
-  return resolved.map((bubble) => {
+  const preferred = resolved.map((bubble) => {
     const stackIndex = stacked.get(bubble.square) ?? 0;
     stacked.set(bubble.square, stackIndex + 1);
-    const placed = placeBubble({
+    return placeBubble({
       square: bubble.square,
       anchorX: bubble.anchorX,
       anchorY: bubble.anchorY,
@@ -454,14 +457,47 @@ function placedSpeech(
       bubbleHeightPx: BUBBLE_HEIGHT_PX,
       stackIndex,
     });
+  });
+  const separated = separateBubbles(
+    preferred,
+    BUBBLE_WIDTH_PX,
+    BUBBLE_HEIGHT_PX,
+    boardPx,
+    pieceObstacles(state.pieces, boardPx),
+  );
+  return resolved.map((bubble, index) => {
+    const placed = separated[index];
     return {
       key: bubble.key,
       pieceId: bubble.pieceId,
       text: bubble.text,
-      leftPx: placed.leftPx,
-      topPx: placed.topPx,
+      leftPx: placed?.leftPx ?? 0,
+      topPx: placed?.topPx ?? 0,
     };
   });
+}
+
+function pieceObstacles(
+  pieces: readonly PresentationPiece[],
+  boardPx: number,
+): { leftPx: number; topPx: number; widthPx: number; heightPx: number }[] {
+  const obstacles: {
+    leftPx: number;
+    topPx: number;
+    widthPx: number;
+    heightPx: number;
+  }[] = [];
+  for (const piece of pieces) {
+    const origin = squareOrigin(piece.square, boardPx);
+    if (origin === null) continue;
+    obstacles.push({
+      leftPx: origin.leftPx,
+      topPx: origin.topPx,
+      widthPx: origin.sizePx,
+      heightPx: origin.sizePx,
+    });
+  }
+  return obstacles;
 }
 
 function bubbleStyle(
