@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thekingsandi.local/theme-manifest.schema.json",
+  "$comment": "Presentation skin for the piece studio. Not an ADR 0023 ContentPack and not a D223 narrative pack. Situation keys stay in src/narrative/packs. Runtime enforcement is parseThemeManifest in src/ui/themeSlice/contract.ts.",
+  "title": "ThemeManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "set_id",
+    "display_name",
+    "tagline",
+    "voice",
+    "stage",
+    "pieces",
+    "animation_presets",
+    "speech"
+  ],
+  "properties": {
+    "set_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "display_name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "tagline": { "type": "string", "minLength": 8, "maxLength": 140 },
+    "voice": { "type": "string", "minLength": 8, "maxLength": 280 },
+    "stage": { "$ref": "#/$defs/stage" },
+    "pieces": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/piece" }
+    },
+    "animation_presets": { "$ref": "#/$defs/presets" },
+    "speech": { "$ref": "#/$defs/speech" }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "background",
+        "boardLight",
+        "boardDark",
+        "ink",
+        "bubble",
+        "bubbleInk"
+      ],
+      "properties": {
+        "background": { "$ref": "#/$defs/hex" },
+        "boardLight": { "$ref": "#/$defs/hex" },
+        "boardDark": { "$ref": "#/$defs/hex" },
+        "ink": { "$ref": "#/$defs/hex" },
+        "bubble": { "$ref": "#/$defs/hex" },
+        "bubbleInk": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": -32, "maximum": 32 },
+        "y": { "type": "integer", "minimum": -32, "maximum": 32 }
+      }
+    },
+    "moodVisual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "badge", "color"],
+      "properties": {
+        "asset": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "badge": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "color": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "quip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "trigger", "text"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "move",
+            "capture",
+            "captured",
+            "mutiny",
+            "loyalty",
+            "knowledge",
+            "debrief",
+            "idle"
+          ]
+        },
+        "text": { "type": "string", "minLength": 8, "maxLength": 180 }
+      }
+    },
+    "piece": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "name", "tagline", "anchor", "moods", "quips"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["King", "Queen", "Rook", "Bishop", "Knight", "Pawn"]
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tagline": { "type": "string", "minLength": 8, "maxLength": 140 },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "moods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["idle", "smug", "panicked", "defiant", "mutinous"],
+          "properties": {
+            "idle": { "$ref": "#/$defs/moodVisual" },
+            "smug": { "$ref": "#/$defs/moodVisual" },
+            "panicked": { "$ref": "#/$defs/moodVisual" },
+            "defiant": { "$ref": "#/$defs/moodVisual" },
+            "mutinous": { "$ref": "#/$defs/moodVisual" }
+          }
+        },
+        "quips": {
+          "type": "array",
+          "minItems": 7,
+          "items": { "$ref": "#/$defs/quip" }
+        }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amplitudePx", "periodMs", "travelPx", "rotateDeg"],
+      "properties": {
+        "amplitudePx": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "periodMs": { "type": "integer", "minimum": 40, "maximum": 8000 },
+        "travelPx": { "type": "integer", "minimum": 0, "maximum": 80 },
+        "rotateDeg": { "type": "integer", "minimum": 0, "maximum": 360 }
+      }
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idle_sway",
+        "lunge",
+        "hitstop",
+        "screen_shake",
+        "particle_burst",
+        "mutiny_shiver",
+        "back_turn"
+      ],
+      "properties": {
+        "idle_sway": { "$ref": "#/$defs/preset" },
+        "lunge": { "$ref": "#/$defs/preset" },
+        "hitstop": { "$ref": "#/$defs/preset" },
+        "screen_shake": { "$ref": "#/$defs/preset" },
+        "particle_burst": { "$ref": "#/$defs/preset" },
+        "mutiny_shiver": { "$ref": "#/$defs/preset" },
+        "back_turn": { "$ref": "#/$defs/preset" }
+      }
+    },
+    "speech": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxVisible", "holdMs", "gapMs"],
+      "properties": {
+        "maxVisible": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "holdMs": { "type": "integer", "minimum": 400, "maximum": 8000 },
+        "gapMs": { "type": "integer", "minimum": 0, "maximum": 2000 }
+      }
+    }
+  }
+}
