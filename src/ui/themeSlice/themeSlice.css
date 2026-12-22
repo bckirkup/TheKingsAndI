@@ -156,7 +156,26 @@
   animation-name: speech-hold;
   animation-duration: var(--speech-hold, 2400ms);
   animation-timing-function: ease;
-  animation-fill-mode: forwards;
+  animation-delay: var(--speech-delay, 0ms);
+  animation-fill-mode: both;
+  opacity: 0;
+}
+
+.speech-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, 560px);
+  margin-top: 0.75rem;
+}
+
+.speech-bubble.speech-bubble--docked {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 @keyframes speech-hold {

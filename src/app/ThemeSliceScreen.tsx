@@ -6,6 +6,8 @@ import {
   EMPTY_STUDIO,
   parseThemeManifest,
   roleTheme,
+  speechClearMs,
+  visibleSpeech,
   THEME_SET_IDS,
   themeManifestUrl,
   type PresentationPiece,
@@ -89,11 +91,18 @@ export function ThemeSliceScreen({
 
   useEffect(() => {
     if (manifest === null || board.speech.length === 0) return;
-    const timer = setTimeout(() => {
-      setBoard((current) =>
-        current.speech.length === 0 ? current : { ...current, speech: [] },
-      );
-    }, manifest.speech.holdMs);
+    const timer = setTimeout(
+      () => {
+        setBoard((current) =>
+          current.speech.length === 0 ? current : { ...current, speech: [] },
+        );
+      },
+      speechClearMs(
+        manifest.speech.holdMs,
+        manifest.speech.gapMs,
+        visibleSpeech(board.speech, manifest.speech.maxVisible).length,
+      ),
+    );
     return () => clearTimeout(timer);
   }, [board.speech, manifest]);
 

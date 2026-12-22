@@ -330,6 +330,23 @@ export function visibleSpeech(
   return speech.slice(speech.length - maxVisible);
 }
 
+/** Delay before the nth line of a batch that arrived together. */
+export function speechStartDelay(indexInBatch: number, gapMs: number): number {
+  if (!Number.isInteger(indexInBatch) || indexInBatch <= 0) return 0;
+  if (!Number.isInteger(gapMs) || gapMs <= 0) return 0;
+  return indexInBatch * gapMs;
+}
+
+/** Hold the board until the last staggered line has had its full hold. */
+export function speechClearMs(
+  holdMs: number,
+  gapMs: number,
+  visibleCount: number,
+): number {
+  const tail = Math.max(0, visibleCount - 1) * Math.max(0, gapMs);
+  return holdMs + tail;
+}
+
 /** Later mutiny beats stay turned away; only the shiver beat trembles. */
 export function isTurnedAway(phase: MutinyPhase | undefined): boolean {
   return phase === 'back_turn' || phase === 'refuse' || phase === 'desert';
@@ -406,13 +423,22 @@ export function applyPresentation(
         lunge: null,
         mutinyPhase: {},
       };
-    case 'move':
+    case 'move': {
+      // A capture beat removes the victim. Until then the mover stays put,
+      // so two on-board pieces never share the destination square.
+      const blocked = state.pieces.some(
+        (piece) =>
+          piece.onBoard &&
+          piece.id !== event.pieceId &&
+          piece.square === event.to,
+      );
       return mapOrSame(state, event.pieceId, (piece) => ({
         ...piece,
-        square: event.to,
+        square: blocked ? piece.square : event.to,
         mood: event.mood,
         onBoard: true,
       }));
+    }
     case 'mood':
       return mapOrSame(state, event.pieceId, (piece) => ({
         ...piece,

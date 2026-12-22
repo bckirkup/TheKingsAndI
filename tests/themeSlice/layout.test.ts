@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -5,11 +6,21 @@ import { describe, expect, it } from 'vitest';
 
 import { PieceToken } from '../../src/ui/themeSlice/PieceToken';
 import {
+  applyPresentation,
+  EMPTY_STUDIO,
+  parseThemeManifest,
+  quipById,
+  roleTheme,
+  visibleSpeech,
+} from '../../src/ui/themeSlice/contract';
+import { captureScript, mutinyScript } from '../../src/ui/themeSlice/feed';
+import {
   lungeOffset,
   particleOffset,
   ghostShift,
   placeBubble,
   separateBubbles,
+  speechOnBoard,
   squareOrigin,
 } from '../../src/ui/themeSlice/layout';
 import type {
@@ -176,6 +187,95 @@ describe('bubble placement', () => {
       boardPx,
     );
     expect(alone).toEqual([{ leftPx: 180, topPx: 200 }]);
+  });
+
+  it('moves speech off a phone-width board and keeps it on a desk board', () => {
+    expect(speechOnBoard(327, 196)).toBe(false);
+    expect(speechOnBoard(480, 196)).toBe(true);
+    expect(speechOnBoard(560, 196)).toBe(true);
+  });
+
+  it('keeps debrief lines apart on a phone-width board', () => {
+    const boardPx = 560;
+    const widthPx = 196;
+    const heightPx = 96;
+    for (const setId of ['regimental_1776', 'classic_staunton'] as const) {
+      const manifest = parseThemeManifest(
+        JSON.parse(
+          readFileSync(`public/assets/themes/${setId}/manifest.json`, 'utf8'),
+        ) as unknown,
+      );
+      for (const script of [captureScript(), mutinyScript()]) {
+        let state = EMPTY_STUDIO;
+        for (const event of script) state = applyPresentation(state, event);
+        const visible = visibleSpeech(state.speech, manifest.speech.maxVisible);
+        const stacked = new Map<string, number>();
+        const preferred = visible.flatMap((item) => {
+          const speaker = state.pieces.find(
+            (piece) => piece.id === item.pieceId,
+          );
+          if (speaker === undefined) return [];
+          const theme = roleTheme(manifest, speaker.role);
+          if (quipById(theme, item.quipId) === null) return [];
+          const stackIndex = stacked.get(item.square) ?? 0;
+          stacked.set(item.square, stackIndex + 1);
+          return [
+            placeBubble({
+              square: item.square,
+              anchorX: theme.anchor.x,
+              anchorY: theme.anchor.y,
+              boardPx,
+              bubbleWidthPx: widthPx,
+              bubbleHeightPx: heightPx,
+              stackIndex,
+            }),
+          ];
+        });
+        const obstacles = state.pieces.flatMap((piece) => {
+          const origin = squareOrigin(piece.square, boardPx);
+          if (origin === null) return [];
+          return [
+            {
+              leftPx: origin.leftPx,
+              topPx: origin.topPx,
+              widthPx: origin.sizePx,
+              heightPx: origin.sizePx,
+            },
+          ];
+        });
+        const placed = separateBubbles(
+          preferred,
+          widthPx,
+          heightPx,
+          boardPx,
+          obstacles,
+        );
+        expect(placed.length).toBe(preferred.length);
+        expect(placed.length).toBeGreaterThan(1);
+        for (let index = 0; index < placed.length; index += 1) {
+          const bubble = placed[index];
+          if (bubble === undefined) throw new Error('missing bubble');
+          expect(bubble.leftPx).toBeGreaterThanOrEqual(0);
+          expect(bubble.topPx).toBeGreaterThanOrEqual(0);
+          expect(bubble.leftPx + widthPx).toBeLessThanOrEqual(boardPx);
+          expect(bubble.topPx + heightPx).toBeLessThanOrEqual(boardPx);
+          for (
+            let otherIndex = index + 1;
+            otherIndex < placed.length;
+            otherIndex += 1
+          ) {
+            const other = placed[otherIndex];
+            if (other === undefined) throw new Error('missing other bubble');
+            const hit =
+              bubble.leftPx < other.leftPx + widthPx &&
+              bubble.leftPx + widthPx > other.leftPx &&
+              bubble.topPx < other.topPx + heightPx &&
+              bubble.topPx + heightPx > other.topPx;
+            expect(hit).toBe(false);
+          }
+        }
+      }
+    }
   });
 
   it('puts rank 1 below rank 8 and file a left of file h', () => {

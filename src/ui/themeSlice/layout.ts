@@ -118,6 +118,14 @@ export function ghostShift(
   return -sizePx;
 }
 
+/**
+ * A phone-width board cannot hold a readable bubble beside the pieces.
+ * Below this width the lines stack under the board instead.
+ */
+export function speechOnBoard(boardPx: number, bubbleWidthPx: number): boolean {
+  return boardPx >= bubbleWidthPx + 160;
+}
+
 /** Top-left of a legal square, or null when the square cannot be placed. */
 export function squareOrigin(
   square: string,
@@ -186,6 +194,7 @@ export function separateBubbles(
       leftPx: clampOrigin(spot.leftPx, widthPx, boardPx),
       topPx: clampOrigin(spot.topPx, heightPx, boardPx),
     };
+    let settled = false;
     for (const [dx, dy] of shifts) {
       const candidate = {
         leftPx: clampOrigin(spot.leftPx + dx, widthPx, boardPx),
@@ -199,8 +208,13 @@ export function separateBubbles(
       };
       if (!placed.some((other) => intersects(rect, other))) {
         chosen = candidate;
+        settled = true;
         break;
       }
+    }
+    if (!settled) {
+      const scanned = scanFreeSlot(widthPx, heightPx, boardPx, placed);
+      if (scanned !== null) chosen = scanned;
     }
     placed.push({
       leftPx: chosen.leftPx,
@@ -211,6 +225,26 @@ export function separateBubbles(
     result.push(chosen);
   }
   return result;
+}
+
+/** Last resort on a narrow board: walk the board for a slot that fits. */
+function scanFreeSlot(
+  widthPx: number,
+  heightPx: number,
+  boardPx: number,
+  placed: readonly BubbleRect[],
+): { readonly leftPx: number; readonly topPx: number } | null {
+  const maxLeft = Math.max(0, boardPx - widthPx);
+  const maxTop = Math.max(0, boardPx - heightPx);
+  for (let topPx = 0; topPx <= maxTop; topPx += 8) {
+    for (let leftPx = 0; leftPx <= maxLeft; leftPx += 8) {
+      const rect: BubbleRect = { leftPx, topPx, widthPx, heightPx };
+      if (!placed.some((other) => intersects(rect, other))) {
+        return { leftPx, topPx };
+      }
+    }
+  }
+  return null;
 }
 
 function intersects(left: BubbleRect, right: BubbleRect): boolean {

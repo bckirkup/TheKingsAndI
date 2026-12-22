@@ -8,6 +8,7 @@ import {
   isTurnedAway,
   quipById,
   roleTheme,
+  speechStartDelay,
   visibleSpeech,
   type Lunge,
   type MutinyPhase,
@@ -21,6 +22,7 @@ import {
   particleOffset,
   placeBubble,
   separateBubbles,
+  speechOnBoard,
   squareOrigin,
 } from './layout';
 
@@ -54,75 +56,116 @@ export function JuiceBoard({
   }, []);
   const pieces = drawOrder(state.pieces);
   const bubbles = placedSpeech(state, manifest, boardPx);
+  const delays = useSpeechDelays(bubbles, manifest.speech.gapMs);
+  const linesOnBoard = speechOnBoard(boardPx, BUBBLE_WIDTH_PX);
 
   return (
-    <ShakeSurface
-      key={state.shakeToken}
-      shakeToken={state.shakeToken}
-      amplitudePx={manifest.animation_presets.screen_shake.amplitudePx}
-      periodMs={manifest.animation_presets.screen_shake.periodMs}
-      reducedMotion={reducedMotion}
-      onResize={onResize}
-    >
-      <div className="juice-squares" aria-hidden="true">
-        {RANKS.map((rank) =>
-          FILES.map((file, fileIndex) => {
-            const light = (fileIndex + rank) % 2 === 0;
-            return (
-              <div
-                key={`${file}${rank}`}
-                className="juice-square"
-                style={{
-                  background: light
-                    ? manifest.stage.boardLight
-                    : manifest.stage.boardDark,
-                }}
-              />
-            );
-          }),
-        )}
-      </div>
-      {pieces.map((piece) => (
-        <AnimatedPiece
-          key={
-            state.lunge?.pieceId === piece.id
-              ? `${piece.id}:${state.shakeToken}`
-              : piece.id
-          }
-          piece={piece}
-          manifest={manifest}
-          boardPx={boardPx}
-          selected={selectedId === piece.id}
-          reducedMotion={reducedMotion}
-          lunge={state.lunge}
-          phase={state.mutinyPhase[piece.id]}
-          onSelect={onSelect}
-        />
-      ))}
-      {state.lunge !== null && !reducedMotion ? (
-        <ParticleBurst
-          lunge={state.lunge}
-          boardPx={boardPx}
-          spreadPx={manifest.animation_presets.particle_burst.amplitudePx}
-          periodMs={manifest.animation_presets.particle_burst.periodMs}
-        />
-      ) : null}
-      {bubbles.map((bubble) => (
-        <p
-          key={bubble.key}
-          className="speech-bubble"
-          data-testid="speech-bubble"
-          data-piece-id={bubble.pieceId}
-          style={bubbleStyle(
-            bubble.leftPx,
-            bubble.topPx,
-            manifest.speech.holdMs,
+    <>
+      <ShakeSurface
+        shakeToken={state.shakeToken}
+        amplitudePx={manifest.animation_presets.screen_shake.amplitudePx}
+        periodMs={manifest.animation_presets.screen_shake.periodMs}
+        reducedMotion={reducedMotion}
+        onResize={onResize}
+      >
+        <div className="juice-squares" aria-hidden="true">
+          {RANKS.map((rank) =>
+            FILES.map((file, fileIndex) => {
+              const light = (fileIndex + rank) % 2 === 0;
+              return (
+                <div
+                  key={`${file}${rank}`}
+                  className="juice-square"
+                  style={{
+                    background: light
+                      ? manifest.stage.boardLight
+                      : manifest.stage.boardDark,
+                  }}
+                />
+              );
+            }),
           )}
-        >
-          {bubble.text}
-        </p>
-      ))}
-    </ShakeSurface>
+        </div>
+        {pieces.map((piece) => (
+          <AnimatedPiece
+            key={
+              state.lunge?.pieceId === piece.id
+                ? `${piece.id}:${state.shakeToken}`
+                : piece.id
+            }
+            piece={piece}
+            manifest={manifest}
+            boardPx={boardPx}
+            selected={selectedId === piece.id}
+            reducedMotion={reducedMotion}
+            lunge={state.lunge}
+            phase={state.mutinyPhase[piece.id]}
+            onSelect={onSelect}
+          />
+        ))}
+        {state.lunge !== null && !reducedMotion ? (
+          <ParticleBurst
+            lunge={state.lunge}
+            boardPx={boardPx}
+            spreadPx={manifest.animation_presets.particle_burst.amplitudePx}
+            periodMs={manifest.animation_presets.particle_burst.periodMs}
+          />
+        ) : null}
+        {linesOnBoard
+          ? bubbles.map((bubble) => (
+              <SpeechBubble
+                key={bubble.key}
+                bubble={bubble}
+                holdMs={manifest.speech.holdMs}
+                delayMs={delays.get(bubble.key) ?? 0}
+                docked={false}
+              />
+            ))
+          : null}
+      </ShakeSurface>
+      {linesOnBoard ? null : (
+        <div className="speech-stack" data-testid="speech-stack">
+          {bubbles.map((bubble) => (
+            <SpeechBubble
+              key={bubble.key}
+              bubble={bubble}
+              holdMs={manifest.speech.holdMs}
+              delayMs={delays.get(bubble.key) ?? 0}
+              docked
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function SpeechBubble({
+  bubble,
+  holdMs,
+  delayMs,
+  docked,
+}: {
+  readonly bubble: PlacedBubble;
+  readonly holdMs: number;
+  readonly delayMs: number;
+  readonly docked: boolean;
+}): JSX.Element {
+  return (
+    <p
+      className={
+        docked ? 'speech-bubble speech-bubble--docked' : 'speech-bubble'
+      }
+      data-testid="speech-bubble"
+      data-piece-id={bubble.pieceId}
+      style={
+        docked
+          ? bubbleStyle(0, 0, holdMs, delayMs, true)
+          : bubbleStyle(bubble.leftPx, bubble.topPx, holdMs, delayMs, false)
+      }
+    >
+      {bubble.text}
+    </p>
   );
 }
 
@@ -491,7 +534,9 @@ function pieceObstacles(
     const origin = squareOrigin(piece.square, boardPx);
     if (origin === null) continue;
     obstacles.push({
-      leftPx: origin.leftPx,
+      leftPx:
+        origin.leftPx +
+        ghostShift(piece.onBoard, origin.leftPx, origin.sizePx, boardPx),
       topPx: origin.topPx,
       widthPx: origin.sizePx,
       heightPx: origin.sizePx,
@@ -500,17 +545,46 @@ function pieceObstacles(
   return obstacles;
 }
 
+function useSpeechDelays(
+  bubbles: readonly PlacedBubble[],
+  gapMs: number,
+): ReadonlyMap<string, number> {
+  const seen = useRef(new Set<string>());
+  const delays = useRef(new Map<string, number>());
+  if (bubbles.length === 0) {
+    seen.current.clear();
+    delays.current.clear();
+  }
+  let fresh = 0;
+  for (const bubble of bubbles) {
+    if (seen.current.has(bubble.key)) continue;
+    delays.current.set(bubble.key, speechStartDelay(fresh, gapMs));
+    seen.current.add(bubble.key);
+    fresh += 1;
+  }
+  return delays.current;
+}
+
 function bubbleStyle(
   leftPx: number,
   topPx: number,
   holdMs: number,
+  delayMs: number,
+  docked: boolean,
 ): CSSProperties {
+  if (docked) {
+    return {
+      '--speech-hold': `${holdMs}ms`,
+      '--speech-delay': `${delayMs}ms`,
+    } as CSSProperties;
+  }
   return {
     left: `${leftPx}px`,
     top: `${topPx}px`,
     width: BUBBLE_WIDTH_PX,
     height: BUBBLE_HEIGHT_PX,
     '--speech-hold': `${holdMs}ms`,
+    '--speech-delay': `${delayMs}ms`,
   } as CSSProperties;
 }
 

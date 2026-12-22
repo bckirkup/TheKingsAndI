@@ -13,6 +13,8 @@ import {
   isTurnedAway,
   parsePresentationEnvelope,
   parseThemeManifest,
+  speechClearMs,
+  speechStartDelay,
   visibleSpeech,
   type PieceMood,
   type PieceRoleName,
@@ -103,6 +105,28 @@ describe('presentation reducer', () => {
       state = next;
     }
     expect(sawLunge).toBe(true);
+    let replay = EMPTY_STUDIO;
+    for (const event of captureScript()) {
+      replay = applyPresentation(replay, event);
+      const occupied = replay.pieces
+        .filter((piece) => piece.onBoard)
+        .map((piece) => piece.square);
+      expect(new Set(occupied).size).toBe(occupied.length);
+    }
+    const opening = captureScript()[0];
+    if (opening === undefined) throw new Error('capture script is empty');
+    const quiet = applyPresentation(applyPresentation(EMPTY_STUDIO, opening), {
+      type: 'move',
+      ply: 1,
+      san: 'Ng5',
+      pieceId: 'w-knight',
+      from: 'f3',
+      to: 'g5',
+      mood: 'idle',
+    });
+    expect(quiet.pieces.find((piece) => piece.id === 'w-knight')?.square).toBe(
+      'g5',
+    );
     const knight = state.pieces.find((piece) => piece.id === 'w-knight');
     const pawn = state.pieces.find((piece) => piece.id === 'b-pawn');
     expect(knight?.square).toBe('e5');
@@ -216,6 +240,18 @@ describe('studio scripts', () => {
     feed.dispose();
     feed.playCapture();
     expect(seen).toHaveLength(captureScript().length + mutinyScript().length);
+  });
+});
+
+describe('speech gap', () => {
+  it('grades the start delay and the clear time with the gap', () => {
+    const gaps = [0, 240, 480];
+    const delays = gaps.map((gapMs) => speechStartDelay(1, gapMs));
+    const clears = gaps.map((gapMs) => speechClearMs(2200, gapMs, 2));
+    expect(delays).toEqual([0, 240, 480]);
+    expect(clears).toEqual([2200, 2440, 2680]);
+    expect(speechStartDelay(0, 480)).toBe(0);
+    expect(speechClearMs(2200, 480, 1)).toBe(2200);
   });
 });
 
