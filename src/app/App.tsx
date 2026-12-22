@@ -6,6 +6,7 @@ import { MatchAuditScreen } from './MatchAuditScreen';
 import { MatchScreen } from './MatchScreen';
 import { RosterScreen } from './RosterScreen';
 import { ThemeProvider } from './ThemeProvider';
+import { ThemeSliceScreen } from './ThemeSliceScreen';
 import { finalizeCampaignIfComplete } from '../orchestration/campaignFinalize';
 import {
   CareerRepository,
@@ -23,6 +24,7 @@ import { selectPlayerSquad } from './squadCareer';
 
 type AppScreen =
   | { readonly kind: 'hub' }
+  | { readonly kind: 'studio' }
   | {
       readonly kind: 'roster';
       readonly career: CareerRecord;
@@ -58,7 +60,7 @@ type AppScreen =
   | { readonly kind: 'debrief'; readonly campaignId: string };
 
 export function App(): JSX.Element {
-  const [screen, setScreen] = useState<AppScreen>({ kind: 'hub' });
+  const [screen, setScreen] = useState<AppScreen>(readInitialScreen);
   const [repo] = useState(() => new CareerRepository());
 
   return (
@@ -96,7 +98,12 @@ export function App(): JSX.Element {
           onViewDebrief={(campaignId) =>
             setScreen({ kind: 'debrief', campaignId })
           }
+          onOpenStudio={() => setScreen({ kind: 'studio' })}
         />
+      ) : null}
+
+      {screen.kind === 'studio' ? (
+        <ThemeSliceScreen onBack={() => setScreen({ kind: 'hub' })} />
       ) : null}
 
       {screen.kind === 'roster' ? (
@@ -221,4 +228,10 @@ export function App(): JSX.Element {
       ) : null}
     </ThemeProvider>
   );
+}
+
+function readInitialScreen(): AppScreen {
+  if (typeof window === 'undefined') return { kind: 'hub' };
+  const studio = new URLSearchParams(window.location.search).get('studio');
+  return studio === '1' ? { kind: 'studio' } : { kind: 'hub' };
 }

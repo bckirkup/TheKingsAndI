@@ -1,0 +1,485 @@
+{
+  "set_id": "regimental_1776",
+  "display_name": "Regimental 1776",
+  "tagline": "Hessian and Continental camp talk, where every order is argued and every leaving is counted.",
+  "voice": "Dry mustard camp talk, in which the pieces argue an order, a capture, or a leaving, and never joke without naming which.",
+  "stage": {
+    "background": "#f4e4c8",
+    "boardLight": "#f8efd8",
+    "boardDark": "#6e4528",
+    "ink": "#2a160e",
+    "bubble": "#fff6e8",
+    "bubbleInk": "#3d2618"
+  },
+  "pieces": [
+    {
+      "role": "King",
+      "name": "Colonel Brass",
+      "tagline": "He signs the order, then stands in the smoke until the line answers or does not.",
+      "anchor": { "x": 0, "y": -28 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/king/idle.svg",
+          "badge": "Parade",
+          "color": "#c4a35a"
+        },
+        "smug": {
+          "asset": "tokens/king/smug.svg",
+          "badge": "Preening",
+          "color": "#e8c56a"
+        },
+        "panicked": {
+          "asset": "tokens/king/panicked.svg",
+          "badge": "Alarmed",
+          "color": "#c46a32"
+        },
+        "defiant": {
+          "asset": "tokens/king/defiant.svg",
+          "badge": "Insolent",
+          "color": "#8e3418"
+        },
+        "mutinous": {
+          "asset": "tokens/king/mutinous.svg",
+          "badge": "Deserting",
+          "color": "#5c2412"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Dress the file on me: that is the order, and I will stand in the smoke until the boots answer it."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The square is taken. I call it a capture, not a courtesy, so the camp stops pretending the man sat down."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "They have the colonel in hand. Let the capture be named before anyone writes it up as a stumble."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Spend the line? I refuse that order, and I keep my face to the flag while the camp argues the leaving."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "After the action I read the order back and mark every leaving, because a departure is a fact."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I still answer the order I signed. Staying is only the habit of remaining when the drum is wrong."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I know the order because the paper is mine, and no rumor will be allowed to rewrite it."
+        }
+      ]
+    },
+    {
+      "role": "Queen",
+      "name": "Major Mercy",
+      "tagline": "She calls the blow a mercy, then explains why the captured man should thank the order.",
+      "anchor": { "x": 20, "y": -14 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/queen/idle.svg",
+          "badge": "Parade",
+          "color": "#a85c66"
+        },
+        "smug": {
+          "asset": "tokens/queen/smug.svg",
+          "badge": "Preening",
+          "color": "#d4848c"
+        },
+        "panicked": {
+          "asset": "tokens/queen/panicked.svg",
+          "badge": "Alarmed",
+          "color": "#f0b0a4"
+        },
+        "defiant": {
+          "asset": "tokens/queen/defiant.svg",
+          "badge": "Insolent",
+          "color": "#7c2434"
+        },
+        "mutinous": {
+          "asset": "tokens/queen/mutinous.svg",
+          "badge": "Deserting",
+          "color": "#4c1420"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Across the board, then. A queen's march is still an order, not a favor the camp may decline to notice."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Mine, that capture. I told him it was cleaner than the order which put my hand on the square."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Major Mercy is taken. I object to the grip, not to the plain fact that this was a capture."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Hunt the men who already left? I refuse. A leaving, once chosen, is no longer my affair."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "I name the capture and the order that caused it, and I will not call either of them kind."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain for the order I accepted at dawn. The rest of loyalty is camp gossip with buttons on."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The colonel spoke the order to my face. I will not pretend a rumor reached me sooner."
+        }
+      ]
+    },
+    {
+      "role": "Rook",
+      "name": "Sergeant Flint",
+      "tagline": "He dresses the file and counts every leaving as a hole the next man must fill.",
+      "anchor": { "x": -22, "y": -6 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/rook/idle.svg",
+          "badge": "Parade",
+          "color": "#7d6e5c"
+        },
+        "smug": {
+          "asset": "tokens/rook/smug.svg",
+          "badge": "Preening",
+          "color": "#b0a088"
+        },
+        "panicked": {
+          "asset": "tokens/rook/panicked.svg",
+          "badge": "Alarmed",
+          "color": "#c8a878"
+        },
+        "defiant": {
+          "asset": "tokens/rook/defiant.svg",
+          "badge": "Insolent",
+          "color": "#5c4030"
+        },
+        "mutinous": {
+          "asset": "tokens/rook/mutinous.svg",
+          "badge": "Deserting",
+          "color": "#3a2818"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Rear rank, the order is to step. I will repeat it until an unheard command stops being a gap."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Counted off the file. The order asked for a capture, not a eulogy, so the man comes off as kit."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken on my own file. I have breath enough to name the order that stood me on it."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Close on empty ground? Not from me. The leaving began when that order turned foolish."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "Order, capture, and the names of those who left. I stop when the list is finished."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The file still has me because the order was lawful, not because I admire the handwriting."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I walked the empty square myself. Rumor may not march a man back into a place I measured."
+        }
+      ]
+    },
+    {
+      "role": "Bishop",
+      "name": "Chaplain Smite",
+      "tagline": "He blesses the march, then itemizes the order that turned the blessing into a lie.",
+      "anchor": { "x": 14, "y": 12 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/bishop/idle.svg",
+          "badge": "Parade",
+          "color": "#c4922a"
+        },
+        "smug": {
+          "asset": "tokens/bishop/smug.svg",
+          "badge": "Preening",
+          "color": "#e2bc52"
+        },
+        "panicked": {
+          "asset": "tokens/bishop/panicked.svg",
+          "badge": "Alarmed",
+          "color": "#d4783a"
+        },
+        "defiant": {
+          "asset": "tokens/bishop/defiant.svg",
+          "badge": "Insolent",
+          "color": "#8a4a14"
+        },
+        "mutinous": {
+          "asset": "tokens/bishop/mutinous.svg",
+          "badge": "Deserting",
+          "color": "#5a2e0c"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "I read the order like a text and then take the slant. A sermon has never once been a map."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture fell on my diagonal. Call it judgment only because the order put me there to make it."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "They take the chaplain mid-homily. I will finish the sentence about the order, and then yield."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Bless a leaving? I turn my back on that order, and the turn is the whole of the sermon."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The capture is a fact and the leaving was a choice. I offer neither man a comfort afterward."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I keep to the order I heard spoken, not to the officer who later denied his own mouth."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I can separate the order I heard from the rumor that dressed it, and I quote only the first."
+        }
+      ]
+    },
+    {
+      "role": "Knight",
+      "name": "Cornet Quick",
+      "tagline": "He leaps when the order says leap, and he mentions the horse until a capture stops him.",
+      "anchor": { "x": -16, "y": 22 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/knight/idle.svg",
+          "badge": "Parade",
+          "color": "#c45c3c"
+        },
+        "smug": {
+          "asset": "tokens/knight/smug.svg",
+          "badge": "Preening",
+          "color": "#e08058"
+        },
+        "panicked": {
+          "asset": "tokens/knight/panicked.svg",
+          "badge": "Alarmed",
+          "color": "#f0a878"
+        },
+        "defiant": {
+          "asset": "tokens/knight/defiant.svg",
+          "badge": "Insolent",
+          "color": "#8c2c1c"
+        },
+        "mutinous": {
+          "asset": "tokens/knight/mutinous.svg",
+          "badge": "Deserting",
+          "color": "#5a160e"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to jump the file. I am already telling the camp how neatly the horse obeyed it."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A hop, a grab, a capture. I bowed, as though the order had been an invitation and not a command."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "A slower hand has me. The order never mentioned this end, and I resent the silence on it."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Jump the same gap twice? I leave that order where it lies. Sense left with the first one."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "There was an order, there was a capture, and I nearly left. Did anyone, at least, notice the horse?"
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain because the order still carries my name, which binds harder than affection does."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I rode the fork, so I know it. The rumor is to stop inventing a third man I never touched."
+        }
+      ]
+    },
+    {
+      "role": "Pawn",
+      "name": "Private Still",
+      "tagline": "He takes one step when ordered, and he is the last man the camp notices leaving.",
+      "anchor": { "x": 8, "y": 30 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/pawn/idle.svg",
+          "badge": "Parade",
+          "color": "#8c7c64"
+        },
+        "smug": {
+          "asset": "tokens/pawn/smug.svg",
+          "badge": "Preening",
+          "color": "#b4a488"
+        },
+        "panicked": {
+          "asset": "tokens/pawn/panicked.svg",
+          "badge": "Alarmed",
+          "color": "#d4c0a0"
+        },
+        "defiant": {
+          "asset": "tokens/pawn/defiant.svg",
+          "badge": "Insolent",
+          "color": "#6a5040"
+        },
+        "mutinous": {
+          "asset": "tokens/pawn/mutinous.svg",
+          "badge": "Deserting",
+          "color": "#3e2e22"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "One step, the order says. I take it. A private is not issued a speech along with his boots."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A short ugly shove, and the man is gone. The order did not ask me to make a capture pretty."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Front rank, and the hand found me. The order is what put a private where that hand could reach."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Stand and be spent, the order says. I will not. The drum will not even mark my leaving."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order, then the capture that ended the step. After that I have nothing further to report."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I stay while the order is a step I can survive. I will not dress that up as devotion."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The man ahead fell in front of me. I saw the capture. A rumor did not have to walk back and tell me."
+        }
+      ]
+    }
+  ],
+  "animation_presets": {
+    "idle_sway": {
+      "amplitudePx": 4,
+      "periodMs": 2100,
+      "travelPx": 3,
+      "rotateDeg": 3
+    },
+    "lunge": {
+      "amplitudePx": 8,
+      "periodMs": 200,
+      "travelPx": 36,
+      "rotateDeg": 10
+    },
+    "hitstop": {
+      "amplitudePx": 3,
+      "periodMs": 80,
+      "travelPx": 0,
+      "rotateDeg": 0
+    },
+    "screen_shake": {
+      "amplitudePx": 16,
+      "periodMs": 240,
+      "travelPx": 8,
+      "rotateDeg": 2
+    },
+    "particle_burst": {
+      "amplitudePx": 12,
+      "periodMs": 360,
+      "travelPx": 24,
+      "rotateDeg": 18
+    },
+    "mutiny_shiver": {
+      "amplitudePx": 5,
+      "periodMs": 140,
+      "travelPx": 3,
+      "rotateDeg": 8
+    },
+    "back_turn": {
+      "amplitudePx": 0,
+      "periodMs": 520,
+      "travelPx": 0,
+      "rotateDeg": 180
+    }
+  },
+  "speech": {
+    "maxVisible": 3,
+    "holdMs": 2200,
+    "gapMs": 240
+  }
+}

@@ -1,0 +1,485 @@
+{
+  "set_id": "classic_staunton",
+  "display_name": "Classic Staunton",
+  "tagline": "A green-baize club whose members understate the order, the capture, and the resignation.",
+  "voice": "Dry aristocratic understatement, in which club members cite the order or the departure and do not raise their voices to do it.",
+  "stage": {
+    "background": "#101410",
+    "boardLight": "#3f6e4a",
+    "boardDark": "#1b3a26",
+    "ink": "#efe6d2",
+    "bubble": "#1a2420",
+    "bubbleInk": "#f3ead8"
+  },
+  "pieces": [
+    {
+      "role": "King",
+      "name": "Lord Blacksquare",
+      "tagline": "He murmurs the order from his chair and treats a departure as a failure of manners.",
+      "anchor": { "x": -6, "y": -30 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/king/idle.svg",
+          "badge": "At ease",
+          "color": "#2c302c"
+        },
+        "smug": {
+          "asset": "tokens/king/smug.svg",
+          "badge": "Pleased",
+          "color": "#5a6258"
+        },
+        "panicked": {
+          "asset": "tokens/king/panicked.svg",
+          "badge": "Rattled",
+          "color": "#8a5048"
+        },
+        "defiant": {
+          "asset": "tokens/king/defiant.svg",
+          "badge": "Refuses",
+          "color": "#6a2828"
+        },
+        "mutinous": {
+          "asset": "tokens/king/mutinous.svg",
+          "badge": "Resigns",
+          "color": "#141614"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Drift one square, if you would. The club expects the order to be kept, not accompanied by a speech."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "I enter the capture against the order I signed. The fallen member will not be offered another chair."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken, on my own square. The order, I must say, did not contemplate quite so personal a result."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "A member has left. I decline the order to pursue him, and I enter the refusal under club law."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order and the departure were both regrettable, and I find them so in roughly equal measure."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain by the order I gave from this chair. It is a tidier bond than any show of enthusiasm."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I read the order, so I know the position. Rumor will not be permitted to improve it after dinner."
+        }
+      ]
+    },
+    {
+      "role": "Queen",
+      "name": "Aunt Honoria",
+      "tagline": "She crosses when the order requires it, and she makes a capture sound like a correction.",
+      "anchor": { "x": 24, "y": -18 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/queen/idle.svg",
+          "badge": "At ease",
+          "color": "#6e4452"
+        },
+        "smug": {
+          "asset": "tokens/queen/smug.svg",
+          "badge": "Pleased",
+          "color": "#8e6270"
+        },
+        "panicked": {
+          "asset": "tokens/queen/panicked.svg",
+          "badge": "Rattled",
+          "color": "#c498a0"
+        },
+        "defiant": {
+          "asset": "tokens/queen/defiant.svg",
+          "badge": "Refuses",
+          "color": "#5a2838"
+        },
+        "mutinous": {
+          "asset": "tokens/queen/mutinous.svg",
+          "badge": "Resigns",
+          "color": "#3a1824"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to cross the room, so I cross. A fuss would be in poorer taste than the march itself."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture was mine. The order left very little choice and, I confess, a private satisfaction."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Do not tell the club I sat down. Name the capture. I was taken, and I prefer the fact stated."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Fetch him back? Certainly not. A departure, once made, is no longer a hostess's trouble."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "Order, capture, departure: there is the evening. Which of you, meanwhile, is pouring?"
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The order was addressed to me, so I stay. I dislike leaving a note from the chair unanswered."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I heard the order at the table. Later rumor is for people who were not asked to listen."
+        }
+      ]
+    },
+    {
+      "role": "Rook",
+      "name": "Brigadier Wall",
+      "tagline": "He keeps the order as a house rule and calls a departure a draught in the room.",
+      "anchor": { "x": -26, "y": 2 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/rook/idle.svg",
+          "badge": "At ease",
+          "color": "#5c665c"
+        },
+        "smug": {
+          "asset": "tokens/rook/smug.svg",
+          "badge": "Pleased",
+          "color": "#7e887c"
+        },
+        "panicked": {
+          "asset": "tokens/rook/panicked.svg",
+          "badge": "Rattled",
+          "color": "#a89878"
+        },
+        "defiant": {
+          "asset": "tokens/rook/defiant.svg",
+          "badge": "Refuses",
+          "color": "#3a463e"
+        },
+        "mutinous": {
+          "asset": "tokens/rook/mutinous.svg",
+          "badge": "Resigns",
+          "color": "#222a24"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Hold the rank, says the order. I shift one square, which is quite enough exertion before supper."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Down the file, a capture, as the order requested. To complain of it now would be merely vulgar."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken where I had elected to stand. The order to remain has had, I note, an ironic success."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Chase a departure? The club does not run in the street after members, and I shall not begin."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order, the capture, the leaving. I sit. For my part the agenda is closed."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain because the order was a house rule I had already accepted, not because I was rallied."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The file is open. I looked down it. I decline the rumor's more exciting account of the gap."
+        }
+      ]
+    },
+    {
+      "role": "Bishop",
+      "name": "the Very Reverend Drift",
+      "tagline": "He slants across, cites the order as a lesson, and does not repeat a departure.",
+      "anchor": { "x": 10, "y": 18 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/bishop/idle.svg",
+          "badge": "At ease",
+          "color": "#4a5068"
+        },
+        "smug": {
+          "asset": "tokens/bishop/smug.svg",
+          "badge": "Pleased",
+          "color": "#6c7294"
+        },
+        "panicked": {
+          "asset": "tokens/bishop/panicked.svg",
+          "badge": "Rattled",
+          "color": "#9488a8"
+        },
+        "defiant": {
+          "asset": "tokens/bishop/defiant.svg",
+          "badge": "Refuses",
+          "color": "#32364c"
+        },
+        "mutinous": {
+          "asset": "tokens/bishop/mutinous.svg",
+          "badge": "Resigns",
+          "color": "#1c2030"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to slant across, and across I go. A diagonal, I murmur, is a perfectly decent path."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture met me on the slant. I call it the consequence of the order, never of zeal."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken mid-drift. I am chiefly annoyed that the order had seemed so entirely peaceable."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Condemn a departure? I turn from that order. In my hands the turn is a complete address."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "I cite the order and the leaving in one breath, and I decline to say which was the offense."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I was shown the order in the library, and I stay for it. That is quieter than applause."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I was in the room when the order was read. Rumor may entertain itself out in the hall."
+        }
+      ]
+    },
+    {
+      "role": "Knight",
+      "name": "Gussie Finch-Hatton",
+      "tagline": "He hops when the order says hop, then is astonished that a capture feels personal.",
+      "anchor": { "x": -12, "y": 28 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/knight/idle.svg",
+          "badge": "At ease",
+          "color": "#3d6b4a"
+        },
+        "smug": {
+          "asset": "tokens/knight/smug.svg",
+          "badge": "Pleased",
+          "color": "#5c8c68"
+        },
+        "panicked": {
+          "asset": "tokens/knight/panicked.svg",
+          "badge": "Rattled",
+          "color": "#c48070"
+        },
+        "defiant": {
+          "asset": "tokens/knight/defiant.svg",
+          "badge": "Refuses",
+          "color": "#2a4a34"
+        },
+        "mutinous": {
+          "asset": "tokens/knight/mutinous.svg",
+          "badge": "Resigns",
+          "color": "#163022"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Hop, the order said, so I hopped. I only looked back to see whether anyone noticed the order."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A small leap, and then a capture. The order made me do it. That is very nearly true."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "A staid member has taken me. Nobody's order mentioned that a hop might end in a hand."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Hop the same gap again? I refuse. The refusal is, I rather think, the first sensible leaving tonight."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "There was an order, a capture, and my own near departure. I do hope someone noticed the hop."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The order still bears my initials, so I remain. Initials, I feel, are distinctly binding."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I know the fork because I landed in it. Kindly do not let rumor invent a further unfortunate."
+        }
+      ]
+    },
+    {
+      "role": "Pawn",
+      "name": "the Under-Footman",
+      "tagline": "He steps when the order reaches the pantry, and his leaving is only a missing tray.",
+      "anchor": { "x": 18, "y": -8 },
+      "moods": {
+        "idle": {
+          "asset": "tokens/pawn/idle.svg",
+          "badge": "At ease",
+          "color": "#3a342c"
+        },
+        "smug": {
+          "asset": "tokens/pawn/smug.svg",
+          "badge": "Pleased",
+          "color": "#6e5e48"
+        },
+        "panicked": {
+          "asset": "tokens/pawn/panicked.svg",
+          "badge": "Rattled",
+          "color": "#a07858"
+        },
+        "defiant": {
+          "asset": "tokens/pawn/defiant.svg",
+          "badge": "Refuses",
+          "color": "#2c2622"
+        },
+        "mutinous": {
+          "asset": "tokens/pawn/mutinous.svg",
+          "badge": "Resigns",
+          "color": "#141210"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order reached the pantry: step. I step. A tray is not improved by a footman's opinion."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A small correction of the silver, nothing more. The order did not request a flourish with the capture."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "At the edge of the cloth, a hand. The order had put me exactly where that hand came down."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Cleared off with the crumbs? I refuse the order. The tray goes with me, and nothing else is disturbed."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order, and the capture that ended the step. I then return to not being in the conversation."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "While the order is a step I can carry, I stay. I do not call that continuance by a larger name."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I saw the gentleman ahead taken. The capture was in front of me. Rumor did not come downstairs with it."
+        }
+      ]
+    }
+  ],
+  "animation_presets": {
+    "idle_sway": {
+      "amplitudePx": 1,
+      "periodMs": 4800,
+      "travelPx": 1,
+      "rotateDeg": 1
+    },
+    "lunge": {
+      "amplitudePx": 3,
+      "periodMs": 260,
+      "travelPx": 14,
+      "rotateDeg": 4
+    },
+    "hitstop": {
+      "amplitudePx": 1,
+      "periodMs": 50,
+      "travelPx": 0,
+      "rotateDeg": 0
+    },
+    "screen_shake": {
+      "amplitudePx": 4,
+      "periodMs": 320,
+      "travelPx": 2,
+      "rotateDeg": 0
+    },
+    "particle_burst": {
+      "amplitudePx": 2,
+      "periodMs": 640,
+      "travelPx": 6,
+      "rotateDeg": 4
+    },
+    "mutiny_shiver": {
+      "amplitudePx": 2,
+      "periodMs": 220,
+      "travelPx": 1,
+      "rotateDeg": 2
+    },
+    "back_turn": {
+      "amplitudePx": 0,
+      "periodMs": 720,
+      "travelPx": 0,
+      "rotateDeg": 180
+    }
+  },
+  "speech": {
+    "maxVisible": 2,
+    "holdMs": 2600,
+    "gapMs": 480
+  }
+}
