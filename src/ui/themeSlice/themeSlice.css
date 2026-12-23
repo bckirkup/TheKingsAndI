@@ -127,6 +127,9 @@
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
+  color: var(--studio-bubble-ink, var(--studio-ink, inherit));
+  background: var(--studio-bubble, transparent);
+  padding: 0 0.15rem;
 }
 
 .juice-particle {

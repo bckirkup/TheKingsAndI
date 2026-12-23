@@ -22,6 +22,23 @@ import { mergePlayerSquadAfterMatch } from './squadCareer';
 import { ChessgroundBoard } from '../ui/board/ChessgroundBoard';
 import { PieceOverlay } from '../ui/overlays/PieceOverlay';
 import {
+  parseThemeManifest,
+  speechClearMs,
+  THEME_SET_IDS,
+  themeManifestUrl,
+  visibleSpeech,
+  type StudioBoardState,
+  type ThemeManifest,
+  type ThemeSetId,
+} from '../ui/themeSlice/contract';
+import { JuiceBoard } from '../ui/themeSlice/JuiceBoard';
+import '../ui/themeSlice/themeSlice.css';
+import {
+  seedFromBoard,
+  studioFromMatch,
+  type MatchStudioSeed,
+} from './liveMatchStudio';
+import {
   DesertionPanel,
   DialogueBubble,
   OverridePanel,
@@ -130,6 +147,13 @@ export function MatchScreen({
   );
   const { board, roster, phase, pending, dialogueCue, playerSide } = snapshot;
   const [reported, setReported] = useState(false);
+  const [themeId, setThemeId] = useState<ThemeSetId>('regimental_1776');
+  const [manifest, setManifest] = useState<ThemeManifest | null>(null);
+  const studioSeed = useRef<MatchStudioSeed | null>(null);
+  studioSeed.current ??= seedFromBoard(board);
+  const reducedMotion = usePrefersReducedMotion();
+  const speechBornAt = useRef(Date.now());
+  const seenSpeech = useRef(0);
   const namePropsFor = (
     pieceId: string,
   ): { readonly name: string } | Record<string, never> => {
@@ -168,6 +192,58 @@ export function MatchScreen({
     const map = new Map(observedRoster.map((piece) => [piece.id, piece]));
     return map;
   }, [observedRoster]);
+
+  const studio = useMemo(() => {
+    const seed = studioSeed.current;
+    if (seed === null) return null;
+    return studioFromMatch({
+      seed,
+      events: snapshot.events,
+      board,
+      observation: observedRoster,
+    });
+  }, [board, observedRoster, snapshot.events]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch(themeManifestUrl(themeId), {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const parsed = parseThemeManifest(await response.json());
+        if (!cancelled) setManifest(parsed);
+      } catch {
+        if (!cancelled) setManifest(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [themeId]);
+
+  const speechCount = studio?.speech.length ?? 0;
+  if (speechCount !== seenSpeech.current) {
+    seenSpeech.current = speechCount;
+    speechBornAt.current = Date.now();
+  }
+  useEffect(() => {
+    if (manifest === null || speechCount === 0) return;
+    const timer = window.setTimeout(
+      () => {
+        refresh();
+      },
+      speechClearMs(
+        manifest.speech.holdMs,
+        manifest.speech.gapMs,
+        visibleSpeech(studio?.speech ?? [], manifest.speech.maxVisible).length,
+      ),
+    );
+    return () => window.clearTimeout(timer);
+  }, [manifest, speechCount]);
 
   useEffect(() => {
     if (
@@ -226,25 +302,56 @@ export function MatchScreen({
           Ply {snapshot.ply} ·{' '}
           {phaseLabel(phase, playerSide, () => board.turn())}
         </p>
+        <div className="match-screen__themes">
+          {THEME_SET_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={id === themeId ? 'btn btn--primary' : 'btn'}
+              aria-pressed={id === themeId}
+              onClick={() => setThemeId(id)}
+            >
+              {id === 'regimental_1776'
+                ? 'Regimental 1776'
+                : 'Classic Staunton'}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="match-screen__layout">
         <div className="match-screen__board-column">
-          <div className="board-stack">
-            <ChessgroundBoard
-              board={board}
-              playerSide={playerSide}
-              interactive={interactive}
-              {...(snapshot.lastMove === null
-                ? {}
-                : { lastMove: [snapshot.lastMove[0], snapshot.lastMove[1]] })}
-              onMove={(intent) => {
-                void session.submitPlayerIntent(intent).then(() => {
+          <div className="board-stack board-stack--skinned">
+            {manifest !== null && studio !== null ? (
+              <JuiceBoard
+                manifest={manifest}
+                state={
+                  speechStillHeld(speechBornAt.current, manifest, studio)
+                    ? studio
+                    : { ...studio, speech: [] }
+                }
+                selectedId={snapshot.selectedPieceId}
+                onSelect={() => undefined}
+                reducedMotion={reducedMotion}
+                speechDock="below"
+              />
+            ) : null}
+            <div className="board-stack__input">
+              <ChessgroundBoard
+                board={board}
+                playerSide={playerSide}
+                interactive={interactive}
+                {...(snapshot.lastMove === null
+                  ? {}
+                  : { lastMove: [snapshot.lastMove[0], snapshot.lastMove[1]] })}
+                onMove={(intent) => {
+                  void session.submitPlayerIntent(intent).then(() => {
+                    refresh();
+                  });
                   refresh();
-                });
-                refresh();
-              }}
-            />
+                }}
+              />
+            </div>
             <div className="board-stack__overlays">
               {playerPieces.map((piece) => {
                 const observed = observedById.get(piece.id);
@@ -369,4 +476,33 @@ export function MatchScreen({
       </div>
     </div>
   );
+}
+
+function speechStillHeld(
+  bornAt: number,
+  manifest: ThemeManifest,
+  studio: StudioBoardState,
+): boolean {
+  if (studio.speech.length === 0) return false;
+  const visible = visibleSpeech(
+    studio.speech,
+    manifest.speech.maxVisible,
+  ).length;
+  return (
+    Date.now() - bornAt <
+    speechClearMs(manifest.speech.holdMs, manifest.speech.gapMs, visible)
+  );
+}
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const apply = (): void => setReduced(query.matches);
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
+  return reduced;
 }

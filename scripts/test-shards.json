@@ -103,6 +103,7 @@
         "tests/themeSlice/contract.test.ts",
         "tests/themeSlice/feed.test.ts",
         "tests/themeSlice/layout.test.ts",
+        "tests/themeSlice/liveMatch.test.ts",
         "tests/themeSlice/manifests.test.ts",
         "tests/themeTokens.test.ts",
         "tests/transcript.test.ts"
@@ -222,6 +223,7 @@
         "tests/themeSlice/contract.test.ts",
         "tests/themeSlice/feed.test.ts",
         "tests/themeSlice/layout.test.ts",
+        "tests/themeSlice/liveMatch.test.ts",
         "tests/themeSlice/manifests.test.ts",
         "tests/themeTokens.test.ts",
         "tests/transcript.test.ts"

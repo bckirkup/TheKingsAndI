@@ -41,6 +41,8 @@ export interface JuiceBoardProps {
   readonly selectedId: string | null;
   readonly onSelect: (pieceId: string) => void;
   readonly reducedMotion: boolean;
+  /** Live matches dock lines under the board; a full army leaves no clear square. */
+  readonly speechDock?: 'auto' | 'below';
 }
 
 export function JuiceBoard({
@@ -49,6 +51,7 @@ export function JuiceBoard({
   selectedId,
   onSelect,
   reducedMotion,
+  speechDock = 'auto',
 }: JuiceBoardProps): JSX.Element {
   const [boardPx, setBoardPx] = useState(UNMEASURED_BOARD_PX);
   const onResize = useCallback((width: number) => {
@@ -57,10 +60,20 @@ export function JuiceBoard({
   const pieces = drawOrder(state.pieces);
   const bubbles = placedSpeech(state, manifest, boardPx);
   const delays = useSpeechDelays(bubbles, manifest.speech.gapMs);
-  const linesOnBoard = speechOnBoard(boardPx, BUBBLE_WIDTH_PX);
+  const linesOnBoard =
+    speechDock !== 'below' && speechOnBoard(boardPx, BUBBLE_WIDTH_PX);
 
   return (
-    <>
+    <div
+      className="juice-board-skin"
+      style={
+        {
+          '--studio-ink': manifest.stage.ink,
+          '--studio-bubble': manifest.stage.bubble,
+          '--studio-bubble-ink': manifest.stage.bubbleInk,
+        } as CSSProperties
+      }
+    >
       <ShakeSurface
         shakeToken={state.shakeToken}
         amplitudePx={manifest.animation_presets.screen_shake.amplitudePx}
@@ -136,7 +149,7 @@ export function JuiceBoard({
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
