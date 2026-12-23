@@ -7,6 +7,7 @@ export interface PieceTokenProps {
   readonly color: string;
   readonly badge: string;
   readonly onBoard: boolean;
+  readonly side: 'w' | 'b';
 }
 
 /**
@@ -20,6 +21,7 @@ export function PieceToken({
   color,
   badge,
   onBoard,
+  side,
 }: PieceTokenProps): JSX.Element {
   return (
     <span
@@ -29,9 +31,22 @@ export function PieceToken({
       data-mood={mood}
       data-role={role}
       data-on-board={onBoard ? 'true' : 'false'}
+      data-side={side}
     >
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <g stroke="#f3ead4" strokeWidth="4" strokeLinejoin="round">
+        <circle
+          cx="32"
+          cy="32"
+          r="29"
+          fill={side === 'w' ? '#f4efe4' : '#24180f'}
+          stroke={side === 'w' ? '#3a2a1c' : '#f4efe4'}
+          strokeWidth="3"
+        />
+        <g
+          stroke={side === 'w' ? '#f7f1e4' : '#1a120c'}
+          strokeWidth="4"
+          strokeLinejoin="round"
+        >
           <RoleShape role={role} color={color} />
         </g>
       </svg>

@@ -25,6 +25,7 @@ describe('live match studio', () => {
       events,
       board,
       observation: [],
+      playerSide: 'w',
     });
     const moved = state.pieces.find((piece) => piece.id === pawn.id);
     expect(moved?.square).toBe('e4');
@@ -61,6 +62,7 @@ describe('live match studio', () => {
       events,
       board,
       observation: [],
+      playerSide: 'w',
     });
     const occupied = state.pieces
       .filter((piece) => piece.onBoard)
@@ -75,7 +77,6 @@ describe('live match studio', () => {
     expect(state.shakeToken).toBe(1);
     expect(state.speech.map((item) => item.quipId)).toEqual([
       'move_line',
-      'captured_cry',
       'capture_blow',
     ]);
   });
@@ -103,12 +104,41 @@ describe('live match studio', () => {
           classHeat: [],
         },
       ],
+      playerSide: 'w',
     });
     expect(state.pieces.find((piece) => piece.id === white.id)?.loyalty).toBe(
       'hostile',
     );
     expect(state.pieces.find((piece) => piece.id === black.id)?.loyalty).toBe(
       'wary',
+    );
+  });
+
+  it('does not speak an enemy witness appraisal', () => {
+    const board = LivingBoard.standard();
+    const seed = seedFromBoard(board);
+    const enemy = board.piecesOf('b')[0];
+    if (enemy === undefined) throw new Error('missing enemy piece');
+    const events: MatchEvent[] = [
+      {
+        t: 'DESERTION_WITNESS',
+        ply: 1,
+        witnessId: enemy.id,
+        deserterId: enemy.id,
+        appraisal: 'coward',
+        witnessOwnValue: 12,
+      },
+    ];
+    const state = studioFromMatch({
+      seed,
+      events,
+      board,
+      observation: [],
+      playerSide: 'w',
+    });
+    expect(state.speech).toEqual([]);
+    expect(state.pieces.find((piece) => piece.id === enemy.id)?.knowledge).toBe(
+      'sure',
     );
   });
 });

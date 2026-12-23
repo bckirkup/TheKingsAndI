@@ -410,6 +410,7 @@ describe('piece token', () => {
           color: item.color,
           badge: item.badge,
           onBoard: item.mood !== 'defiant',
+          side: 'w',
         }),
       ),
     );
@@ -429,6 +430,7 @@ describe('piece token', () => {
         color: '#abcdef',
         badge: 'Mark',
         onBoard: true,
+        side: 'w',
       }),
     );
     const pawn = renderToStaticMarkup(
@@ -439,8 +441,15 @@ describe('piece token', () => {
         color: '#abcdef',
         badge: 'Mark',
         onBoard: true,
+        side: 'b',
       }),
     );
+    expect(king).toContain('data-side="w"');
+    expect(pawn).toContain('data-side="b"');
+    expect(king).toContain('#f7f1e4');
+    expect(pawn).toContain('#1a120c');
+    expect(king).toContain('#f4efe4');
+    expect(pawn).toContain('#24180f');
     expect(king).not.toBe(pawn);
     expect(king).toContain('Mark');
     expect(pawn).toContain('Mark');

@@ -53,9 +53,14 @@ export function studioFromMatch(input: {
   readonly events: readonly MatchEvent[];
   readonly board: LivingBoard;
   readonly observation: readonly ObservationPiece[];
+  readonly playerSide: 'w' | 'b';
 }): StudioBoardState {
   let state = applyPresentation(EMPTY_STUDIO, openingSnapshot(input));
-  const projected = withSpeech(projectMatchLog(input.events, input.seed));
+  const projected = withSpeech(
+    projectMatchLog(input.events, input.seed),
+    input.playerSide,
+    input.seed,
+  );
   for (const event of projected) {
     state = applyPresentation(state, event);
   }
@@ -82,52 +87,119 @@ function openingSnapshot(input: {
 
 function withSpeech(
   events: readonly PresentationEvent[],
+  playerSide: 'w' | 'b',
+  seed: MatchStudioSeed,
 ): readonly PresentationEvent[] {
+  const sideById = new Map(
+    seed.pieces.map((piece) => [piece.pieceId, piece.side]),
+  );
   const spoken: PresentationEvent[] = [];
   for (const event of events) {
+    if (privateEnemyBeat(event, playerSide, sideById)) continue;
     spoken.push(event);
-    spoken.push(...quipsFor(event));
+    spoken.push(...quipsFor(event, playerSide, sideById));
   }
   return spoken;
 }
 
-function quipsFor(event: PresentationEvent): readonly PresentationEvent[] {
+/** Witness appraisals and private ability reads are not board facts. */
+function privateEnemyBeat(
+  event: PresentationEvent,
+  playerSide: 'w' | 'b',
+  sideById: ReadonlyMap<string, 'w' | 'b'>,
+): boolean {
+  if (event.type !== 'knowledge' && event.type !== 'loyalty') return false;
+  const side = sideById.get(event.pieceId);
+  return side !== undefined && side !== playerSide;
+}
+
+function quipsFor(
+  event: PresentationEvent,
+  playerSide: 'w' | 'b',
+  sideById: ReadonlyMap<string, 'w' | 'b'>,
+): readonly PresentationEvent[] {
+  const speaker = speakerOf(event);
+  if (speaker !== null && sideById.get(speaker) !== playerSide) {
+    // A move is visible. A private appraisal is not, and those beats are
+    // already dropped. Enemy pieces still do not speak for the player.
+    if (
+      event.type !== 'move' &&
+      event.type !== 'capture' &&
+      event.type !== 'mutiny'
+    ) {
+      return [];
+    }
+  }
   switch (event.type) {
     case 'move':
-      return [{ type: 'quip', pieceId: event.pieceId, quipId: 'move_line' }];
+      return sideById.get(event.pieceId) === playerSide
+        ? [{ type: 'quip', pieceId: event.pieceId, quipId: 'move_line' }]
+        : [];
     case 'capture':
       return [
-        {
-          type: 'quip',
-          pieceId: event.victimId,
-          quipId: 'captured_cry',
-        },
-        {
-          type: 'quip',
-          pieceId: event.attackerId,
-          quipId: 'capture_blow',
-        },
+        ...(sideById.get(event.victimId) === playerSide
+          ? [
+              {
+                type: 'quip' as const,
+                pieceId: event.victimId,
+                quipId: 'captured_cry',
+              },
+            ]
+          : []),
+        ...(sideById.get(event.attackerId) === playerSide
+          ? [
+              {
+                type: 'quip' as const,
+                pieceId: event.attackerId,
+                quipId: 'capture_blow',
+              },
+            ]
+          : []),
       ];
     case 'mood':
-      return event.mood === 'defiant'
+      return event.mood === 'defiant' &&
+        sideById.get(event.pieceId) === playerSide
         ? [{ type: 'quip', pieceId: event.pieceId, quipId: 'mutiny_line' }]
         : [];
     case 'mutiny':
-      return event.phase === 'desert'
+      return event.phase === 'desert' &&
+        sideById.get(event.pieceId) === playerSide
         ? [{ type: 'quip', pieceId: event.pieceId, quipId: 'mutiny_line' }]
         : [];
     case 'loyalty':
-      return [
-        { type: 'quip', pieceId: event.pieceId, quipId: 'loyalty_aside' },
-      ];
+      return sideById.get(event.pieceId) === playerSide
+        ? [{ type: 'quip', pieceId: event.pieceId, quipId: 'loyalty_aside' }]
+        : [];
     case 'knowledge':
-      return event.band === 'rumor'
+      return event.band === 'rumor' &&
+        sideById.get(event.pieceId) === playerSide
         ? [{ type: 'quip', pieceId: event.pieceId, quipId: 'knowledge_aside' }]
         : [];
     case 'snapshot':
     case 'debrief':
     case 'quip':
       return [];
+    default: {
+      const unexpected: never = event;
+      return unexpected;
+    }
+  }
+}
+
+function speakerOf(event: PresentationEvent): string | null {
+  switch (event.type) {
+    case 'move':
+    case 'mood':
+    case 'knowledge':
+    case 'loyalty':
+    case 'mutiny':
+    case 'quip':
+      return event.pieceId;
+    case 'capture':
+      return event.attackerId;
+    case 'snapshot':
+    case 'debrief':
+      return null;
     default: {
       const unexpected: never = event;
       return unexpected;

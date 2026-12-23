@@ -201,8 +201,9 @@ export function MatchScreen({
       events: snapshot.events,
       board,
       observation: observedRoster,
+      playerSide,
     });
-  }, [board, observedRoster, snapshot.events]);
+  }, [board, observedRoster, playerSide, snapshot.events]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -321,7 +322,13 @@ export function MatchScreen({
 
       <div className="match-screen__layout">
         <div className="match-screen__board-column">
-          <div className="board-stack board-stack--skinned">
+          <div
+            className={
+              manifest !== null && studio !== null
+                ? 'board-stack board-stack--skinned'
+                : 'board-stack'
+            }
+          >
             {manifest !== null && studio !== null ? (
               <JuiceBoard
                 manifest={manifest}
@@ -334,9 +341,16 @@ export function MatchScreen({
                 onSelect={() => undefined}
                 reducedMotion={reducedMotion}
                 speechDock="below"
+                showGhosts={false}
               />
             ) : null}
-            <div className="board-stack__input">
+            <div
+              className={
+                manifest !== null && studio !== null
+                  ? 'board-stack__input'
+                  : undefined
+              }
+            >
               <ChessgroundBoard
                 board={board}
                 playerSide={playerSide}
