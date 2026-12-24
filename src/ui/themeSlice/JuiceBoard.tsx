@@ -41,6 +41,9 @@ export interface JuiceBoardProps {
   readonly selectedId: string | null;
   readonly onSelect: (pieceId: string) => void;
   readonly reducedMotion: boolean;
+  /** Live matches dock lines under the board; a full army leaves no clear square. */
+  readonly speechDock?: 'auto' | 'below';
+  readonly showGhosts?: boolean;
 }
 
 export function JuiceBoard({
@@ -49,18 +52,32 @@ export function JuiceBoard({
   selectedId,
   onSelect,
   reducedMotion,
+  speechDock = 'auto',
+  showGhosts = true,
 }: JuiceBoardProps): JSX.Element {
   const [boardPx, setBoardPx] = useState(UNMEASURED_BOARD_PX);
   const onResize = useCallback((width: number) => {
     setBoardPx((current) => (current === width ? current : width));
   }, []);
-  const pieces = drawOrder(state.pieces);
+  const pieces = drawOrder(
+    showGhosts ? state.pieces : state.pieces.filter((piece) => piece.onBoard),
+  );
   const bubbles = placedSpeech(state, manifest, boardPx);
   const delays = useSpeechDelays(bubbles, manifest.speech.gapMs);
-  const linesOnBoard = speechOnBoard(boardPx, BUBBLE_WIDTH_PX);
+  const linesOnBoard =
+    speechDock !== 'below' && speechOnBoard(boardPx, BUBBLE_WIDTH_PX);
 
   return (
-    <>
+    <div
+      className="juice-board-skin"
+      style={
+        {
+          '--studio-ink': manifest.stage.ink,
+          '--studio-bubble': manifest.stage.bubble,
+          '--studio-bubble-ink': manifest.stage.bubbleInk,
+        } as CSSProperties
+      }
+    >
       <ShakeSurface
         shakeToken={state.shakeToken}
         amplitudePx={manifest.animation_presets.screen_shake.amplitudePx}
@@ -136,7 +153,7 @@ export function JuiceBoard({
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -273,7 +290,7 @@ function AnimatedPiece({
       data-piece-id={piece.id}
       data-selected={selected ? 'true' : undefined}
       aria-pressed={selected}
-      aria-label={`${theme.name}, ${visual.badge}`}
+      aria-label={`${theme.name}, ${piece.side === 'w' ? 'White' : 'Black'}, ${visual.badge}`}
       style={{
         left: frame.leftPx + nudge,
         top: frame.topPx,
@@ -292,6 +309,7 @@ function AnimatedPiece({
         color={visual.color}
         badge={visual.badge}
         onBoard={piece.onBoard}
+        side={piece.side}
       />
     </motion.button>
   );

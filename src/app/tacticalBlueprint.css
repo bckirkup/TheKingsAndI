@@ -103,6 +103,54 @@
   aspect-ratio: 1;
 }
 
+.board-stack--skinned .juice-board {
+  width: 100%;
+}
+
+.board-stack__input {
+  position: absolute;
+  inset: 0.35rem;
+}
+
+.board-stack--skinned .cg-wrap cg-board {
+  background-image: none;
+}
+
+.board-stack--skinned .cg-wrap cg-board,
+.board-stack--skinned .cg-wrap cg-board > .light,
+.board-stack--skinned .cg-wrap cg-board > .dark,
+.board-stack--skinned .cg-wrap square.last-move {
+  background-color: transparent !important;
+}
+
+.board-stack--skinned cg-board piece {
+  opacity: 0;
+}
+
+.board-stack--skinned .juice-piece {
+  pointer-events: none;
+}
+
+.board-stack--skinned .piece-overlay__aura,
+.board-stack--skinned .piece-overlay__morale,
+.board-stack--skinned .piece-overlay__betrayal {
+  display: none;
+}
+
+.board-stack--skinned .cg-wrap .ghost {
+  opacity: 1;
+}
+
+.board-stack--skinned .cg-wrap coords {
+  display: none;
+}
+
+.match-screen__themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .board-stack__overlays {
   pointer-events: none;
   position: absolute;

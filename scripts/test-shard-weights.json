@@ -105,6 +105,7 @@
         "tests/themeSlice/contract.test.ts": 0,
         "tests/themeSlice/feed.test.ts": 0,
         "tests/themeSlice/layout.test.ts": 0,
+        "tests/themeSlice/liveMatch.test.ts": 0,
         "tests/themeSlice/manifests.test.ts": 0,
         "tests/themeTokens.test.ts": 0,
         "tests/transcript.test.ts": 0
@@ -216,6 +217,7 @@
         "tests/themeSlice/contract.test.ts": 0,
         "tests/themeSlice/feed.test.ts": 0,
         "tests/themeSlice/layout.test.ts": 0,
+        "tests/themeSlice/liveMatch.test.ts": 0,
         "tests/themeSlice/manifests.test.ts": 0,
         "tests/themeTokens.test.ts": 0,
         "tests/transcript.test.ts": 0,
