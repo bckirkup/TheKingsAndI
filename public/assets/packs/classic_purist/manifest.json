@@ -1,0 +1,490 @@
+{
+  "schema": 1,
+  "set": "classic_purist",
+  "tile": {
+    "width": 128,
+    "height": 160
+  },
+  "sprites": [
+    {
+      "file": "black-bishop-defiant.png",
+      "source": "black-bishop-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "18ab3a8b4de6a076b393af79695f7f6cc8bdf0a06755cd65b5830917ab0e8ce6",
+      "alphaMean": 0.613019
+    },
+    {
+      "file": "black-bishop-idle.png",
+      "source": "black-bishop-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "4f21291b1035318f217220d593bb4aceae50dd7ecf9792bf936f1791a180f50a",
+      "alphaMean": 0.592491
+    },
+    {
+      "file": "black-bishop-mutinous.png",
+      "source": "black-bishop-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "1d91b56300c2e82b977d166dfb85ca4fcd76d609e4a6d1d0abfbe149f38a38ec",
+      "alphaMean": 0.581617
+    },
+    {
+      "file": "black-bishop-panicked.png",
+      "source": "black-bishop-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "2f477de2112203cfdde7130359a91ef0b530e9ccccb70f191b335e48ada543cb",
+      "alphaMean": 0.540046
+    },
+    {
+      "file": "black-bishop-smug.png",
+      "source": "black-bishop-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "831f7a9396a6749e9cdca8f1c674a231db916e4c6f1a70f586aa23e3f57a17b3",
+      "alphaMean": 0.600329
+    },
+    {
+      "file": "black-king-defiant.png",
+      "source": "black-king-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "75985fe1d7b878f0ad0301c683dca865e1e0fb0ad4b0c1e97c121f0f05f01b23",
+      "alphaMean": 0.680555
+    },
+    {
+      "file": "black-king-idle.png",
+      "source": "black-king-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "c3298bb0cc58cf9d596e0a1a4b59690e7ab5007977fd1e10fc5d2916f7acff5c",
+      "alphaMean": 0.658006
+    },
+    {
+      "file": "black-king-mutinous.png",
+      "source": "black-king-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "7a8c9cb45887d546c53447f9e17694a0e3d236fef84ce6f741c7cd5c8d715d1c",
+      "alphaMean": 0.652639
+    },
+    {
+      "file": "black-king-panicked.png",
+      "source": "black-king-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "7acfab6dbf2ca2929620493375d390a82ff24c853c30991caffcc9eae86c74f9",
+      "alphaMean": 0.618164
+    },
+    {
+      "file": "black-king-smug.png",
+      "source": "black-king-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "8b2d15fd19273307c4d18c3dae555ce165da80b8ea19fcfa42e4c696096f978d",
+      "alphaMean": 0.667686
+    },
+    {
+      "file": "black-knight-defiant.png",
+      "source": "black-knight-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "1ba0c7151e80bf00740c0d1f94347e1b668f3e854d877a925e1e9cbbc0a11106",
+      "alphaMean": 0.54057
+    },
+    {
+      "file": "black-knight-idle.png",
+      "source": "black-knight-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "d9da1754fe549f21add809a259027f971d97105ac4fbecb5274d5c93de7fa2a4",
+      "alphaMean": 0.493633
+    },
+    {
+      "file": "black-knight-mutinous.png",
+      "source": "black-knight-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "cafbf460776641d036d863762b9ced266735a5a592dfcdff19965d091e01bb33",
+      "alphaMean": 0.465079
+    },
+    {
+      "file": "black-knight-panicked.png",
+      "source": "black-knight-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "118b8b6f1c326bda1d8a2ab9facd8237799d3e474aa7bdb2221f123837f5417e",
+      "alphaMean": 0.451003
+    },
+    {
+      "file": "black-knight-smug.png",
+      "source": "black-knight-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "01e9f18c1855f4e217c1dc28366f43f3dd7801dd2b868877f74faed0239b9049",
+      "alphaMean": 0.515906
+    },
+    {
+      "file": "black-pawn-defiant.png",
+      "source": "black-pawn-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "d4a51782d1783beaeae56016317e2a6f9c3efb1ef4bf7bdfdc8e19800dbd4294",
+      "alphaMean": 0.536154
+    },
+    {
+      "file": "black-pawn-idle.png",
+      "source": "black-pawn-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "92fac2c62c1875c56d7a8e45a7fa5c68385849bc32be3282e35030e0d83e0012",
+      "alphaMean": 0.47896
+    },
+    {
+      "file": "black-pawn-mutinous.png",
+      "source": "black-pawn-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "0c4575b327452d321a0cd240a42f84966604251d01ef202745ba7d37538a14c1",
+      "alphaMean": 0.465255
+    },
+    {
+      "file": "black-pawn-panicked.png",
+      "source": "black-pawn-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "a4645449b7453855693da199c926199ff5e68eeeff8345a72e829d3688b5860b",
+      "alphaMean": 0.427711
+    },
+    {
+      "file": "black-pawn-smug.png",
+      "source": "black-pawn-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "a88262e7645c8d1df3e7647a0f21865e10e92901345bfd12e24671769b30818b",
+      "alphaMean": 0.502556
+    },
+    {
+      "file": "black-queen-defiant.png",
+      "source": "black-queen-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "c514650bda516e240740f760fcefabe7af0da59d0188105c291333c985c0d4c8",
+      "alphaMean": 0.616351
+    },
+    {
+      "file": "black-queen-idle.png",
+      "source": "black-queen-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "dd3072df664cdfcf4a99a9d8f0cfd2d41fa8d1fd8340c180aa3bdd052e9655df",
+      "alphaMean": 0.598123
+    },
+    {
+      "file": "black-queen-mutinous.png",
+      "source": "black-queen-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "fa0e13c15a429a1a99a64607c0092b2f2b4436ec51fa4009dd8030abb3b70a5c",
+      "alphaMean": 0.587309
+    },
+    {
+      "file": "black-queen-panicked.png",
+      "source": "black-queen-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "8c1f90ef122d2d2a882e831775ce06ff381c60ed05015ccd597e5ba92ea3206e",
+      "alphaMean": 0.553554
+    },
+    {
+      "file": "black-queen-smug.png",
+      "source": "black-queen-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "8592631c56ca41006d531ccabc93d9c6a5d5b5f9ba0a101dc6b2b97a0fcfd062",
+      "alphaMean": 0.605104
+    },
+    {
+      "file": "black-rook-defiant.png",
+      "source": "black-rook-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "93497232eefd2b7faafe2ae376681efc3b509e1422592ea55b661ea6951d5fd3",
+      "alphaMean": 0.398904
+    },
+    {
+      "file": "black-rook-idle.png",
+      "source": "black-rook-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "05f656b3d5c64fa11a6ec7bdfd77283ccefdda142db8394488b90ebbc87a131f",
+      "alphaMean": 0.426583
+    },
+    {
+      "file": "black-rook-mutinous.png",
+      "source": "black-rook-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "ab98c313f36dc45ac725b3c2583f2da54ddbdb6ec125568409f0898f2e730bec",
+      "alphaMean": 0.431261
+    },
+    {
+      "file": "black-rook-panicked.png",
+      "source": "black-rook-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "e9f950d3ab1c96b9f9e70760b221ce0e7fc553e89ffab481e6847a9216b0785a",
+      "alphaMean": 0.427125
+    },
+    {
+      "file": "black-rook-smug.png",
+      "source": "black-rook-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "42804aa0e57ee524441a3e8e86e78a602870c0f1ca6966f278cd608406f0d839",
+      "alphaMean": 0.415521
+    },
+    {
+      "file": "white-bishop-defiant.png",
+      "source": "white-bishop-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "9050ebe43a8ce78d89a0b034b06487d9a5333f4c6767eedc23bfec4887d6af19",
+      "alphaMean": 0.613019
+    },
+    {
+      "file": "white-bishop-idle.png",
+      "source": "white-bishop-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "bc3df94f522e55ce92bf8e15b459cf5f3f263062721326101f71825dcd29a355",
+      "alphaMean": 0.592491
+    },
+    {
+      "file": "white-bishop-mutinous.png",
+      "source": "white-bishop-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "913e89f7f33645fcaf419b0c66007d599de235e199fc494de0deb4b86d2b746c",
+      "alphaMean": 0.581617
+    },
+    {
+      "file": "white-bishop-panicked.png",
+      "source": "white-bishop-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "0961b88a9f67903c2d0c4823e89f45f41940cc4339eabf19a8428c9f6fa99820",
+      "alphaMean": 0.540046
+    },
+    {
+      "file": "white-bishop-smug.png",
+      "source": "white-bishop-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "b026bfc44da672709195ac604664e6b4c97df8b07a4e3e8768fdebedc6112e11",
+      "alphaMean": 0.600329
+    },
+    {
+      "file": "white-king-defiant.png",
+      "source": "white-king-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "780301621d2e3fae14b600800484d58e9cde32aeb1061463b304bc2a9922f541",
+      "alphaMean": 0.680555
+    },
+    {
+      "file": "white-king-idle.png",
+      "source": "white-king-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "b7078d73348685f3da9f3be67b4ad02c84b3475e605d38b1b437a437a40769e5",
+      "alphaMean": 0.658006
+    },
+    {
+      "file": "white-king-mutinous.png",
+      "source": "white-king-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "b5fe090225ac31998a1ad2d2c209fccf3cc063442a492b2efac2ebb23d0aa5eb",
+      "alphaMean": 0.652639
+    },
+    {
+      "file": "white-king-panicked.png",
+      "source": "white-king-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "177b902f1eb87f251657b3d192e48fe9219e07f2dd1ce7dedc682a5c3b2c7ec5",
+      "alphaMean": 0.618164
+    },
+    {
+      "file": "white-king-smug.png",
+      "source": "white-king-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "86aacecb9cf67114300690682fa48832f1425fde07c3f6066525105708320d58",
+      "alphaMean": 0.667686
+    },
+    {
+      "file": "white-knight-defiant.png",
+      "source": "white-knight-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "bdacca04199b34a2873426224ddecd4fb2d54eae9e7df7b5064dfc11f3f7cec1",
+      "alphaMean": 0.54057
+    },
+    {
+      "file": "white-knight-idle.png",
+      "source": "white-knight-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "3b8dc84cb4d49b9a14d9cde13b05b24f796f2a1101ae3087b0ce2eb98893fa13",
+      "alphaMean": 0.493633
+    },
+    {
+      "file": "white-knight-mutinous.png",
+      "source": "white-knight-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "40749a55447f2a3047f464ab1a303de37edabef337f2b5bc18343f13424c44e9",
+      "alphaMean": 0.465079
+    },
+    {
+      "file": "white-knight-panicked.png",
+      "source": "white-knight-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "e83fb1844f90a03182b8f77113a7d6ba8ab3dc290fc7d8df3b73b7216dd3e60e",
+      "alphaMean": 0.451003
+    },
+    {
+      "file": "white-knight-smug.png",
+      "source": "white-knight-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "c25b43fe8a736d566f11ca6f0eb1d7c1427938d5c5fe6914ec577e910b5f59bf",
+      "alphaMean": 0.515906
+    },
+    {
+      "file": "white-pawn-defiant.png",
+      "source": "white-pawn-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "75252b7cee54e38fbf08f1e02b28e7c6ff998cc15cbcd23693ab3c1fdc0dd01f",
+      "alphaMean": 0.536154
+    },
+    {
+      "file": "white-pawn-idle.png",
+      "source": "white-pawn-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "cdc5703bdc3a2c39fecaf1b7224adfeebbc4b4e09f84f7e566bb13d8580a9bf3",
+      "alphaMean": 0.47896
+    },
+    {
+      "file": "white-pawn-mutinous.png",
+      "source": "white-pawn-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "ffb3ad5a4e09c300c50c52c642a3de3c9afa8f445aba66526801ad68c9d4b484",
+      "alphaMean": 0.465255
+    },
+    {
+      "file": "white-pawn-panicked.png",
+      "source": "white-pawn-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "f10523a2dd58cc9ad8b467152933c443965020a7ddd29fb5f102608be6aeec72",
+      "alphaMean": 0.427711
+    },
+    {
+      "file": "white-pawn-smug.png",
+      "source": "white-pawn-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "8ab54cdd436291840dd03aefbd666dfcc8ad4a70415f2dee02d7c3ebf9647b56",
+      "alphaMean": 0.502556
+    },
+    {
+      "file": "white-queen-defiant.png",
+      "source": "white-queen-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "1c6f53ffa15911fd7237ba7580a309a2e990804766c07feafb2e2f62ae26bba1",
+      "alphaMean": 0.616351
+    },
+    {
+      "file": "white-queen-idle.png",
+      "source": "white-queen-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "1d8cddc3086a1ec77e1a8b91ea3177532d1015d012feffba287eef15852f3057",
+      "alphaMean": 0.598123
+    },
+    {
+      "file": "white-queen-mutinous.png",
+      "source": "white-queen-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "c9518076a942820583e9dff8c1b2a3fa14eb17a2742ac06f23509198b386012a",
+      "alphaMean": 0.587309
+    },
+    {
+      "file": "white-queen-panicked.png",
+      "source": "white-queen-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "de9dccbcf011bd8588693ccf74fe6acb121c2499089c27452e3a5b5170d94283",
+      "alphaMean": 0.553554
+    },
+    {
+      "file": "white-queen-smug.png",
+      "source": "white-queen-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "56482e712c04e48d3394a35b2fabf650fc40455a8675656ee64f6b71bd0e1ed3",
+      "alphaMean": 0.605104
+    },
+    {
+      "file": "white-rook-defiant.png",
+      "source": "white-rook-defiant.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "a814eef63435a225ae395ee55726e5be67b1297e0b0437f11bce9d2a36fe6143",
+      "alphaMean": 0.398904
+    },
+    {
+      "file": "white-rook-idle.png",
+      "source": "white-rook-idle.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "294a92b6e3ec3bec20d85bff24763873b9acd5414a91dd93def23eca781ba604",
+      "alphaMean": 0.426583
+    },
+    {
+      "file": "white-rook-mutinous.png",
+      "source": "white-rook-mutinous.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "a6f9228530cca92fa90759a6e3aea1d5c65c1b9eb4caa5e261b6775e4dcbea2d",
+      "alphaMean": 0.431261
+    },
+    {
+      "file": "white-rook-panicked.png",
+      "source": "white-rook-panicked.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "0725cccdd0d215bd9f0a02dff70711cb62c6b2d0e66dcfce2f4c5a72d76e5a96",
+      "alphaMean": 0.427125
+    },
+    {
+      "file": "white-rook-smug.png",
+      "source": "white-rook-smug.png",
+      "width": 128,
+      "height": 160,
+      "sha256": "43f39f0c5da265f94cc936932309a030c7a6e76b37ae6e085e1888c5f4fd2cb7",
+      "alphaMean": 0.415521
+    }
+  ]
+}

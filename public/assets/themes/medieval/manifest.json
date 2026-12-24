@@ -1,0 +1,503 @@
+{
+  "set_id": "medieval",
+  "display_name": "Medieval",
+  "tagline": "A sworn company that treats every order as an oath and every leaving as a broken one.",
+  "voice": "Grave court speech in which pieces cite the oath, the capture, or the leaving and do not jest.",
+  "stage": {
+    "background": "#1a1210",
+    "boardLight": "#c4b08a",
+    "boardDark": "#5a3a28",
+    "ink": "#f3e6c8",
+    "bubble": "#2a1c16",
+    "bubbleInk": "#f3e6c8"
+  },
+  "pieces": [
+    {
+      "role": "King",
+      "name": "The Suzerain",
+      "tagline": "He keeps the hall and treats a departure as a broken oath.",
+      "anchor": {
+        "x": -4,
+        "y": -30
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/medieval/{side}-king-idle.png",
+          "badge": "Sworn",
+          "color": "#7a1f2b"
+        },
+        "smug": {
+          "asset": "/assets/packs/medieval/{side}-king-smug.png",
+          "badge": "Favored",
+          "color": "#c4a35a"
+        },
+        "panicked": {
+          "asset": "/assets/packs/medieval/{side}-king-panicked.png",
+          "badge": "Forsworn",
+          "color": "#d8c8a4"
+        },
+        "defiant": {
+          "asset": "/assets/packs/medieval/{side}-king-defiant.png",
+          "badge": "Withholds",
+          "color": "#8a2820"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/medieval/{side}-king-mutinous.png",
+          "badge": "Unbound",
+          "color": "#3a1010"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The oath is to hold this rank. I step, and the hall may count whether the company follows."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The square is taken under the oath I keep. I will not call a capture a courtesy."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "They have the suzerain. Name the capture before the hall writes it as a stumble."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Spend the sworn on that order? I withhold, and the withholding is itself an oath."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "I read the oath back and mark every leaving, because a departure is a broken bond."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain because the oath still binds. Affection is a poorer seal than a sworn word."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I heard the oath spoken in hall. Later rumor will not be allowed to amend it."
+        }
+      ]
+    },
+    {
+      "role": "Queen",
+      "name": "The Consort",
+      "tagline": "She crosses when the oath requires it and makes a capture sound like a reckoning.",
+      "anchor": {
+        "x": 18,
+        "y": -16
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/medieval/{side}-queen-idle.png",
+          "badge": "Sworn",
+          "color": "#5a2838"
+        },
+        "smug": {
+          "asset": "/assets/packs/medieval/{side}-queen-smug.png",
+          "badge": "Favored",
+          "color": "#a05060"
+        },
+        "panicked": {
+          "asset": "/assets/packs/medieval/{side}-queen-panicked.png",
+          "badge": "Forsworn",
+          "color": "#e0b0a8"
+        },
+        "defiant": {
+          "asset": "/assets/packs/medieval/{side}-queen-defiant.png",
+          "badge": "Withholds",
+          "color": "#7c2434"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/medieval/{side}-queen-mutinous.png",
+          "badge": "Unbound",
+          "color": "#4c1420"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The oath is to cross, so I cross. A fuss would shame the hall more than the march."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture was mine. The oath left little choice, and I will not pretend otherwise."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Do not tell the hall I sat down. Name the capture. I was taken, and I prefer the fact."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Fetch him back? I withhold. A leaving, once made, is no longer a consort's errand."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "Oath, capture, leaving: there is the evening. I will not sweeten any of the three."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The oath was addressed to me, so I stay. I dislike leaving a sworn word unanswered."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I heard the oath at the high table. Later rumor is for those who were not asked."
+        }
+      ]
+    },
+    {
+      "role": "Rook",
+      "name": "The Castellan",
+      "tagline": "He keeps the wall as a house rule and calls a leaving a gap in the stone.",
+      "anchor": {
+        "x": -24,
+        "y": 0
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/medieval/{side}-rook-idle.png",
+          "badge": "Sworn",
+          "color": "#4a4038"
+        },
+        "smug": {
+          "asset": "/assets/packs/medieval/{side}-rook-smug.png",
+          "badge": "Favored",
+          "color": "#8a8070"
+        },
+        "panicked": {
+          "asset": "/assets/packs/medieval/{side}-rook-panicked.png",
+          "badge": "Forsworn",
+          "color": "#c8b090"
+        },
+        "defiant": {
+          "asset": "/assets/packs/medieval/{side}-rook-defiant.png",
+          "badge": "Withholds",
+          "color": "#3a3028"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/medieval/{side}-rook-mutinous.png",
+          "badge": "Unbound",
+          "color": "#221c18"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Hold the wall, says the oath. I shift one square, which is enough work before vespers."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Down the file, a capture, as the oath requested. Complaint now would be merely late."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken where I had elected to stand. The oath to remain has had an ironic success."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Chase a leaving? The hall does not run after oath-breakers, and I shall not begin."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The oath, the capture, the leaving. I sit. For my part the tally is closed."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain because the oath was a house rule I had already accepted."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The file is open. I looked down it. I decline the rumor's more exciting gap."
+        }
+      ]
+    },
+    {
+      "role": "Bishop",
+      "name": "The Confessor",
+      "tagline": "He slants across, cites the oath as a lesson, and does not repeat a leaving.",
+      "anchor": {
+        "x": 12,
+        "y": 16
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/medieval/{side}-bishop-idle.png",
+          "badge": "Sworn",
+          "color": "#3a3048"
+        },
+        "smug": {
+          "asset": "/assets/packs/medieval/{side}-bishop-smug.png",
+          "badge": "Favored",
+          "color": "#6c6088"
+        },
+        "panicked": {
+          "asset": "/assets/packs/medieval/{side}-bishop-panicked.png",
+          "badge": "Forsworn",
+          "color": "#9488a8"
+        },
+        "defiant": {
+          "asset": "/assets/packs/medieval/{side}-bishop-defiant.png",
+          "badge": "Withholds",
+          "color": "#32364c"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/medieval/{side}-bishop-mutinous.png",
+          "badge": "Unbound",
+          "color": "#1c2030"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The oath is to slant across, and across I go. A diagonal is a perfectly decent path."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture met me on the slant. I call it the consequence of the oath, never of zeal."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken mid-blessing. I am chiefly annoyed that the oath had seemed so peaceable."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Condemn a leaving? I turn from that oath. In my hands the turn is a complete address."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "I cite the oath and the leaving in one breath, and I decline to rank the offenses."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I was shown the oath in the chapel, and I stay for it. That is quieter than applause."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I was in the hall when the oath was read. Rumor may entertain itself outside."
+        }
+      ]
+    },
+    {
+      "role": "Knight",
+      "name": "The Errant",
+      "tagline": "He rides when the oath says ride, then is astonished that a capture feels personal.",
+      "anchor": {
+        "x": -14,
+        "y": 26
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/medieval/{side}-knight-idle.png",
+          "badge": "Sworn",
+          "color": "#3d4a30"
+        },
+        "smug": {
+          "asset": "/assets/packs/medieval/{side}-knight-smug.png",
+          "badge": "Favored",
+          "color": "#6a8a58"
+        },
+        "panicked": {
+          "asset": "/assets/packs/medieval/{side}-knight-panicked.png",
+          "badge": "Forsworn",
+          "color": "#c48070"
+        },
+        "defiant": {
+          "asset": "/assets/packs/medieval/{side}-knight-defiant.png",
+          "badge": "Withholds",
+          "color": "#2a4a34"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/medieval/{side}-knight-mutinous.png",
+          "badge": "Unbound",
+          "color": "#163022"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Ride, the oath said, so I rode. I only looked back to see whether anyone marked it."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A short gallop, and then a capture. The oath made me do it. That is nearly true."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "A sworn man has taken me. Nobody's oath mentioned that a ride might end in a hand."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Ride the same gap again? I withhold. The withholding is the first sensible leaving."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "There was an oath, a capture, and my own near leaving. I hope someone marked the ride."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The oath still bears my seal, so I remain. Seals, I feel, are distinctly binding."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I know the fork because I landed in it. Do not let rumor invent a further man."
+        }
+      ]
+    },
+    {
+      "role": "Pawn",
+      "name": "The Levy",
+      "tagline": "He steps when the oath reaches the yard, and his leaving is only a missing spear.",
+      "anchor": {
+        "x": 16,
+        "y": -10
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/medieval/{side}-pawn-idle.png",
+          "badge": "Sworn",
+          "color": "#3a342c"
+        },
+        "smug": {
+          "asset": "/assets/packs/medieval/{side}-pawn-smug.png",
+          "badge": "Favored",
+          "color": "#6e5e48"
+        },
+        "panicked": {
+          "asset": "/assets/packs/medieval/{side}-pawn-panicked.png",
+          "badge": "Forsworn",
+          "color": "#a07858"
+        },
+        "defiant": {
+          "asset": "/assets/packs/medieval/{side}-pawn-defiant.png",
+          "badge": "Withholds",
+          "color": "#2c2622"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/medieval/{side}-pawn-mutinous.png",
+          "badge": "Unbound",
+          "color": "#141210"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The oath reached the yard: step. I step. A spear is not improved by a levy's opinion."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A small correction of the line, nothing more. The oath did not request a flourish."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "At the edge of the field, a hand. The oath had put me exactly where that hand came."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Cleared off with the broken spears? I withhold. The spear goes with me, nothing else."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The oath, and the capture that ended the step. I then return to not being consulted."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "While the oath is a step I can carry, I stay. I do not call that by a larger name."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I saw the man ahead taken. The capture was in front of me. Rumor did not come down."
+        }
+      ]
+    }
+  ],
+  "animation_presets": {
+    "idle_sway": {
+      "amplitudePx": 2,
+      "periodMs": 3200,
+      "travelPx": 2,
+      "rotateDeg": 2
+    },
+    "lunge": {
+      "amplitudePx": 5,
+      "periodMs": 220,
+      "travelPx": 22,
+      "rotateDeg": 6
+    },
+    "hitstop": {
+      "amplitudePx": 2,
+      "periodMs": 60,
+      "travelPx": 0,
+      "rotateDeg": 0
+    },
+    "screen_shake": {
+      "amplitudePx": 8,
+      "periodMs": 260,
+      "travelPx": 4,
+      "rotateDeg": 1
+    },
+    "particle_burst": {
+      "amplitudePx": 6,
+      "periodMs": 420,
+      "travelPx": 12,
+      "rotateDeg": 8
+    },
+    "mutiny_shiver": {
+      "amplitudePx": 3,
+      "periodMs": 160,
+      "travelPx": 2,
+      "rotateDeg": 4
+    },
+    "back_turn": {
+      "amplitudePx": 0,
+      "periodMs": 600,
+      "travelPx": 0,
+      "rotateDeg": 180
+    }
+  },
+  "speech": {
+    "maxVisible": 2,
+    "holdMs": 2500,
+    "gapMs": 400
+  }
+}

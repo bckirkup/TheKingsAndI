@@ -1,5 +1,5 @@
 /**
- * sprite-pipeline — offline post-processing for AI-generated sprite raws.
+ * sprite-pipeline — offline post-processing for sprite raws.
  *
  *   pnpm assets -- --set <pack> [--input <dir>] [--size <WxH>] [--skip-cutout]
  *   pnpm assets -- --set <pack> --check
@@ -10,13 +10,20 @@
  * sha256 of every sprite) and a labelled contact-sheet.png for review.
  * --check re-verifies every manifest entry against the file on disk.
  *
- * Requires on PATH: rembg (pipx install 'rembg[cpu,cli]'), and ImageMagick
- * (magick, or the IM6 convert/montage/identify trio).
+ * Requires ImageMagick (`magick`, or the IM6 convert/montage/identify trio).
+ * rembg is required only when --skip-cutout is omitted.
  */
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -26,6 +33,13 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 const SOURCE_EXTS = new Set(['.png', '.webp', '.jpg', '.jpeg']);
 const DEFAULT_SIZE = '128x160';
+const FONT_CANDIDATES = [
+  'DejaVu-Sans',
+  'Arial',
+  'Segoe-UI',
+  'Calibri',
+  'Helvetica',
+] as const;
 
 interface Options {
   readonly set: string;
@@ -105,8 +119,9 @@ function parseArgs(argv: readonly string[]): Options {
 }
 
 async function onPath(command: string): Promise<boolean> {
+  const finder = process.platform === 'win32' ? 'where' : 'which';
   try {
-    await run('which', [command]);
+    await run(finder, [command]);
     return true;
   } catch {
     return false;
@@ -114,23 +129,50 @@ async function onPath(command: string): Promise<boolean> {
 }
 
 interface Tools {
-  readonly rembg: string;
+  readonly rembg: string | undefined;
   readonly convert: string;
   readonly montage: string;
   readonly identify: string;
+  readonly font: string;
 }
 
-async function resolveTools(): Promise<Tools> {
-  if (!(await onPath('rembg'))) {
-    throw new Error("rembg not found on PATH (pipx install 'rembg[cpu,cli]')");
+async function resolveFont(identifyCmd: string): Promise<string> {
+  const [cmd, ...base] = identifyCmd.split(' ');
+  try {
+    const { stdout } = await run(cmd ?? 'magick', [...base, '-list', 'font']);
+    for (const candidate of FONT_CANDIDATES) {
+      if (stdout.includes(`Font: ${candidate}`)) return candidate;
+    }
+  } catch {
+    // Fall through to the first candidate; montage will fail loudly if missing.
+  }
+  return FONT_CANDIDATES[0];
+}
+
+async function resolveTools(needRembg: boolean): Promise<Tools> {
+  let rembg: string | undefined;
+  if (needRembg) {
+    if (!(await onPath('rembg'))) {
+      throw new Error(
+        "rembg not found on PATH (pipx install 'rembg[cpu,cli]')",
+      );
+    }
+    rembg = 'rembg';
   }
   if (await onPath('magick')) {
+    const identify = 'magick identify';
     return {
-      rembg: 'rembg',
+      rembg,
       convert: 'magick',
       montage: 'magick montage',
-      identify: 'magick identify',
+      identify,
+      font: await resolveFont(identify),
     };
+  }
+  if (process.platform === 'win32') {
+    throw new Error(
+      'ImageMagick `magick` not found on PATH. Windows convert.exe is not ImageMagick.',
+    );
   }
   for (const tool of ['convert', 'montage', 'identify'] as const) {
     if (!(await onPath(tool))) {
@@ -138,10 +180,11 @@ async function resolveTools(): Promise<Tools> {
     }
   }
   return {
-    rembg: 'rembg',
+    rembg,
     convert: 'convert',
     montage: 'montage',
     identify: 'identify',
+    font: await resolveFont('identify'),
   };
 }
 
@@ -179,8 +222,11 @@ async function build(opts: Options, tools: Tools): Promise<void> {
     const cutout = join(tmpDir, `${name}.cut.png`);
     const target = join(outDir, `${name}.png`);
     if (opts.skipCutout) {
-      await run('cp', [join(opts.inputDir, source), cutout]);
+      await copyFile(join(opts.inputDir, source), cutout);
     } else {
+      if (tools.rembg === undefined) {
+        throw new Error('rembg is required unless --skip-cutout is set');
+      }
       await run(tools.rembg, ['i', join(opts.inputDir, source), cutout]);
     }
     await run(tools.convert, [
@@ -224,7 +270,7 @@ async function build(opts: Options, tools: Tools): Promise<void> {
     '-label',
     '%f',
     '-font',
-    'DejaVu-Sans',
+    tools.font,
     '-pointsize',
     '14',
     ...sprites.map((s) => join(outDir, s.file)),
@@ -239,6 +285,16 @@ async function build(opts: Options, tools: Tools): Promise<void> {
     join(outDir, 'contact-sheet.png'),
   ]);
   await rm(tmpDir, { recursive: true, force: true });
+  const keep = new Set([
+    ...sprites.map((sprite) => sprite.file),
+    'contact-sheet.png',
+    'manifest.json',
+  ]);
+  for (const file of await readdir(outDir)) {
+    if (SOURCE_EXTS.has(extname(file).toLowerCase()) && !keep.has(file)) {
+      await rm(join(outDir, file), { force: true });
+    }
+  }
   console.log(
     `wrote ${sprites.length} sprites + manifest.json + contact-sheet.png to ${outDir}`,
   );
@@ -322,7 +378,7 @@ async function check(opts: Options, tools: Tools): Promise<void> {
 
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
-  const tools = await resolveTools();
+  const tools = await resolveTools(!opts.check && !opts.skipCutout);
   if (opts.check) await check(opts, tools);
   else await build(opts, tools);
 }

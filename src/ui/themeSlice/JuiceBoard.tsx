@@ -310,6 +310,8 @@ function AnimatedPiece({
         badge={visual.badge}
         onBoard={piece.onBoard}
         side={piece.side}
+        asset={visual.asset}
+        setId={manifest.set_id}
       />
     </motion.button>
   );

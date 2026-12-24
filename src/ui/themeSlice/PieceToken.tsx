@@ -1,4 +1,10 @@
-import type { PieceMood, PieceRoleName } from './contract';
+import { useState } from 'react';
+
+import {
+  resolveThemeAssetUrl,
+  type PieceMood,
+  type PieceRoleName,
+} from './contract';
 
 export interface PieceTokenProps {
   readonly pieceId: string;
@@ -8,11 +14,13 @@ export interface PieceTokenProps {
   readonly badge: string;
   readonly onBoard: boolean;
   readonly side: 'w' | 'b';
+  readonly asset: string;
+  readonly setId: string;
 }
 
 /**
- * Stand-in silhouette until a theme pack supplies art.
- * The fill is the caller-supplied mood color; this file has no palette.
+ * Draws the theme mood image when it loads. Falls back to a silhouette if the
+ * file is missing, so a pack can land one world at a time.
  */
 export function PieceToken({
   pieceId,
@@ -22,7 +30,12 @@ export function PieceToken({
   badge,
   onBoard,
   side,
+  asset,
+  setId,
 }: PieceTokenProps): JSX.Element {
+  const src = asset === '' ? '' : resolveThemeAssetUrl(setId, asset, side);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showArt = src !== '' && failedSrc !== src;
   return (
     <span
       className="piece-token"
@@ -32,24 +45,37 @@ export function PieceToken({
       data-role={role}
       data-on-board={onBoard ? 'true' : 'false'}
       data-side={side}
+      data-art={showArt ? 'image' : 'silhouette'}
     >
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle
-          cx="32"
-          cy="32"
-          r="29"
-          fill={side === 'w' ? '#f4efe4' : '#24180f'}
-          stroke={side === 'w' ? '#3a2a1c' : '#f4efe4'}
-          strokeWidth="3"
+      {showArt ? (
+        <img
+          className="piece-token__art"
+          src={src}
+          alt=""
+          draggable={false}
+          onError={() => {
+            setFailedSrc(src);
+          }}
         />
-        <g
-          stroke={side === 'w' ? '#f7f1e4' : '#1a120c'}
-          strokeWidth="4"
-          strokeLinejoin="round"
-        >
-          <RoleShape role={role} color={color} />
-        </g>
-      </svg>
+      ) : (
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle
+            cx="32"
+            cy="32"
+            r="29"
+            fill={side === 'w' ? '#f4efe4' : '#24180f'}
+            stroke={side === 'w' ? '#3a2a1c' : '#f4efe4'}
+            strokeWidth="3"
+          />
+          <g
+            stroke={side === 'w' ? '#f7f1e4' : '#1a120c'}
+            strokeWidth="4"
+            strokeLinejoin="round"
+          >
+            <RoleShape role={role} color={color} />
+          </g>
+        </svg>
+      )}
       <span className="piece-token__badge">{badge}</span>
     </span>
   );

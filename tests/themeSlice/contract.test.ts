@@ -13,6 +13,7 @@ import {
   isTurnedAway,
   parsePresentationEnvelope,
   parseThemeManifest,
+  resolveThemeAssetUrl,
   speechClearMs,
   speechStartDelay,
   visibleSpeech,
@@ -279,6 +280,27 @@ describe('presentation envelope', () => {
     expect(
       parsePresentationEnvelope({ seq: 0, event: { type: 'quip' } }),
     ).toBeNull();
+  });
+});
+
+describe('theme asset urls', () => {
+  it('keeps pack paths absolute and resolves theme-relative files', () => {
+    expect(
+      resolveThemeAssetUrl(
+        'classic_staunton',
+        '/assets/packs/classic_staunton/white-king.png',
+      ),
+    ).toBe('/assets/packs/classic_staunton/white-king.png');
+    expect(
+      resolveThemeAssetUrl('classic_staunton', 'tokens/king/idle.svg'),
+    ).toBe('/assets/themes/classic_staunton/tokens/king/idle.svg');
+    expect(
+      resolveThemeAssetUrl(
+        'classic_staunton',
+        '/assets/packs/classic_staunton/{side}-king.png',
+        'b',
+      ),
+    ).toBe('/assets/packs/classic_staunton/black-king.png');
   });
 });
 
