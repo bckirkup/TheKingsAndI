@@ -2,6 +2,7 @@
  * sprite-pipeline — offline post-processing for sprite raws.
  *
  *   pnpm assets -- --set <pack> [--input <dir>] [--size <WxH>] [--skip-cutout]
+ *   pnpm assets -- --set <pack> --preview [--skip-cutout]
  *   pnpm assets -- --set <pack> --check
  *
  * Raws go in assets-src/<pack>/ (gitignored). Each image is cut out with rembg
@@ -24,9 +25,14 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+
+import {
+  missingThemeSprites,
+  themeRequiredSpriteFiles,
+} from './spritePackGuard';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -48,6 +54,8 @@ interface Options {
   readonly height: number;
   readonly skipCutout: boolean;
   readonly check: boolean;
+  readonly preview: boolean;
+  readonly outDir: string;
 }
 
 interface SpriteEntry {
@@ -70,7 +78,7 @@ interface Manifest {
 function usage(message: string): never {
   console.error(`sprite-pipeline: ${message}`);
   console.error(
-    'usage: --set <pack> [--input <dir>] [--size <WxH>] [--skip-cutout] [--check]',
+    'usage: --set <pack> [--input <dir>] [--out <dir>] [--size <WxH>] [--skip-cutout] [--preview] [--check]',
   );
   process.exit(2);
 }
@@ -81,6 +89,8 @@ function parseArgs(argv: readonly string[]): Options {
   let size = DEFAULT_SIZE;
   let skipCutout = false;
   let check = false;
+  let preview = false;
+  let outDir: string | undefined;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--') {
@@ -92,11 +102,16 @@ function parseArgs(argv: readonly string[]): Options {
     } else if (arg === '--input') {
       i += 1;
       inputDir = argv[i];
+    } else if (arg === '--out') {
+      i += 1;
+      outDir = argv[i];
     } else if (arg === '--size') {
       i += 1;
       size = argv[i] ?? '';
     } else if (arg === '--skip-cutout') {
       skipCutout = true;
+    } else if (arg === '--preview') {
+      preview = true;
     } else if (arg === '--check') {
       check = true;
     } else {
@@ -108,6 +123,7 @@ function parseArgs(argv: readonly string[]): Options {
   if (match === null) usage(`--size must be WxH, got "${size}"`);
   const width = Number(match[1]);
   const height = Number(match[2]);
+  const packDir = join(root, 'public', 'assets', 'packs', set);
   return {
     set,
     inputDir: inputDir ?? join(root, 'assets-src', set),
@@ -115,6 +131,10 @@ function parseArgs(argv: readonly string[]): Options {
     height,
     skipCutout,
     check,
+    preview,
+    outDir:
+      outDir ??
+      (preview ? join(root, 'assets-src', `${set}-preview`) : packDir),
   };
 }
 
@@ -206,8 +226,48 @@ async function sha256(path: string): Promise<string> {
     .digest('hex');
 }
 
+async function readThemeManifest(set: string): Promise<unknown | undefined> {
+  try {
+    return JSON.parse(
+      await readFile(
+        join(root, 'public', 'assets', 'themes', set, 'manifest.json'),
+        'utf8',
+      ),
+    ) as unknown;
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'ENOENT'
+    ) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+async function assertShippedPackCoverage(
+  opts: Options,
+  produced: readonly string[],
+): Promise<void> {
+  const shipped = resolve(join(root, 'public', 'assets', 'packs', opts.set));
+  if (resolve(opts.outDir) !== shipped) return;
+  const theme = await readThemeManifest(opts.set);
+  if (theme === undefined) return;
+  const missing = missingThemeSprites(
+    themeRequiredSpriteFiles(theme, opts.set),
+    produced,
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `refusing to replace pack ${opts.set}: staged build is missing ${missing.join(', ')}`,
+    );
+  }
+}
+
 async function build(opts: Options, tools: Tools): Promise<void> {
-  const outDir = join(root, 'public', 'assets', 'packs', opts.set);
+  const outDir = opts.outDir;
   const tmpDir = join(outDir, '.work');
   await mkdir(tmpDir, { recursive: true });
   const sources = (await readdir(opts.inputDir))
@@ -216,6 +276,10 @@ async function build(opts: Options, tools: Tools): Promise<void> {
   if (sources.length === 0) {
     throw new Error(`no source images in ${opts.inputDir}`);
   }
+  await assertShippedPackCoverage(
+    opts,
+    sources.map((source) => `${spriteName(source)}.png`),
+  );
   const sprites: SpriteEntry[] = [];
   for (const source of sources) {
     const name = spriteName(source);
@@ -368,6 +432,16 @@ async function check(opts: Options, tools: Tools): Promise<void> {
       findings.push(`${file}: on disk but absent from manifest`);
     }
   }
+  const theme = await readThemeManifest(opts.set);
+  if (theme !== undefined) {
+    const onDisk = await readdir(outDir);
+    for (const file of missingThemeSprites(
+      themeRequiredSpriteFiles(theme, opts.set),
+      onDisk,
+    )) {
+      findings.push(`${file}: required by theme manifest but absent from pack`);
+    }
+  }
   for (const finding of findings) console.error(`FAIL ${finding}`);
   if (findings.length > 0) process.exitCode = 1;
   else
@@ -383,7 +457,10 @@ async function main(): Promise<void> {
   else await build(opts, tools);
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+const entry = process.argv[1] ?? '';
+if (entry.endsWith('sprite-pipeline.ts')) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}

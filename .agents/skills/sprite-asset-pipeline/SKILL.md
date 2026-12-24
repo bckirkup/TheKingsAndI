@@ -16,9 +16,13 @@ locked camera and lighting rig in `tools/blender/rig.py`.
 1. **Style anchor first.** Render the white king idle for a world
    (`pnpm assets:render -- --world <world> --stage e1 --anchor-only`) and get
    the owner to approve that contact sheet before the rest of the set.
+   Process the anchor with `--preview` so the shipped pack is left intact:
+   `pnpm assets -- --set <world> --skip-cutout --preview`.
 2. **Stage raws** in `assets-src/<world>/` (gitignored). Filename becomes the
    sprite name (normalized to kebab-case).
 3. **Process:** `pnpm assets -- --set <world> --skip-cutout`.
+   A shipped pack is replaced only when the staged build contains every
+   image the world's theme manifest names for both sides.
    Each raw → alpha-trim → fit into the tile box →
    `public/assets/packs/<world>/<name>.png`, plus `manifest.json` and
    `contact-sheet.png`.
@@ -31,6 +35,9 @@ locked camera and lighting rig in `tools/blender/rig.py`.
 ## Options
 
 - `--input <dir>` — stage raws somewhere other than `assets-src/<world>/`.
+- `--preview` — write the processed pack under `assets-src/<world>-preview/`
+  instead of `public/assets/packs/<world>/`.
+- `--out <dir>` — write the processed pack to an explicit directory.
 - `--size <WxH>` — tile box (default 128x160, pieces are taller than wide).
 - `--skip-cutout` — required for Blender frames, which already have alpha.
 

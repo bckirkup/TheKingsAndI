@@ -7,10 +7,12 @@
  */
 
 import { execFile } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { access } from 'node:fs/promises';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+
+import { renderedFramePaths, renderOutDir } from './blenderRenderPaths';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -44,13 +46,16 @@ async function resolveBlender(): Promise<string> {
   throw new Error('Blender not found. Set BLENDER_BIN or install Blender 5.3.');
 }
 
-async function assertAlpha(dir: string): Promise<void> {
-  const files = (await readdir(dir)).filter((name) => name.endsWith('.png'));
-  if (files.length === 0) {
-    throw new Error(`no PNG frames in ${dir}`);
+async function assertAlpha(paths: readonly string[]): Promise<void> {
+  if (paths.length === 0) {
+    throw new Error('Blender reported no rendered frames');
   }
-  for (const file of files) {
-    const path = join(dir, file);
+  for (const path of paths) {
+    try {
+      await access(path);
+    } catch {
+      throw new Error(`rendered frame missing: ${path}`);
+    }
     const { stdout } = await run('magick', [
       'identify',
       '-format',
@@ -59,7 +64,7 @@ async function assertAlpha(dir: string): Promise<void> {
     ]);
     const [opaque, meanA] = stdout.trim().split(/\s+/);
     if (opaque === 'True' || Number(meanA) > 0.98) {
-      throw new Error(`${file}: render is opaque (mean alpha ${meanA})`);
+      throw new Error(`${path}: render is opaque (mean alpha ${meanA})`);
     }
   }
 }
@@ -79,10 +84,26 @@ async function main(): Promise<void> {
   if (`${stdout}\n${stderr}`.includes('Traceback')) {
     throw new Error('Blender render failed');
   }
-  await assertAlpha(join(root, 'assets-src', world));
+  const frames = renderedFramePaths(stdout);
+  const expectedDir = resolve(renderOutDir(argv, world, process.cwd(), root));
+  for (const frame of frames) {
+    const resolved = resolve(frame);
+    if (
+      resolved !== expectedDir &&
+      !resolved.startsWith(`${expectedDir}${sep}`)
+    ) {
+      throw new Error(
+        `rendered frame ${frame} is outside output directory ${expectedDir}`,
+      );
+    }
+  }
+  await assertAlpha(frames);
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+const entry = process.argv[1] ?? '';
+if (entry.endsWith('render-blender.ts')) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}

@@ -104,10 +104,9 @@ def empty_root(name: str = "PieceRoot"):
 
 
 def parent_loose_to(root) -> None:
+    """Parent piece meshes only. The camera target must stay unscaled."""
     for obj in list(bpy.context.scene.objects):
-        if obj == root or obj.parent is not None:
-            continue
-        if obj.type in {"CAMERA", "LIGHT"}:
+        if obj.type != "MESH" or obj.parent is not None:
             continue
         obj.parent = root
 
