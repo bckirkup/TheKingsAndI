@@ -5,6 +5,7 @@ import { DebriefScreen } from './DebriefScreen';
 import { MatchAuditScreen } from './MatchAuditScreen';
 import { MatchScreen } from './MatchScreen';
 import { RosterScreen } from './RosterScreen';
+import { TableMockScreen } from './TableMockScreen';
 import { ThemeProvider } from './ThemeProvider';
 import { ThemeSliceScreen } from './ThemeSliceScreen';
 import { finalizeCampaignIfComplete } from '../orchestration/campaignFinalize';
@@ -25,6 +26,7 @@ import { selectPlayerSquad } from './squadCareer';
 type AppScreen =
   | { readonly kind: 'hub' }
   | { readonly kind: 'studio' }
+  | { readonly kind: 'table' }
   | {
       readonly kind: 'roster';
       readonly career: CareerRecord;
@@ -99,11 +101,16 @@ export function App(): JSX.Element {
             setScreen({ kind: 'debrief', campaignId })
           }
           onOpenStudio={() => setScreen({ kind: 'studio' })}
+          onOpenTable={() => setScreen({ kind: 'table' })}
         />
       ) : null}
 
       {screen.kind === 'studio' ? (
         <ThemeSliceScreen onBack={() => setScreen({ kind: 'hub' })} />
+      ) : null}
+
+      {screen.kind === 'table' ? (
+        <TableMockScreen onBack={() => setScreen({ kind: 'hub' })} />
       ) : null}
 
       {screen.kind === 'roster' ? (
@@ -232,6 +239,8 @@ export function App(): JSX.Element {
 
 function readInitialScreen(): AppScreen {
   if (typeof window === 'undefined') return { kind: 'hub' };
-  const studio = new URLSearchParams(window.location.search).get('studio');
-  return studio === '1' ? { kind: 'studio' } : { kind: 'hub' };
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('table') === '1') return { kind: 'table' };
+  if (params.get('studio') === '1') return { kind: 'studio' };
+  return { kind: 'hub' };
 }

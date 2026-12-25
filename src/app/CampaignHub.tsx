@@ -26,12 +26,14 @@ export interface CampaignHubProps {
   }) => void;
   readonly onViewDebrief: (campaignId: string) => void;
   readonly onOpenStudio: () => void;
+  readonly onOpenTable: () => void;
 }
 
 export function CampaignHub({
   onStartMatch,
   onViewDebrief,
   onOpenStudio,
+  onOpenTable,
 }: CampaignHubProps): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [career, setCareer] = useState<CareerRecord | null>(null);
@@ -220,6 +222,9 @@ export function CampaignHub({
             )}
             <button type="button" className="btn" onClick={onOpenStudio}>
               Piece studio
+            </button>
+            <button type="button" className="btn" onClick={onOpenTable}>
+              Table mock
             </button>
           </div>
         </div>
