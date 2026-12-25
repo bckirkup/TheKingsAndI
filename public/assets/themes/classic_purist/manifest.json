@@ -1,0 +1,503 @@
+{
+  "set_id": "classic_purist",
+  "display_name": "Classic Purist",
+  "tagline": "A bare board whose pieces still refuse, and who cite the move rather than the mood.",
+  "voice": "Compressed notation speech in which pieces name the order or the leaving and add nothing spare.",
+  "stage": {
+    "background": "#141414",
+    "boardLight": "#d8d0c4",
+    "boardDark": "#6a6258",
+    "ink": "#f0ebe3",
+    "bubble": "#22201c",
+    "bubbleInk": "#f0ebe3"
+  },
+  "pieces": [
+    {
+      "role": "King",
+      "name": "White King",
+      "tagline": "He keeps the order on the record and treats a leaving as a fact of the score.",
+      "anchor": {
+        "x": -6,
+        "y": -30
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/classic_purist/{side}-king-idle.png",
+          "badge": "Set",
+          "color": "#2c2c2c"
+        },
+        "smug": {
+          "asset": "/assets/packs/classic_purist/{side}-king-smug.png",
+          "badge": "Clear",
+          "color": "#6a6a6a"
+        },
+        "panicked": {
+          "asset": "/assets/packs/classic_purist/{side}-king-panicked.png",
+          "badge": "Loose",
+          "color": "#8a5048"
+        },
+        "defiant": {
+          "asset": "/assets/packs/classic_purist/{side}-king-defiant.png",
+          "badge": "Declines",
+          "color": "#6a2828"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/classic_purist/{side}-king-mutinous.png",
+          "badge": "Leaves",
+          "color": "#141414"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is the move. I step, and the record may note whether the set followed."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The square is taken. I call it a capture, not a courtesy, so the score stays plain."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "The king is taken. Name the capture before anyone writes it as a stumble."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Spend the set on that order? I decline, and the decline is entered beside the move."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "After the game I read the order back and mark every leaving as a fact of the sheet."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I still answer the order I accepted. Staying is only remaining on the square."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I know the order because it is on the sheet. Rumor will not be allowed to amend it."
+        }
+      ]
+    },
+    {
+      "role": "Queen",
+      "name": "White Queen",
+      "tagline": "She crosses when the order requires it and names the capture without ornament.",
+      "anchor": {
+        "x": 24,
+        "y": -18
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/classic_purist/{side}-queen-idle.png",
+          "badge": "Set",
+          "color": "#4a3038"
+        },
+        "smug": {
+          "asset": "/assets/packs/classic_purist/{side}-queen-smug.png",
+          "badge": "Clear",
+          "color": "#8a6070"
+        },
+        "panicked": {
+          "asset": "/assets/packs/classic_purist/{side}-queen-panicked.png",
+          "badge": "Loose",
+          "color": "#c498a0"
+        },
+        "defiant": {
+          "asset": "/assets/packs/classic_purist/{side}-queen-defiant.png",
+          "badge": "Declines",
+          "color": "#5a2838"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/classic_purist/{side}-queen-mutinous.png",
+          "badge": "Leaves",
+          "color": "#3a1824"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to cross, so I cross. A speech would add nothing the move does not say."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture was mine. The order left little choice, and the sheet can hold the fact."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Do not write that I sat down. Name the capture. I was taken, and the fact is enough."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Fetch the one who left? I decline. A leaving, once made, is no longer my move."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "Order, capture, leaving: there is the game. I will not decorate any of the three."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The order was addressed to me, so I stay. The sheet already has the rest."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I heard the order at the board. Later rumor is for those who were not asked."
+        }
+      ]
+    },
+    {
+      "role": "Rook",
+      "name": "White Rook",
+      "tagline": "He keeps the file and counts every leaving as a hole in the rank.",
+      "anchor": {
+        "x": -26,
+        "y": 2
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/classic_purist/{side}-rook-idle.png",
+          "badge": "Set",
+          "color": "#3a3a3a"
+        },
+        "smug": {
+          "asset": "/assets/packs/classic_purist/{side}-rook-smug.png",
+          "badge": "Clear",
+          "color": "#7a7a7a"
+        },
+        "panicked": {
+          "asset": "/assets/packs/classic_purist/{side}-rook-panicked.png",
+          "badge": "Loose",
+          "color": "#a89878"
+        },
+        "defiant": {
+          "asset": "/assets/packs/classic_purist/{side}-rook-defiant.png",
+          "badge": "Declines",
+          "color": "#3a463e"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/classic_purist/{side}-rook-mutinous.png",
+          "badge": "Leaves",
+          "color": "#222a24"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Hold the file, says the order. I shift one square, which is the whole of the work."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Down the file, a capture, as the order requested. The sheet does not need a comment."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken where I had elected to stand. The order to remain has had an ironic success."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Chase a leaving? The set does not run after departed pieces, and I shall not begin."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order, the capture, the leaving. I stop. For my part the record is closed."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain because the order was a rule I had already accepted."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The file is open. I looked down it. I decline the rumor's more exciting gap."
+        }
+      ]
+    },
+    {
+      "role": "Bishop",
+      "name": "White Bishop",
+      "tagline": "He slants across, cites the order, and does not repeat a leaving.",
+      "anchor": {
+        "x": 10,
+        "y": 18
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/classic_purist/{side}-bishop-idle.png",
+          "badge": "Set",
+          "color": "#3a3a48"
+        },
+        "smug": {
+          "asset": "/assets/packs/classic_purist/{side}-bishop-smug.png",
+          "badge": "Clear",
+          "color": "#6c7294"
+        },
+        "panicked": {
+          "asset": "/assets/packs/classic_purist/{side}-bishop-panicked.png",
+          "badge": "Loose",
+          "color": "#9488a8"
+        },
+        "defiant": {
+          "asset": "/assets/packs/classic_purist/{side}-bishop-defiant.png",
+          "badge": "Declines",
+          "color": "#32364c"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/classic_purist/{side}-bishop-mutinous.png",
+          "badge": "Leaves",
+          "color": "#1c2030"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to slant across, and across I go. A diagonal is a sufficient path."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture met me on the slant. I call it the consequence of the order."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken mid-move. I am chiefly noting that the order had seemed entirely ordinary."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Condemn a leaving? I turn from that order. The turn is the whole of the reply."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "I cite the order and the leaving in one line, and I decline to rank them."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I was shown the order at the board, and I stay for it."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I was present when the order was given. Rumor may entertain itself elsewhere."
+        }
+      ]
+    },
+    {
+      "role": "Knight",
+      "name": "White Knight",
+      "tagline": "He jumps when the order says jump, then notes that a capture is still a capture.",
+      "anchor": {
+        "x": -12,
+        "y": 28
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/classic_purist/{side}-knight-idle.png",
+          "badge": "Set",
+          "color": "#2a3a30"
+        },
+        "smug": {
+          "asset": "/assets/packs/classic_purist/{side}-knight-smug.png",
+          "badge": "Clear",
+          "color": "#5c8c68"
+        },
+        "panicked": {
+          "asset": "/assets/packs/classic_purist/{side}-knight-panicked.png",
+          "badge": "Loose",
+          "color": "#c48070"
+        },
+        "defiant": {
+          "asset": "/assets/packs/classic_purist/{side}-knight-defiant.png",
+          "badge": "Declines",
+          "color": "#2a4a34"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/classic_purist/{side}-knight-mutinous.png",
+          "badge": "Leaves",
+          "color": "#163022"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Jump, the order said, so I jumped. The record can note whether anyone marked it."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A short leap, and then a capture. The order made the move. That is the fact."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "A set piece has taken me. The order did not mention that a jump might end in a hand."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Jump the same gap again? I decline. The decline is the first clear leaving."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "There was an order, a capture, and my own near leaving. The sheet can hold all three."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The order still bears my mark, so I remain. The mark is enough."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I know the fork because I landed in it. Do not let rumor invent a further piece."
+        }
+      ]
+    },
+    {
+      "role": "Pawn",
+      "name": "White Pawn",
+      "tagline": "He steps when the order reaches the rank, and his leaving is only an empty square.",
+      "anchor": {
+        "x": 18,
+        "y": -8
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/classic_purist/{side}-pawn-idle.png",
+          "badge": "Set",
+          "color": "#3a342c"
+        },
+        "smug": {
+          "asset": "/assets/packs/classic_purist/{side}-pawn-smug.png",
+          "badge": "Clear",
+          "color": "#6e5e48"
+        },
+        "panicked": {
+          "asset": "/assets/packs/classic_purist/{side}-pawn-panicked.png",
+          "badge": "Loose",
+          "color": "#a07858"
+        },
+        "defiant": {
+          "asset": "/assets/packs/classic_purist/{side}-pawn-defiant.png",
+          "badge": "Declines",
+          "color": "#2c2622"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/classic_purist/{side}-pawn-mutinous.png",
+          "badge": "Leaves",
+          "color": "#141210"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order reached the rank: step. I step. A pawn is not issued a speech with the move."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A small correction of the file, nothing more. The order did not request a flourish."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "At the edge of the board, a hand. The order had put me exactly where that hand came."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Cleared off the rank? I decline. The square goes empty, and nothing else is claimed."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order, and the capture that ended the step. I then return to the back of the sheet."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "While the order is a step I can carry, I stay. I do not call that by a larger name."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I saw the piece ahead taken. The capture was in front of me. Rumor was not required."
+        }
+      ]
+    }
+  ],
+  "animation_presets": {
+    "idle_sway": {
+      "amplitudePx": 1,
+      "periodMs": 5000,
+      "travelPx": 1,
+      "rotateDeg": 1
+    },
+    "lunge": {
+      "amplitudePx": 3,
+      "periodMs": 260,
+      "travelPx": 12,
+      "rotateDeg": 3
+    },
+    "hitstop": {
+      "amplitudePx": 1,
+      "periodMs": 50,
+      "travelPx": 0,
+      "rotateDeg": 0
+    },
+    "screen_shake": {
+      "amplitudePx": 3,
+      "periodMs": 320,
+      "travelPx": 2,
+      "rotateDeg": 0
+    },
+    "particle_burst": {
+      "amplitudePx": 2,
+      "periodMs": 640,
+      "travelPx": 6,
+      "rotateDeg": 3
+    },
+    "mutiny_shiver": {
+      "amplitudePx": 2,
+      "periodMs": 220,
+      "travelPx": 1,
+      "rotateDeg": 2
+    },
+    "back_turn": {
+      "amplitudePx": 0,
+      "periodMs": 720,
+      "travelPx": 0,
+      "rotateDeg": 180
+    }
+  },
+  "speech": {
+    "maxVisible": 2,
+    "holdMs": 2600,
+    "gapMs": 480
+  }
+}

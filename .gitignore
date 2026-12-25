@@ -21,6 +21,10 @@ sim/out/
 # raw AI-generated images staged for scripts/sprite-pipeline.ts
 assets-src/
 
+# Blender / Python bytecode from tools/blender
+__pycache__/
+*.pyc
+
 # env & secrets
 .env
 .env.*

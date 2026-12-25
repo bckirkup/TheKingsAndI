@@ -16,30 +16,33 @@
       "role": "King",
       "name": "Colonel Brass",
       "tagline": "He signs the order, then stands in the smoke until the line answers or does not.",
-      "anchor": { "x": 0, "y": -28 },
+      "anchor": {
+        "x": 0,
+        "y": -28
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/king/idle.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-king-idle.png",
           "badge": "Parade",
           "color": "#c4a35a"
         },
         "smug": {
-          "asset": "tokens/king/smug.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-king-smug.png",
           "badge": "Preening",
           "color": "#e8c56a"
         },
         "panicked": {
-          "asset": "tokens/king/panicked.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-king-panicked.png",
           "badge": "Alarmed",
           "color": "#c46a32"
         },
         "defiant": {
-          "asset": "tokens/king/defiant.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-king-defiant.png",
           "badge": "Insolent",
           "color": "#8e3418"
         },
         "mutinous": {
-          "asset": "tokens/king/mutinous.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-king-mutinous.png",
           "badge": "Deserting",
           "color": "#5c2412"
         }
@@ -86,30 +89,33 @@
       "role": "Queen",
       "name": "Major Mercy",
       "tagline": "She calls the blow a mercy, then explains why the captured man should thank the order.",
-      "anchor": { "x": 20, "y": -14 },
+      "anchor": {
+        "x": 20,
+        "y": -14
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/queen/idle.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-queen-idle.png",
           "badge": "Parade",
           "color": "#a85c66"
         },
         "smug": {
-          "asset": "tokens/queen/smug.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-queen-smug.png",
           "badge": "Preening",
           "color": "#d4848c"
         },
         "panicked": {
-          "asset": "tokens/queen/panicked.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-queen-panicked.png",
           "badge": "Alarmed",
           "color": "#f0b0a4"
         },
         "defiant": {
-          "asset": "tokens/queen/defiant.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-queen-defiant.png",
           "badge": "Insolent",
           "color": "#7c2434"
         },
         "mutinous": {
-          "asset": "tokens/queen/mutinous.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-queen-mutinous.png",
           "badge": "Deserting",
           "color": "#4c1420"
         }
@@ -156,30 +162,33 @@
       "role": "Rook",
       "name": "Sergeant Flint",
       "tagline": "He dresses the file and counts every leaving as a hole the next man must fill.",
-      "anchor": { "x": -22, "y": -6 },
+      "anchor": {
+        "x": -22,
+        "y": -6
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/rook/idle.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-rook-idle.png",
           "badge": "Parade",
           "color": "#7d6e5c"
         },
         "smug": {
-          "asset": "tokens/rook/smug.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-rook-smug.png",
           "badge": "Preening",
           "color": "#b0a088"
         },
         "panicked": {
-          "asset": "tokens/rook/panicked.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-rook-panicked.png",
           "badge": "Alarmed",
           "color": "#c8a878"
         },
         "defiant": {
-          "asset": "tokens/rook/defiant.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-rook-defiant.png",
           "badge": "Insolent",
           "color": "#5c4030"
         },
         "mutinous": {
-          "asset": "tokens/rook/mutinous.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-rook-mutinous.png",
           "badge": "Deserting",
           "color": "#3a2818"
         }
@@ -226,30 +235,33 @@
       "role": "Bishop",
       "name": "Chaplain Smite",
       "tagline": "He blesses the march, then itemizes the order that turned the blessing into a lie.",
-      "anchor": { "x": 14, "y": 12 },
+      "anchor": {
+        "x": 14,
+        "y": 12
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/bishop/idle.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-bishop-idle.png",
           "badge": "Parade",
           "color": "#c4922a"
         },
         "smug": {
-          "asset": "tokens/bishop/smug.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-bishop-smug.png",
           "badge": "Preening",
           "color": "#e2bc52"
         },
         "panicked": {
-          "asset": "tokens/bishop/panicked.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-bishop-panicked.png",
           "badge": "Alarmed",
           "color": "#d4783a"
         },
         "defiant": {
-          "asset": "tokens/bishop/defiant.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-bishop-defiant.png",
           "badge": "Insolent",
           "color": "#8a4a14"
         },
         "mutinous": {
-          "asset": "tokens/bishop/mutinous.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-bishop-mutinous.png",
           "badge": "Deserting",
           "color": "#5a2e0c"
         }
@@ -296,30 +308,33 @@
       "role": "Knight",
       "name": "Cornet Quick",
       "tagline": "He leaps when the order says leap, and he mentions the horse until a capture stops him.",
-      "anchor": { "x": -16, "y": 22 },
+      "anchor": {
+        "x": -16,
+        "y": 22
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/knight/idle.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-knight-idle.png",
           "badge": "Parade",
           "color": "#c45c3c"
         },
         "smug": {
-          "asset": "tokens/knight/smug.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-knight-smug.png",
           "badge": "Preening",
           "color": "#e08058"
         },
         "panicked": {
-          "asset": "tokens/knight/panicked.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-knight-panicked.png",
           "badge": "Alarmed",
           "color": "#f0a878"
         },
         "defiant": {
-          "asset": "tokens/knight/defiant.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-knight-defiant.png",
           "badge": "Insolent",
           "color": "#8c2c1c"
         },
         "mutinous": {
-          "asset": "tokens/knight/mutinous.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-knight-mutinous.png",
           "badge": "Deserting",
           "color": "#5a160e"
         }
@@ -366,30 +381,33 @@
       "role": "Pawn",
       "name": "Private Still",
       "tagline": "He takes one step when ordered, and he is the last man the camp notices leaving.",
-      "anchor": { "x": 8, "y": 30 },
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/pawn/idle.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-pawn-idle.png",
           "badge": "Parade",
           "color": "#8c7c64"
         },
         "smug": {
-          "asset": "tokens/pawn/smug.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-pawn-smug.png",
           "badge": "Preening",
           "color": "#b4a488"
         },
         "panicked": {
-          "asset": "tokens/pawn/panicked.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-pawn-panicked.png",
           "badge": "Alarmed",
           "color": "#d4c0a0"
         },
         "defiant": {
-          "asset": "tokens/pawn/defiant.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-pawn-defiant.png",
           "badge": "Insolent",
           "color": "#6a5040"
         },
         "mutinous": {
-          "asset": "tokens/pawn/mutinous.svg",
+          "asset": "/assets/packs/regimental_1776/{side}-pawn-mutinous.png",
           "badge": "Deserting",
           "color": "#3e2e22"
         }

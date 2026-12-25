@@ -16,30 +16,33 @@
       "role": "King",
       "name": "Lord Blacksquare",
       "tagline": "He murmurs the order from his chair and treats a departure as a failure of manners.",
-      "anchor": { "x": -6, "y": -30 },
+      "anchor": {
+        "x": -6,
+        "y": -30
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/king/idle.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-king-idle.png",
           "badge": "At ease",
           "color": "#2c302c"
         },
         "smug": {
-          "asset": "tokens/king/smug.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-king-smug.png",
           "badge": "Pleased",
           "color": "#5a6258"
         },
         "panicked": {
-          "asset": "tokens/king/panicked.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-king-panicked.png",
           "badge": "Rattled",
           "color": "#8a5048"
         },
         "defiant": {
-          "asset": "tokens/king/defiant.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-king-defiant.png",
           "badge": "Refuses",
           "color": "#6a2828"
         },
         "mutinous": {
-          "asset": "tokens/king/mutinous.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-king-mutinous.png",
           "badge": "Resigns",
           "color": "#141614"
         }
@@ -86,30 +89,33 @@
       "role": "Queen",
       "name": "Aunt Honoria",
       "tagline": "She crosses when the order requires it, and she makes a capture sound like a correction.",
-      "anchor": { "x": 24, "y": -18 },
+      "anchor": {
+        "x": 24,
+        "y": -18
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/queen/idle.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-queen-idle.png",
           "badge": "At ease",
           "color": "#6e4452"
         },
         "smug": {
-          "asset": "tokens/queen/smug.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-queen-smug.png",
           "badge": "Pleased",
           "color": "#8e6270"
         },
         "panicked": {
-          "asset": "tokens/queen/panicked.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-queen-panicked.png",
           "badge": "Rattled",
           "color": "#c498a0"
         },
         "defiant": {
-          "asset": "tokens/queen/defiant.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-queen-defiant.png",
           "badge": "Refuses",
           "color": "#5a2838"
         },
         "mutinous": {
-          "asset": "tokens/queen/mutinous.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-queen-mutinous.png",
           "badge": "Resigns",
           "color": "#3a1824"
         }
@@ -156,30 +162,33 @@
       "role": "Rook",
       "name": "Brigadier Wall",
       "tagline": "He keeps the order as a house rule and calls a departure a draught in the room.",
-      "anchor": { "x": -26, "y": 2 },
+      "anchor": {
+        "x": -26,
+        "y": 2
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/rook/idle.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-rook-idle.png",
           "badge": "At ease",
           "color": "#5c665c"
         },
         "smug": {
-          "asset": "tokens/rook/smug.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-rook-smug.png",
           "badge": "Pleased",
           "color": "#7e887c"
         },
         "panicked": {
-          "asset": "tokens/rook/panicked.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-rook-panicked.png",
           "badge": "Rattled",
           "color": "#a89878"
         },
         "defiant": {
-          "asset": "tokens/rook/defiant.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-rook-defiant.png",
           "badge": "Refuses",
           "color": "#3a463e"
         },
         "mutinous": {
-          "asset": "tokens/rook/mutinous.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-rook-mutinous.png",
           "badge": "Resigns",
           "color": "#222a24"
         }
@@ -226,30 +235,33 @@
       "role": "Bishop",
       "name": "the Very Reverend Drift",
       "tagline": "He slants across, cites the order as a lesson, and does not repeat a departure.",
-      "anchor": { "x": 10, "y": 18 },
+      "anchor": {
+        "x": 10,
+        "y": 18
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/bishop/idle.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-bishop-idle.png",
           "badge": "At ease",
           "color": "#4a5068"
         },
         "smug": {
-          "asset": "tokens/bishop/smug.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-bishop-smug.png",
           "badge": "Pleased",
           "color": "#6c7294"
         },
         "panicked": {
-          "asset": "tokens/bishop/panicked.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-bishop-panicked.png",
           "badge": "Rattled",
           "color": "#9488a8"
         },
         "defiant": {
-          "asset": "tokens/bishop/defiant.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-bishop-defiant.png",
           "badge": "Refuses",
           "color": "#32364c"
         },
         "mutinous": {
-          "asset": "tokens/bishop/mutinous.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-bishop-mutinous.png",
           "badge": "Resigns",
           "color": "#1c2030"
         }
@@ -296,30 +308,33 @@
       "role": "Knight",
       "name": "Gussie Finch-Hatton",
       "tagline": "He hops when the order says hop, then is astonished that a capture feels personal.",
-      "anchor": { "x": -12, "y": 28 },
+      "anchor": {
+        "x": -12,
+        "y": 28
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/knight/idle.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-knight-idle.png",
           "badge": "At ease",
           "color": "#3d6b4a"
         },
         "smug": {
-          "asset": "tokens/knight/smug.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-knight-smug.png",
           "badge": "Pleased",
           "color": "#5c8c68"
         },
         "panicked": {
-          "asset": "tokens/knight/panicked.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-knight-panicked.png",
           "badge": "Rattled",
           "color": "#c48070"
         },
         "defiant": {
-          "asset": "tokens/knight/defiant.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-knight-defiant.png",
           "badge": "Refuses",
           "color": "#2a4a34"
         },
         "mutinous": {
-          "asset": "tokens/knight/mutinous.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-knight-mutinous.png",
           "badge": "Resigns",
           "color": "#163022"
         }
@@ -366,30 +381,33 @@
       "role": "Pawn",
       "name": "the Under-Footman",
       "tagline": "He steps when the order reaches the pantry, and his leaving is only a missing tray.",
-      "anchor": { "x": 18, "y": -8 },
+      "anchor": {
+        "x": 18,
+        "y": -8
+      },
       "moods": {
         "idle": {
-          "asset": "tokens/pawn/idle.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-pawn-idle.png",
           "badge": "At ease",
           "color": "#3a342c"
         },
         "smug": {
-          "asset": "tokens/pawn/smug.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-pawn-smug.png",
           "badge": "Pleased",
           "color": "#6e5e48"
         },
         "panicked": {
-          "asset": "tokens/pawn/panicked.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-pawn-panicked.png",
           "badge": "Rattled",
           "color": "#a07858"
         },
         "defiant": {
-          "asset": "tokens/pawn/defiant.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-pawn-defiant.png",
           "badge": "Refuses",
           "color": "#2c2622"
         },
         "mutinous": {
-          "asset": "tokens/pawn/mutinous.svg",
+          "asset": "/assets/packs/classic_staunton/{side}-pawn-mutinous.png",
           "badge": "Resigns",
           "color": "#141210"
         }

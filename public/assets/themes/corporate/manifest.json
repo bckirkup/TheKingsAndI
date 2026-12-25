@@ -1,0 +1,503 @@
+{
+  "set_id": "corporate",
+  "display_name": "Corporate",
+  "tagline": "An org that files every order, every capture, and every resignation in careful language.",
+  "voice": "Polished office speech that names the order or the leaving and never raises its voice to do it.",
+  "stage": {
+    "background": "#12161c",
+    "boardLight": "#d8dde6",
+    "boardDark": "#4a5564",
+    "ink": "#e8eef6",
+    "bubble": "#1c2430",
+    "bubbleInk": "#e8eef6"
+  },
+  "pieces": [
+    {
+      "role": "King",
+      "name": "The Chair",
+      "tagline": "He signs the order and stays visible until the floor answers or does not.",
+      "anchor": {
+        "x": 0,
+        "y": -28
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/corporate/{side}-king-idle.png",
+          "badge": "On track",
+          "color": "#2b4c7e"
+        },
+        "smug": {
+          "asset": "/assets/packs/corporate/{side}-king-smug.png",
+          "badge": "Aligned",
+          "color": "#8aa0c0"
+        },
+        "panicked": {
+          "asset": "/assets/packs/corporate/{side}-king-panicked.png",
+          "badge": "Escalated",
+          "color": "#c45c26"
+        },
+        "defiant": {
+          "asset": "/assets/packs/corporate/{side}-king-defiant.png",
+          "badge": "Declines",
+          "color": "#8e3418"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/corporate/{side}-king-mutinous.png",
+          "badge": "Exits",
+          "color": "#5c2412"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to dress the file. I step, and I expect the floor behind me to have read it."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The square is taken. I call it a capture so the floor stops calling it a reshuffle."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "They have the chair. Name the capture before anyone writes it up as a transition."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Spend the team on that order? I decline, and I keep the note on file while they argue."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "After the quarter I read the order back and mark every leaving as a recorded fact."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I still answer the order I signed. Staying is the habit of remaining on the roster."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The paper is mine, so I know the order. Later rumor will not be allowed to edit it."
+        }
+      ]
+    },
+    {
+      "role": "Queen",
+      "name": "The Director",
+      "tagline": "She crosses when the order requires it and names the capture in the minutes.",
+      "anchor": {
+        "x": 20,
+        "y": -14
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/corporate/{side}-queen-idle.png",
+          "badge": "On track",
+          "color": "#3a4a68"
+        },
+        "smug": {
+          "asset": "/assets/packs/corporate/{side}-queen-smug.png",
+          "badge": "Aligned",
+          "color": "#6a7a98"
+        },
+        "panicked": {
+          "asset": "/assets/packs/corporate/{side}-queen-panicked.png",
+          "badge": "Escalated",
+          "color": "#d4a017"
+        },
+        "defiant": {
+          "asset": "/assets/packs/corporate/{side}-queen-defiant.png",
+          "badge": "Declines",
+          "color": "#7c2434"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/corporate/{side}-queen-mutinous.png",
+          "badge": "Exits",
+          "color": "#4c1420"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Across the board, then. A march is still an order, not a favor the floor may ignore."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Mine, that capture. The order put my hand on the square, and I will minute it plainly."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "The director is taken. I object to the handling, not to the fact of the capture."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Pursue the ones who already left? I decline. A resignation, once filed, is not my chase."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "I name the capture and the order that caused it, and I will not call either a kindness."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain for the order I accepted at kickoff. The rest is corridor talk with badges."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The chair spoke the order to my face. I will not pretend a rumor arrived first."
+        }
+      ]
+    },
+    {
+      "role": "Rook",
+      "name": "The Facilities Lead",
+      "tagline": "He dresses the file and counts every leaving as a hole in the coverage.",
+      "anchor": {
+        "x": -22,
+        "y": -6
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/corporate/{side}-rook-idle.png",
+          "badge": "On track",
+          "color": "#2c3430"
+        },
+        "smug": {
+          "asset": "/assets/packs/corporate/{side}-rook-smug.png",
+          "badge": "Aligned",
+          "color": "#6e7568"
+        },
+        "panicked": {
+          "asset": "/assets/packs/corporate/{side}-rook-panicked.png",
+          "badge": "Escalated",
+          "color": "#c8a878"
+        },
+        "defiant": {
+          "asset": "/assets/packs/corporate/{side}-rook-defiant.png",
+          "badge": "Declines",
+          "color": "#5c4030"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/corporate/{side}-rook-mutinous.png",
+          "badge": "Exits",
+          "color": "#3a2818"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "Back row, the order is to step. I repeat it until an unread order stops being a gap."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "Counted off the file. The order asked for a capture, so the seat comes off the chart."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Taken on my own file. I have breath enough to name the order that stood me there."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Cover empty ground? Not from me. The leaving began when that order turned unworkable."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "Order, capture, and the names of those who left. I stop when the list is finished."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "The file still has me because the order was in policy, not because I like the tone."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I walked the empty square myself. Rumor may not seat a person back into it."
+        }
+      ]
+    },
+    {
+      "role": "Bishop",
+      "name": "The Counsel",
+      "tagline": "He takes the slant and cites the order that put him on it.",
+      "anchor": {
+        "x": 14,
+        "y": 12
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/corporate/{side}-bishop-idle.png",
+          "badge": "On track",
+          "color": "#3a3450"
+        },
+        "smug": {
+          "asset": "/assets/packs/corporate/{side}-bishop-smug.png",
+          "badge": "Aligned",
+          "color": "#6c7294"
+        },
+        "panicked": {
+          "asset": "/assets/packs/corporate/{side}-bishop-panicked.png",
+          "badge": "Escalated",
+          "color": "#d4783a"
+        },
+        "defiant": {
+          "asset": "/assets/packs/corporate/{side}-bishop-defiant.png",
+          "badge": "Declines",
+          "color": "#8a4a14"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/corporate/{side}-bishop-mutinous.png",
+          "badge": "Exits",
+          "color": "#5a2e0c"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "I read the order and then take the slant. A memo has never once been a map."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "The capture fell on my diagonal. Call it process only because the order put me there."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "They take counsel mid-sentence. I will finish the line about the order, then yield."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Bless a leaving? I turn from that order, and the turn is the whole of the advice."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The capture is a fact and the leaving was a choice. I offer neither person a comfort."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I keep to the order I heard spoken, not to the lead who later denied saying it."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I can separate the order I heard from the rumor that dressed it for the floor."
+        }
+      ]
+    },
+    {
+      "role": "Knight",
+      "name": "The Courier",
+      "tagline": "He jumps when the order says jump and mentions the route until a capture stops him.",
+      "anchor": {
+        "x": -16,
+        "y": 22
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/corporate/{side}-knight-idle.png",
+          "badge": "On track",
+          "color": "#4a3a28"
+        },
+        "smug": {
+          "asset": "/assets/packs/corporate/{side}-knight-smug.png",
+          "badge": "Aligned",
+          "color": "#c45c26"
+        },
+        "panicked": {
+          "asset": "/assets/packs/corporate/{side}-knight-panicked.png",
+          "badge": "Escalated",
+          "color": "#f0a878"
+        },
+        "defiant": {
+          "asset": "/assets/packs/corporate/{side}-knight-defiant.png",
+          "badge": "Declines",
+          "color": "#8c2c1c"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/corporate/{side}-knight-mutinous.png",
+          "badge": "Exits",
+          "color": "#5a160e"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "The order is to jump the file. I am already telling the floor how neatly the route ran."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A hop, a grab, a capture. I nodded as though the order had been an invitation."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "A slower hand has me. The order never mentioned this end, and I resent the omission."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Jump the same gap twice? I leave that order where it lies. Sense left with the first."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "There was an order, there was a capture, and I nearly left. Did anyone note the route?"
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I remain because the order still carries my name, which binds harder than morale."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "I rode the fork, so I know it. The rumor can stop inventing a third person."
+        }
+      ]
+    },
+    {
+      "role": "Pawn",
+      "name": "The Associate",
+      "tagline": "He takes one step when ordered and is the last person the floor notices leaving.",
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "moods": {
+        "idle": {
+          "asset": "/assets/packs/corporate/{side}-pawn-idle.png",
+          "badge": "On track",
+          "color": "#3a4034"
+        },
+        "smug": {
+          "asset": "/assets/packs/corporate/{side}-pawn-smug.png",
+          "badge": "Aligned",
+          "color": "#8a9078"
+        },
+        "panicked": {
+          "asset": "/assets/packs/corporate/{side}-pawn-panicked.png",
+          "badge": "Escalated",
+          "color": "#d4c0a0"
+        },
+        "defiant": {
+          "asset": "/assets/packs/corporate/{side}-pawn-defiant.png",
+          "badge": "Declines",
+          "color": "#6a5040"
+        },
+        "mutinous": {
+          "asset": "/assets/packs/corporate/{side}-pawn-mutinous.png",
+          "badge": "Exits",
+          "color": "#3e2e22"
+        }
+      },
+      "quips": [
+        {
+          "id": "move_line",
+          "trigger": "move",
+          "text": "One step, the order says. I take it. An associate is not issued a speech with the badge."
+        },
+        {
+          "id": "capture_blow",
+          "trigger": "capture",
+          "text": "A short ugly shove, and the seat is gone. The order did not ask me to make it pretty."
+        },
+        {
+          "id": "captured_cry",
+          "trigger": "captured",
+          "text": "Front rank, and the hand found me. The order put an associate where that hand could reach."
+        },
+        {
+          "id": "mutiny_line",
+          "trigger": "mutiny",
+          "text": "Stand and be spent, the order says. I will not. The org chart will not even mark it."
+        },
+        {
+          "id": "debrief_line",
+          "trigger": "debrief",
+          "text": "The order, then the capture that ended the step. After that I have nothing to report."
+        },
+        {
+          "id": "loyalty_aside",
+          "trigger": "loyalty",
+          "text": "I stay while the order is a step I can survive. I will not dress that up as devotion."
+        },
+        {
+          "id": "knowledge_aside",
+          "trigger": "knowledge",
+          "text": "The person ahead fell in front of me. I saw the capture. No rumor had to walk it back."
+        }
+      ]
+    }
+  ],
+  "animation_presets": {
+    "idle_sway": {
+      "amplitudePx": 2,
+      "periodMs": 3200,
+      "travelPx": 2,
+      "rotateDeg": 2
+    },
+    "lunge": {
+      "amplitudePx": 5,
+      "periodMs": 220,
+      "travelPx": 22,
+      "rotateDeg": 6
+    },
+    "hitstop": {
+      "amplitudePx": 2,
+      "periodMs": 60,
+      "travelPx": 0,
+      "rotateDeg": 0
+    },
+    "screen_shake": {
+      "amplitudePx": 8,
+      "periodMs": 260,
+      "travelPx": 4,
+      "rotateDeg": 1
+    },
+    "particle_burst": {
+      "amplitudePx": 6,
+      "periodMs": 420,
+      "travelPx": 12,
+      "rotateDeg": 8
+    },
+    "mutiny_shiver": {
+      "amplitudePx": 3,
+      "periodMs": 160,
+      "travelPx": 2,
+      "rotateDeg": 4
+    },
+    "back_turn": {
+      "amplitudePx": 0,
+      "periodMs": 600,
+      "travelPx": 0,
+      "rotateDeg": 180
+    }
+  },
+  "speech": {
+    "maxVisible": 3,
+    "holdMs": 2300,
+    "gapMs": 280
+  }
+}

@@ -9,6 +9,7 @@ import {
   speechClearMs,
   visibleSpeech,
   THEME_SET_IDS,
+  themeDisplayName,
   themeManifestUrl,
   type PresentationPiece,
   type StudioBoardState,
@@ -139,7 +140,7 @@ export function ThemeSliceScreen({
                 setSelectedId(null);
               }}
             >
-              {themeLabel(id)}
+              {themeDisplayName(id)}
             </button>
           ))}
           <button
@@ -258,19 +259,6 @@ function initialTheme(): ThemeSetId {
     throw new Error('Theme set list is empty');
   }
   return first;
-}
-
-function themeLabel(setId: ThemeSetId): string {
-  switch (setId) {
-    case 'regimental_1776':
-      return 'Regimental 1776';
-    case 'classic_staunton':
-      return 'Classic Staunton';
-    default: {
-      const neverId: never = setId;
-      return neverId;
-    }
-  }
 }
 
 function usePrefersReducedMotion(): boolean {

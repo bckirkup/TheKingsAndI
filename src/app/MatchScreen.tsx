@@ -25,6 +25,7 @@ import {
   parseThemeManifest,
   speechClearMs,
   THEME_SET_IDS,
+  themeDisplayName,
   themeManifestUrl,
   visibleSpeech,
   type StudioBoardState,
@@ -312,9 +313,7 @@ export function MatchScreen({
               aria-pressed={id === themeId}
               onClick={() => setThemeId(id)}
             >
-              {id === 'regimental_1776'
-                ? 'Regimental 1776'
-                : 'Classic Staunton'}
+              {themeDisplayName(id)}
             </button>
           ))}
         </div>

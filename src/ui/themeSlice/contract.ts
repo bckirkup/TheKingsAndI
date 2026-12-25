@@ -10,7 +10,14 @@
  * Situation-key dialogue stays in `src/narrative/packs/`.
  */
 
-export const THEME_SET_IDS = ['regimental_1776', 'classic_staunton'] as const;
+export const THEME_SET_IDS = [
+  'regimental_1776',
+  'classic_staunton',
+  'military',
+  'medieval',
+  'corporate',
+  'classic_purist',
+] as const;
 export type ThemeSetId = (typeof THEME_SET_IDS)[number];
 
 export const PIECE_ROLES = [
@@ -304,6 +311,43 @@ const ARITHMETIC_LEAK =
 
 export function themeManifestUrl(setId: string): string {
   return `/assets/themes/${setId}/manifest.json`;
+}
+
+/** Resolve a mood asset path from a theme manifest into a browser URL. */
+export function resolveThemeAssetUrl(
+  setId: string,
+  asset: string,
+  side?: 'w' | 'b',
+): string {
+  const sided =
+    side === undefined
+      ? asset
+      : asset.replaceAll('{side}', side === 'w' ? 'white' : 'black');
+  if (sided.startsWith('/') || sided.startsWith('https://')) {
+    return sided;
+  }
+  return `/assets/themes/${setId}/${sided}`;
+}
+
+export function themeDisplayName(setId: ThemeSetId): string {
+  switch (setId) {
+    case 'regimental_1776':
+      return 'Regimental 1776';
+    case 'classic_staunton':
+      return 'Classic Staunton';
+    case 'military':
+      return 'Military';
+    case 'medieval':
+      return 'Medieval';
+    case 'corporate':
+      return 'Corporate';
+    case 'classic_purist':
+      return 'Classic Purist';
+    default: {
+      const neverId: never = setId;
+      return neverId;
+    }
+  }
 }
 
 export function roleTheme(

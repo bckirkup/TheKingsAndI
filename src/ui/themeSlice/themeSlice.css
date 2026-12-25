@@ -115,10 +115,16 @@
   pointer-events: none;
 }
 
-.piece-token svg {
-  width: 68%;
-  height: 68%;
+.piece-token svg,
+.piece-token__art {
+  width: 78%;
+  height: 78%;
   overflow: visible;
+}
+
+.piece-token__art {
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .piece-token__badge {

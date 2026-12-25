@@ -411,6 +411,8 @@ describe('piece token', () => {
           badge: item.badge,
           onBoard: item.mood !== 'defiant',
           side: 'w',
+          asset: '',
+          setId: 'classic_staunton',
         }),
       ),
     );
@@ -431,6 +433,8 @@ describe('piece token', () => {
         badge: 'Mark',
         onBoard: true,
         side: 'w',
+        asset: '',
+        setId: 'classic_staunton',
       }),
     );
     const pawn = renderToStaticMarkup(
@@ -442,6 +446,8 @@ describe('piece token', () => {
         badge: 'Mark',
         onBoard: true,
         side: 'b',
+        asset: '',
+        setId: 'classic_staunton',
       }),
     );
     expect(king).toContain('data-side="w"');
@@ -453,5 +459,26 @@ describe('piece token', () => {
     expect(king).not.toBe(pawn);
     expect(king).toContain('Mark');
     expect(pawn).toContain('Mark');
+  });
+
+  it('draws the mood image when an asset path is supplied', () => {
+    const html = renderToStaticMarkup(
+      createElement(PieceToken, {
+        pieceId: 'w-king',
+        role: 'King',
+        mood: 'idle',
+        color: '#abcdef',
+        badge: 'At ease',
+        onBoard: true,
+        side: 'w',
+        asset: '/assets/packs/classic_staunton/{side}-king-idle.png',
+        setId: 'classic_staunton',
+      }),
+    );
+    expect(html).toContain(
+      'src="/assets/packs/classic_staunton/white-king-idle.png"',
+    );
+    expect(html).toContain('data-art="image"');
+    expect(html).toContain('At ease');
   });
 });

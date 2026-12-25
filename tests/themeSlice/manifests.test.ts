@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -110,6 +110,20 @@ describe('presentation skins', () => {
       expect(scanTraitLeakage(pack.raw, `${pack.setId}/manifest.json`)).toEqual(
         [],
       );
+    }
+  });
+
+  it('points every mood at a processed pack image for both sides', () => {
+    for (const pack of LOADED) {
+      for (const piece of pack.manifest.pieces) {
+        for (const mood of Object.values(piece.moods)) {
+          for (const side of ['white', 'black'] as const) {
+            const asset = mood.asset.replaceAll('{side}', side);
+            expect(asset.startsWith('/assets/packs/')).toBe(true);
+            expect(existsSync(join(ROOT, 'public', asset.slice(1)))).toBe(true);
+          }
+        }
+      }
     }
   });
 });

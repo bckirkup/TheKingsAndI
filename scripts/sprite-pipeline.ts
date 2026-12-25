@@ -1,7 +1,8 @@
 /**
- * sprite-pipeline — offline post-processing for AI-generated sprite raws.
+ * sprite-pipeline — offline post-processing for sprite raws.
  *
  *   pnpm assets -- --set <pack> [--input <dir>] [--size <WxH>] [--skip-cutout]
+ *   pnpm assets -- --set <pack> --preview [--skip-cutout]
  *   pnpm assets -- --set <pack> --check
  *
  * Raws go in assets-src/<pack>/ (gitignored). Each image is cut out with rembg
@@ -10,22 +11,41 @@
  * sha256 of every sprite) and a labelled contact-sheet.png for review.
  * --check re-verifies every manifest entry against the file on disk.
  *
- * Requires on PATH: rembg (pipx install 'rembg[cpu,cli]'), and ImageMagick
- * (magick, or the IM6 convert/montage/identify trio).
+ * Requires ImageMagick (`magick`, or the IM6 convert/montage/identify trio).
+ * rembg is required only when --skip-cutout is omitted.
  */
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { basename, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+
+import {
+  missingThemeSprites,
+  themeRequiredSpriteFiles,
+} from './spritePackGuard';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 const SOURCE_EXTS = new Set(['.png', '.webp', '.jpg', '.jpeg']);
 const DEFAULT_SIZE = '128x160';
+const FONT_CANDIDATES = [
+  'DejaVu-Sans',
+  'Arial',
+  'Segoe-UI',
+  'Calibri',
+  'Helvetica',
+] as const;
 
 interface Options {
   readonly set: string;
@@ -34,6 +54,8 @@ interface Options {
   readonly height: number;
   readonly skipCutout: boolean;
   readonly check: boolean;
+  readonly preview: boolean;
+  readonly outDir: string;
 }
 
 interface SpriteEntry {
@@ -56,7 +78,7 @@ interface Manifest {
 function usage(message: string): never {
   console.error(`sprite-pipeline: ${message}`);
   console.error(
-    'usage: --set <pack> [--input <dir>] [--size <WxH>] [--skip-cutout] [--check]',
+    'usage: --set <pack> [--input <dir>] [--out <dir>] [--size <WxH>] [--skip-cutout] [--preview] [--check]',
   );
   process.exit(2);
 }
@@ -67,6 +89,8 @@ function parseArgs(argv: readonly string[]): Options {
   let size = DEFAULT_SIZE;
   let skipCutout = false;
   let check = false;
+  let preview = false;
+  let outDir: string | undefined;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--') {
@@ -78,11 +102,16 @@ function parseArgs(argv: readonly string[]): Options {
     } else if (arg === '--input') {
       i += 1;
       inputDir = argv[i];
+    } else if (arg === '--out') {
+      i += 1;
+      outDir = argv[i];
     } else if (arg === '--size') {
       i += 1;
       size = argv[i] ?? '';
     } else if (arg === '--skip-cutout') {
       skipCutout = true;
+    } else if (arg === '--preview') {
+      preview = true;
     } else if (arg === '--check') {
       check = true;
     } else {
@@ -94,6 +123,7 @@ function parseArgs(argv: readonly string[]): Options {
   if (match === null) usage(`--size must be WxH, got "${size}"`);
   const width = Number(match[1]);
   const height = Number(match[2]);
+  const packDir = join(root, 'public', 'assets', 'packs', set);
   return {
     set,
     inputDir: inputDir ?? join(root, 'assets-src', set),
@@ -101,12 +131,17 @@ function parseArgs(argv: readonly string[]): Options {
     height,
     skipCutout,
     check,
+    preview,
+    outDir:
+      outDir ??
+      (preview ? join(root, 'assets-src', `${set}-preview`) : packDir),
   };
 }
 
 async function onPath(command: string): Promise<boolean> {
+  const finder = process.platform === 'win32' ? 'where' : 'which';
   try {
-    await run('which', [command]);
+    await run(finder, [command]);
     return true;
   } catch {
     return false;
@@ -114,23 +149,50 @@ async function onPath(command: string): Promise<boolean> {
 }
 
 interface Tools {
-  readonly rembg: string;
+  readonly rembg: string | undefined;
   readonly convert: string;
   readonly montage: string;
   readonly identify: string;
+  readonly font: string;
 }
 
-async function resolveTools(): Promise<Tools> {
-  if (!(await onPath('rembg'))) {
-    throw new Error("rembg not found on PATH (pipx install 'rembg[cpu,cli]')");
+async function resolveFont(identifyCmd: string): Promise<string> {
+  const [cmd, ...base] = identifyCmd.split(' ');
+  try {
+    const { stdout } = await run(cmd ?? 'magick', [...base, '-list', 'font']);
+    for (const candidate of FONT_CANDIDATES) {
+      if (stdout.includes(`Font: ${candidate}`)) return candidate;
+    }
+  } catch {
+    // Fall through to the first candidate; montage will fail loudly if missing.
+  }
+  return FONT_CANDIDATES[0];
+}
+
+async function resolveTools(needRembg: boolean): Promise<Tools> {
+  let rembg: string | undefined;
+  if (needRembg) {
+    if (!(await onPath('rembg'))) {
+      throw new Error(
+        "rembg not found on PATH (pipx install 'rembg[cpu,cli]')",
+      );
+    }
+    rembg = 'rembg';
   }
   if (await onPath('magick')) {
+    const identify = 'magick identify';
     return {
-      rembg: 'rembg',
+      rembg,
       convert: 'magick',
       montage: 'magick montage',
-      identify: 'magick identify',
+      identify,
+      font: await resolveFont(identify),
     };
+  }
+  if (process.platform === 'win32') {
+    throw new Error(
+      'ImageMagick `magick` not found on PATH. Windows convert.exe is not ImageMagick.',
+    );
   }
   for (const tool of ['convert', 'montage', 'identify'] as const) {
     if (!(await onPath(tool))) {
@@ -138,10 +200,11 @@ async function resolveTools(): Promise<Tools> {
     }
   }
   return {
-    rembg: 'rembg',
+    rembg,
     convert: 'convert',
     montage: 'montage',
     identify: 'identify',
+    font: await resolveFont('identify'),
   };
 }
 
@@ -163,8 +226,48 @@ async function sha256(path: string): Promise<string> {
     .digest('hex');
 }
 
+async function readThemeManifest(set: string): Promise<unknown | undefined> {
+  try {
+    return JSON.parse(
+      await readFile(
+        join(root, 'public', 'assets', 'themes', set, 'manifest.json'),
+        'utf8',
+      ),
+    ) as unknown;
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'ENOENT'
+    ) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+async function assertShippedPackCoverage(
+  opts: Options,
+  produced: readonly string[],
+): Promise<void> {
+  const shipped = resolve(join(root, 'public', 'assets', 'packs', opts.set));
+  if (resolve(opts.outDir) !== shipped) return;
+  const theme = await readThemeManifest(opts.set);
+  if (theme === undefined) return;
+  const missing = missingThemeSprites(
+    themeRequiredSpriteFiles(theme, opts.set),
+    produced,
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `refusing to replace pack ${opts.set}: staged build is missing ${missing.join(', ')}`,
+    );
+  }
+}
+
 async function build(opts: Options, tools: Tools): Promise<void> {
-  const outDir = join(root, 'public', 'assets', 'packs', opts.set);
+  const outDir = opts.outDir;
   const tmpDir = join(outDir, '.work');
   await mkdir(tmpDir, { recursive: true });
   const sources = (await readdir(opts.inputDir))
@@ -173,14 +276,21 @@ async function build(opts: Options, tools: Tools): Promise<void> {
   if (sources.length === 0) {
     throw new Error(`no source images in ${opts.inputDir}`);
   }
+  await assertShippedPackCoverage(
+    opts,
+    sources.map((source) => `${spriteName(source)}.png`),
+  );
   const sprites: SpriteEntry[] = [];
   for (const source of sources) {
     const name = spriteName(source);
     const cutout = join(tmpDir, `${name}.cut.png`);
     const target = join(outDir, `${name}.png`);
     if (opts.skipCutout) {
-      await run('cp', [join(opts.inputDir, source), cutout]);
+      await copyFile(join(opts.inputDir, source), cutout);
     } else {
+      if (tools.rembg === undefined) {
+        throw new Error('rembg is required unless --skip-cutout is set');
+      }
       await run(tools.rembg, ['i', join(opts.inputDir, source), cutout]);
     }
     await run(tools.convert, [
@@ -224,7 +334,7 @@ async function build(opts: Options, tools: Tools): Promise<void> {
     '-label',
     '%f',
     '-font',
-    'DejaVu-Sans',
+    tools.font,
     '-pointsize',
     '14',
     ...sprites.map((s) => join(outDir, s.file)),
@@ -239,6 +349,16 @@ async function build(opts: Options, tools: Tools): Promise<void> {
     join(outDir, 'contact-sheet.png'),
   ]);
   await rm(tmpDir, { recursive: true, force: true });
+  const keep = new Set([
+    ...sprites.map((sprite) => sprite.file),
+    'contact-sheet.png',
+    'manifest.json',
+  ]);
+  for (const file of await readdir(outDir)) {
+    if (SOURCE_EXTS.has(extname(file).toLowerCase()) && !keep.has(file)) {
+      await rm(join(outDir, file), { force: true });
+    }
+  }
   console.log(
     `wrote ${sprites.length} sprites + manifest.json + contact-sheet.png to ${outDir}`,
   );
@@ -312,6 +432,16 @@ async function check(opts: Options, tools: Tools): Promise<void> {
       findings.push(`${file}: on disk but absent from manifest`);
     }
   }
+  const theme = await readThemeManifest(opts.set);
+  if (theme !== undefined) {
+    const onDisk = await readdir(outDir);
+    for (const file of missingThemeSprites(
+      themeRequiredSpriteFiles(theme, opts.set),
+      onDisk,
+    )) {
+      findings.push(`${file}: required by theme manifest but absent from pack`);
+    }
+  }
   for (const finding of findings) console.error(`FAIL ${finding}`);
   if (findings.length > 0) process.exitCode = 1;
   else
@@ -322,12 +452,15 @@ async function check(opts: Options, tools: Tools): Promise<void> {
 
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
-  const tools = await resolveTools();
+  const tools = await resolveTools(!opts.check && !opts.skipCutout);
   if (opts.check) await check(opts, tools);
   else await build(opts, tools);
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+const entry = process.argv[1] ?? '';
+if (entry.endsWith('sprite-pipeline.ts')) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
+}
