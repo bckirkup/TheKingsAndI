@@ -38,6 +38,20 @@ CUP = (-0.24, -0.30, 1.16)
 CUP_R = _hold((-0.30, -0.04, 1.17), (-0.28, -0.24, 1.16), CUP, (0, 0, 1))
 
 
+def brace(elbow, contact, outward, fwd, curl=0.25):
+    """Open hand laid flat on a surface at `contact`, fingers running along `fwd`."""
+    n = V(outward).normalized()
+    f = V(fwd)
+    f = (f - n * f.dot(n)).normalized()
+    wrist = V(contact) + n * 0.024 - f * 0.07
+    # The hand continues the forearm, so settle the wrist along that line.
+    for _ in range(4):
+        f = wrist - V(elbow)
+        f = (f - n * f.dot(n)).normalized()
+        wrist = V(contact) + n * 0.022 - f * 0.07
+    return Arm(tuple(elbow), tuple(wrist), "open", tuple(-n), curl)
+
+
 def pose(right=REST_R, left=REST_L, head=(-3, 0, 16), stance=(0.14, 0.02, -0.04), lean=(0, 0, 0), crouch=0.0, **face):
     f = dict(lid_up=(0.28, 0.28))
     f.update(face)
@@ -139,7 +153,7 @@ def arm_path(s, arm, inset=0.0):
     return spline([root, joint, joint + down * 0.11, elbow, elbow.lerp(wrist, 0.5), wrist], 41)
 
 
-def arms(b, pal, mood, sleeve, cuff=None, gloves=None, thick=1.0, bell=0.0, inset=0.0, hand=1.0):
+def arms(b, pal, mood, sleeve, cuff=None, gloves=None, thick=1.0, bell=0.0, inset=0.0, hand=1.0, grip_l=0.026):
     skin = pal.skin_plain
     if gloves is not None:
         pal.skin_plain = gloves
@@ -154,7 +168,7 @@ def arms(b, pal, mood, sleeve, cuff=None, gloves=None, thick=1.0, bell=0.0, inse
         dirv = (path[-1] - path[-4]).normalized()
         if arm.hand == "grip":
             at, axis = arm.hold
-            g._grip(b, pal, s, path[-1], V(at), V(axis).normalized(), 0.026)
+            g._grip(b, pal, s, path[-1], V(at), V(axis).normalized(), grip_l if s > 0 else 0.026)
         else:
             g._hand(b, pal, s, path[-1], dirv, replace(arm, scale=arm.scale * hand))
     pal.skin_plain = skin

@@ -10,7 +10,7 @@ import bases
 import grenadier as g
 import kit
 import wardrobe as w
-from meshkit import TAU, V, facing, lerp, profile
+from meshkit import TAU, V, facing, frame, lerp, profile, spline
 from moods import Arm
 from wardrobe import lathe, rod
 
@@ -78,49 +78,130 @@ def king(b, pal, mood_name="idle"):
     w.figure(b, pal, mood, lk, bases.shell_case, body, dress, lambda b, pal: w.legs(b, pal, mood, dress), props)
 
 
-def _turret(b, pal):
-    """A cast tank turret on a slice of hull, hatch at the origin."""
-    paint = w.textured(pal, "Armour", "#3e4229", "#565a38", 0.65, 6, 0.2)
-    paint.node_tree.nodes.get("Principled BSDF").inputs["Metallic"].default_value = 0.3
+def _ammo(pal):
+    pal.od = pal.flat("Shell_Olive", "#4a4c2c", 0.45)
+    pal.mark = pal.flat("Shell_Mark", "#c8a030", 0.5)
+    pal.copper = pal.flat("Copper", "#b06a3a", 0.35, 0.8)
+    pal.fuze = pal.flat("Fuze", "#a8a8a4", 0.35, 0.7)
+
+
+def _ogive(z0, z1, r0, r1, n=10):
+    return [(lerp(z0, z1, i / n), r1 + (r0 - r1) * (1 - (i / n) ** 1.8)) for i in range(n + 1)]
+
+
+def _along(b, start, base, axis):
+    kit.transform(b, start, kit.frame_along(base, axis))
+
+
+def _shell155(b, pal, base, axis=(0, 0, 1)):
+    """155 mm separate-loading projectile, 0.70 m long, from its base toward the fuze."""
     start = len(b.objects)
-    b.box("Hull", (0, 0, 0.14), (1.25, 1.15, 0.28), paint, 0.04)
+    r = 0.0775
+    lathe(b, "Shell155", [(0, 0.066), (0.07, r), (0.30, r)] + _ogive(0.30, 0.60, r, 0.03)[1:], pal.od, n=40, m=1)
+    lathe(b, "DrivingBand", [(0.10, r + 0.003), (0.14, r + 0.003)], pal.copper, n=40, m=1)
+    lathe(b, "MarkBand", [(0.22, r + 0.001), (0.25, r + 0.001)], pal.mark, n=40, m=1)
+    lathe(b, "Fuze", [(0.60, 0.03), (0.63, 0.026), (0.69, 0.012), (0.70, 0.008)], pal.fuze, n=24, m=1)
+    _along(b, start, base, axis)
+
+
+def _round75(b, pal, base, axis=(0, 0, 1), ap=False):
+    """75 mm fixed tank round of the WWII Sherman, about 0.67 m long."""
+    start = len(b.objects)
+    r = 0.0375
+    case = pal.flat("Brass_Case", "#c89a40", 0.3, 0.85)
+    lathe(b, "Case75", [(0, 0.05), (0.008, 0.05), (0.01, 0.045), (0.29, 0.042), (0.32, r + 0.0015), (0.35, r + 0.0015)], case, n=32, m=1)
+    if ap:
+        black = pal.flat("Shell_Black", "#1e1e20", 0.4, 0.3)
+        lathe(b, "Shell75", [(0.35, r), (0.47, r)] + _ogive(0.47, 0.66, r, 0.004)[1:], black, n=32, m=1)
+        lathe(b, "MarkBand", [(0.40, r + 0.001), (0.42, r + 0.001)], pal.linen, n=32, m=1)
+    else:
+        lathe(b, "Shell75", [(0.35, r), (0.46, r)] + _ogive(0.46, 0.60, r, 0.02)[1:], pal.od, n=32, m=1)
+        lathe(b, "MarkBand", [(0.40, r + 0.001), (0.42, r + 0.001)], pal.mark, n=32, m=1)
+        lathe(b, "Fuze", [(0.60, 0.02), (0.67, 0.006)], pal.fuze, n=20, m=1)
+    lathe(b, "DrivingBand", [(0.355, r + 0.002), (0.375, r + 0.002)], pal.copper, n=32, m=1)
+    _along(b, start, base, axis)
+
+def _wrench(b, pal, grip, axis, across):
+    """Oversized combination wrench: open jaw at the far end, ring end behind the hand."""
+    steel = pal.flat("Wrench_Steel", "#b4b6b8", 0.35, 0.75)
+    R = frame(across, axis)
+    P = lambda x, z: V(grip) + R @ V(x, 0, z)  # noqa: E731
+    b.box("WrenchShaft", P(0, 0.14), (0.06, 0.024, 0.56), steel, 0.006, R)
+    b.box("WrenchFlute", P(0, 0.2), (0.026, 0.027, 0.26), pal.iron, 0.002, R)
+    w.hoop(b, "WrenchRing", P(0, -0.2), 0.065, 0.024, steel, R @ V(0, 1, 0), 24)
+    # Open jaw, angled off the shaft.
+    c = V(0.015, 0, 0.52)
+    J = Matrix.Rotation(0.26, 3, "Y")
+    arc = [c + J @ V(0.095 * math.sin(a), 0, 0.095 * math.cos(a)) for a in (lerp(0.8, TAU - 0.8, i / 16) for i in range(17))]
+    b.tube("WrenchJaw", [P(q.x, q.z) for q in arc], (0.036, 0.02), steel, n=12, m=40, up=R @ V(0, 1, 0))
+
+
+def _tanker_boots(b, pal, mood, leather):
+    """Mid-calf boots closed by a wraparound strap."""
+    strap = pal.flat("BootStrap", "#2a160c", 0.45)
     for s in (-1, 1):
-        b.box("Track", (s * 0.66, 0, 0.12), (0.2, 1.1, 0.24), pal.gun, 0.05)
-        for i in range(11):
-            b.box("Tread", (s * 0.765, -0.5 + i * 0.1, 0.12), (0.02, 0.04, 0.2), pal.iron, 0.004)
-    t0 = len(b.objects)
-    lathe(b, "Turret", [(0.28, 0.5), (0.34, 0.56), (0.55, 0.56), (0.80, 0.48), (0.86, 0.40)], paint, (0, 0.05, 0), n=12, m=1, smooth_shade=False)
-    kit.transform(b, t0, Matrix.Diagonal((1, 1.2, 1, 1)))
-    lathe(b, "Cupola", [(0.84, 0.28), (0.95, 0.28), (0.96, 0.26)], paint, m=1)
-    lathe(b, "HatchHole", [(0.95, 0.23), (0.962, 0.23)], pal.dark, m=1)
-    rod(b, "HatchLid", (0, 0.30, 1.18), (0, 0.34, 1.18), 0.24, paint, 40)
-    b.box("Mantlet", (0, -0.62, 0.58), (0.5, 0.18, 0.3), paint, 0.04)
-    rod(b, "Gun", (0, -0.65, 0.58), (0, -1.35, 0.63), lambda t: lerp(0.075, 0.05, t), paint, 20)
-    rod(b, "Muzzle", (0, -1.30, 0.627), (0, -1.45, 0.637), 0.075, paint, 20)
-    b.ellipsoid("Bore", (0, -1.452, 0.637), (0.045, 0.045, 0.005), pal.dark, rot=facing((0, -1, 0.06)))
-    b.box("Stowage", (0, 0.78, 0.58), (0.6, 0.2, 0.22), paint, 0.02)
-    for s in (-1, 1):
-        b.box("Mark", (s * 0.545, 0.05, 0.5), (0.02, 0.5, 0.08), pal.linen, 0)
-    rod(b, "Antenna", (-0.3, 0.4, 0.84), (-0.32, 0.45, 1.9), 0.008, pal.gun, 6)
-    w.place(b, start, (0, 0, 0), -40, 0.85)
+        path = spline(w.leg_path(mood, s), 61)
+        top = path[36]
+        d = (path[60] - path[36]).normalized()
+        rad_at = lambda k: max(profile(g.LEG, k / 60)) + 0.016  # noqa: E731
+        rod(b, "BootCuff", top - d * 0.01, top + d * 0.03, rad_at(37) + 0.006, leather, 28)
+        for k in (40, 47):
+            c, rad = path[k], rad_at(k + 1)
+            rod(b, "BootStrap", c, c + (path[k + 3] - c).normalized() * 0.035, rad + 0.004, strap, 28)
+            out = V(s * 0.8, -0.6, 0).normalized()
+            b.box("BootBuckle", c + d * 0.017 + out * (rad + 0.008), (0.035, 0.01, 0.045), pal.silver, 0.003, frame((0.6, s * 0.8, 0), (0, 0, 1)))
+        R = Matrix.Rotation(s * 0.22, 3, "Z")
+        o = V(path[60].x, path[60].y, 0)
+        b.ellipsoid("BootSole", o + R @ V(0, -0.06, 0.012), (0.056, 0.145, 0.014), strap, rot=R)
+        b.ellipsoid("BootToe", o + R @ V(0, -0.1, 0.035), (0.054, 0.1, 0.035), leather, rot=R)
 
 
 def queen(b, pal, mood_name="idle"):
     _side(pal, "#2a1c14")
+    _ammo(pal)
     jacket = w.cloth(pal, "#7a6a48", "TankerJacket")
+    knit = w.cloth(pal, "#5a4c32", "Knit")
+    trousers = w.cloth(pal, "#5e5638", "TankerTrousers")
     leather = pal.leather("TankerHelmet", "#4a2c18", 0.5)
-    mood = w.pose(Arm((-0.36, -0.12, 1.36), (-0.22, -0.30, 1.30), "fist", (0, 0, -1)),
-                  Arm((0.42, -0.06, 1.40), (0.46, -0.14, 1.64), "fist", (-0.3, -1, 0)), head=(-2, 0, 20))
+    boot = pal.leather("TankerBoot", "#5a3018", 0.4)
+
+    # Wrench raised in the right hand; a 75 mm round gripped in the left.
+    grip, wax = V(-0.36, -0.22, 1.12), V(-0.3, 0.05, 1).normalized()
+    rbase, rax = V(0.30, -0.26, 0.96), V(0.18, -0.05, 1).normalized()
+    held_at = rbase + rax * 0.18
+    mood = w.pose(w.hold((-0.34, -0.02, 1.14), (-0.36, -0.15, 1.12), grip, wax),
+                  w.hold((0.34, -0.02, 1.16), held_at + V(0.03, 0.09, 0.0), held_at, rax),
+                  head=(-4, 0, 18), stance=(0.17, 0.03, -0.03), corner=(0.002, 0.004))
 
     def body(b, pal):
-        fn = w.garment(b, jacket, 1.0, 0.0)
-        w.collar(b, pal.olive, 1.56, 0.072, 0.3)
-        w.patch(b, fn, "Zip", -0.03, 0.03, 1.0, 1.52, pal.gun, 0.006, 1, 20)
-        w.pocket(b, fn, 0.6, 1.38, jacket, 0.2, 0.12)
-        # Binoculars.
+        fn = w.garment(b, jacket, 0.97, 0.0, 0.02)
+        w.collar(b, knit, 1.565, 0.072, 0.3)
+        w.belt(b, fn, knit, 1.0, 0.07, off=0.004)
+        w.patch(b, fn, "Zip", -0.03, 0.03, 1.03, 1.52, pal.gun, 0.006, 1, 20)
         for s in (-1, 1):
-            rod(b, "Bino", (s * 0.04, -0.2, 1.24), (s * 0.04, -0.2, 1.36), 0.03, pal.gun)
-            b.tube("BinoStrap", [(s * 0.06, -0.19, 1.34), g.torso(s * 0.4, 1.45, 0.03), w.neck(s * 1.2, 1.55, 0.075)], 0.006, pal.black, n=6, m=10)
+            w.pocket(b, fn, s * 0.6, 1.40, jacket, 0.2, 0.12, button=pal.brass_dark)
+        w.belt(b, fn, pal.web, 1.07, 0.05, pal.brass, 0.012)
+        # Shoulder holster on the left chest.
+        w.strap(b, pal.brown, 0.014, off=0.03)
+        c = fn(0.75, 1.22, 0.035)
+        R = Matrix.Rotation(0.75, 3, "Z") @ Matrix.Rotation(0.5, 3, "Y")
+        b.box("Holster", c, (0.08, 0.04, 0.17), pal.brown, 0.012, R)
+        b.box("PistolGrip", c + R @ V(0.03, 0, 0.11), (0.045, 0.03, 0.09), pal.wood, 0.008, R)
+        for s in (-1, 1):
+            rod(b, "Bino", (s * 0.038 - 0.04, -0.2, 1.24), (s * 0.038 - 0.04, -0.2, 1.35), 0.028, pal.gun)
+            b.tube("BinoStrap", [(s * 0.06 - 0.04, -0.19, 1.33), g.torso(s * 0.4, 1.45, 0.035), w.neck(s * 1.2, 1.55, 0.078)], 0.006, pal.black, n=6, m=10)
+
+    def legs(b, pal):
+        w.legs(b, pal, mood, trousers, boot=boot, boot_top=0.62, baggy=0.3)
+        _tanker_boots(b, pal, mood, boot)
+
+    def props(b, pal):
+        _wrench(b, pal, grip, wax, (0.88, 0.47, 0))
+        _round75(b, pal, rbase, rax)
+
+    def ground(b, pal):
+        for i, (x, y) in enumerate(((0.33, -0.08), (0.40, 0.04), (0.40, 0.18))):
+            _round75(b, pal, (x, y, 0), ap=i == 1)
 
     def hat(b, pal):
         w.dome(b, leather, 0.035, 0.13, 1.08, "TankHelm")
@@ -136,22 +217,21 @@ def queen(b, pal, mood_name="idle"):
         w.ring(b, "GoggleStrap", pal.black, 0.075, 0.09, 1.07, 1.05, 0.004)
 
     lk = w.look("crop", hat, skin="#a87258", beard=0.8, jaw=1.05)
-    w.figure(b, pal, mood, lk, bases.shell_case, body, jacket, ground=_turret, offset=(0, 0, 0.82 - 1.22), scale=1.9, gloves=pal.brown, thick=1.1)
+    w.figure(b, pal, mood, lk, bases.shell_case, body, jacket, legs, props, ground, offset=(-0.04, 0.0, 0), scale=1.35, gloves=pal.brown, thick=1.08, cuff=knit, grip_l=0.05)
 
 
 def rook(b, pal, mood_name="idle"):
     _side(pal)
-    shell = V(-0.14, -0.32, 1.12)
-    ax = V(0.6, -0.1, 0.8).normalized()
-    other = shell + ax * 0.26
-    mood = w.pose(w.hold((-0.33, -0.08, 1.16), (-0.21, -0.29, 1.13), shell, ax),
-                  w.hold((0.33, -0.10, 1.20), (0.09, -0.33, 1.31), other, ax), stance=(0.18, 0.02, -0.02))
-
-    def round_(b, at, ax, k=1.0):
-        at, ax = V(at), V(ax).normalized()
-        rod(b, "Casing", at - ax * 0.2 * k, at + ax * 0.22 * k, 0.045 * k, pal.brass, 20)
-        rod(b, "CasingRim", at - ax * 0.21 * k, at - ax * 0.19 * k, 0.052 * k, pal.brass, 20)
-        b.tube("Shell", [at + ax * 0.22 * k, at + ax * 0.45 * k], lambda t: 0.043 * k * (1 - 0.8 * max(0, t - 0.4) ** 1.5 / 0.46), pal.paint, n=20, m=10)
+    _ammo(pal)
+    # The shell is cradled across the body: right palm under the base, left palm on its flank.
+    ax = V(0.55, -0.05, 0.83).normalized()
+    base = V(-0.16, -0.31, 0.98)
+    flank = base + ax * 0.27
+    out = V(0.8, -0.3, -0.5)
+    out = (out - ax * out.dot(ax)).normalized()
+    mood = w.pose(w.brace((-0.36, -0.12, 1.08), base, -ax, (0.8, -0.6, -0.4), 0.3),
+                  w.brace((0.36, -0.12, 1.14), flank + out * 0.0775, out, (-0.5, -0.8, 0.5), 0.35),
+                  stance=(0.19, 0.02, -0.02), lean=(-4, 0, 0))
 
     def body(b, pal):
         fn = _tunic(b, pal, pal.olive, tie=False)
@@ -161,22 +241,16 @@ def rook(b, pal, mood_name="idle"):
     def ground(b, pal):
         crate = w.textured(pal, "Crate", "#4a4630", "#5e5a3e", 0.8, 8, 0.3)
         start = len(b.objects)
-        for i, (x, z, t) in enumerate(((0, 0.13, 0), (0.02, 0.39, 8))):
-            R = Matrix.Rotation(math.radians(t), 3, "Z")
-            c = V(x, 0, z)
-            b.box("Crate", c, (0.6, 0.34, 0.26), crate, 0.01, R)
-            for s in (-1, 1):
-                b.box("Batten", c + R @ V(s * 0.22, 0, 0), (0.05, 0.36, 0.27), crate, 0.005, R)
-            b.box("Stencil", c + R @ V(0, -0.172, 0.02), (0.24, 0.004, 0.05), pal.flat("Stencil", "#c8a840", 0.8), 0, R)
-        for i in range(3):
-            round_(b, (-0.2 + i * 0.13, -0.28, 0.21), (0, 0, 1))
-        w.place(b, start, (0.28, -0.05, 0), 20, 0.9)
+        # A low pallet of standing shells.
+        b.box("Pallet", (0, 0, 0.03), (0.62, 0.44, 0.06), crate, 0.008)
+        for x, y in ((-0.19, -0.1), (0.0, -0.1), (0.19, -0.1), (-0.1, 0.1), (0.1, 0.1)):
+            _shell155(b, pal, (x, y, 0.06))
+        w.place(b, start, (0.30, -0.02, 0), 25)
 
     hat = lambda b, pal: w.helmet(b, pal.paint, pal.web)  # noqa: E731
     lk = w.look("crop", hat, skin="#8a5a40", beard=1.0, jaw=1.12, brow=1.2, nose=1.1)
     w.figure(b, pal, mood, lk, bases.shell_case, body, pal.olive, lambda b, pal: w.legs(b, pal, mood, pal.olive, boot=pal.brown, boot_top=0.78, baggy=0.15),
-             lambda b, pal: round_(b, shell, ax, 1.0), ground, w.broad(1.08), (-0.24, 0.12, 0), 1.6)
-
+             lambda b, pal: _shell155(b, pal, base, ax), ground, w.broad(1.1), (-0.28, 0.14, 0), 1.7, gloves=pal.glove, thick=1.08)
 
 def bishop(b, pal, mood_name="idle"):
     _side(pal, "#5a4030")

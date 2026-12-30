@@ -7,11 +7,9 @@ import math
 from mathutils import Matrix
 
 import bases
-import grenadier as g
 import kit
 import wardrobe as w
-from hessian import _head
-from meshkit import TAU, V, facing, lerp, smooth
+from meshkit import TAU, V, facing, lerp, smooth, spline
 from moods import Arm
 from wardrobe import beam, hoop, lathe, rod
 
@@ -157,16 +155,8 @@ def bishop(b, pal, mood_name="idle"):
              lambda b, pal: w.legs(b, pal, mood, suit), lambda b, pal: w.book(b, pal, arm, w.cloth(pal, "#1e2a40"), pal.shirt, (0.24, 0.3, 0.09)))
 
 
-def knight(b, pal, mood_name="idle"):
-    _side(pal, "#1a1410")
-    jersey = w.cloth(pal, "#1e7a8a", "Jersey")
-    frame_m = pal.flat("BikeFrame", "#c83a20", 0.3)
-    tyre = pal.flat("Tyre", "#141414", 0.8)
-    bag = w.cloth(pal, "#2a2a2c", "Bag")
-    b.group("Base")
-    bases.coins(b, pal, 1.85)
-    first = len(b.objects)
-    b.group("Bike")
+def _bike(b, pal, frame_m, tyre):
+    """Upright bicycle facing -Y."""
     rear, front, crank = V(0, 0.52, 0.34), V(0, -0.52, 0.34), V(0, 0.08, 0.30)
     seat, headt, headb = V(0, 0.22, 0.86), V(0, -0.36, 0.88), V(0, -0.40, 0.74)
     for c in (rear, front):
@@ -182,36 +172,47 @@ def knight(b, pal, mood_name="idle"):
     rod(b, "Stem", headt, (0, -0.38, 1.02), 0.016, pal.alu)
     rod(b, "Bars", (-0.3, -0.38, 1.02), (0.3, -0.38, 1.02), 0.015, tyre)
     hoop(b, "Chainring", crank + V(-0.06, 0, 0), 0.09, 0.01, pal.alu)
-
-    # Rider in rest space, leaned forward over the bars.
-    T = Matrix.Translation((0, 0.22, 0.06))
-    L = g._about(g.HIP, g._euler((28, 0, 0)))
-    M = T @ L
-    inv = M.inverted()
-    hands = {s: inv @ V(s * 0.26, -0.38, 1.02) for s in (-1, 1)}
-    mk = lambda s: w.hold((s * 0.30, -0.12, 1.16), hands[s] + V(0, 0.06, 0.04), hands[s], (1, 0, 0))  # noqa: E731
-    mood = w.pose(mk(-1), mk(1), head=(-26, 0, 35))
-    start = len(b.objects)
-    b.group("Rider")
-    fn = w.garment(b, jersey, 0.92, 0.02, 0.01)
-    w.collar(b, jersey, 1.55, 0.07)
-    b.grid("JerseyBand", lambda u, v: fn(u * TAU, lerp(1.28, 1.36, v), 0.005), 64, 2, pal.shirt, closed=True)
-    w.strap(b, bag, 0.03)
-    b.box("MessengerBag", (0.02, 0.22, 1.22), (0.42, 0.16, 0.32), bag, 0.04)
-    b.box("BagFlap", (0.02, 0.305, 1.27), (0.42, 0.02, 0.22), frame_m, 0.008)
-    w.arms(b, pal, mood, jersey, gloves=tyre, thick=0.92)
-    kit.transform(b, start, M)
-    b.ellipsoid("Seat", (0, 0.23, 1.0), (0.16, 0.12, 0.1), bag)
     for s in (-1, 1):
-        hip, knee, foot = V(s * 0.1, 0.22, 1.0), V(s * 0.15, -0.12, 0.80 + 0.08 * s), V(s * 0.14, 0.08 - 0.1 * s, 0.38 + 0.12 * s)
-        b.tube("RiderLeg", [hip, hip.lerp(knee, 0.5), knee, knee.lerp(foot, 0.4), foot], lambda t: lerp(0.085, 0.045, t), bag, n=20, m=30)
-        st = len(b.objects)
-        g._shoe(b, pal, s, foot)
-        kit.transform(b, st, Matrix.Translation((0, 0, foot.z - 0.08)))
-        beam(b, "Crank", crank + V(s * 0.08, 0, 0), foot - V(0, 0.05, 0.09), 0.02, 0.02, pal.alu)
-    F = Matrix.Rotation(math.radians(-40), 4, "Z") @ Matrix.Scale(0.9, 4)
-    kit.transform(b, first, F)
+        foot = crank + V(s * 0.08, 0.12 * s, -0.1 * s)
+        beam(b, "Crank", crank + V(s * 0.08, 0, 0), foot, 0.02, 0.02, pal.alu)
+        b.box("Pedal", foot + V(s * 0.05, 0, 0), (0.09, 0.08, 0.02), tyre, 0.004)
 
+
+def knight(b, pal, mood_name="idle"):
+    _side(pal, "#1a1410")
+    jersey = w.cloth(pal, "#1e7a8a", "Jersey")
+    frame_m = pal.flat("BikeFrame", "#c83a20", 0.3)
+    tyre = pal.flat("Tyre", "#141414", 0.8)
+    bag = w.cloth(pal, "#2a2a2c", "Bag")
+    # The bike stands at his right, angled so both wheels show and the bars meet his hand.
+    k = 0.9
+    view = Matrix.Rotation(math.radians(28), 4, "Z")
+    F = view @ Matrix.Translation((-0.36, 0.16, 0)) @ Matrix.Rotation(math.radians(40), 4, "Z") @ Matrix.Scale(k, 4)
+    def ground(b, pal):
+        first = len(b.objects)
+        _bike(b, pal, frame_m, tyre)
+        kit.transform(b, first, F)
+
+    at = F @ V(0.22, -0.38, 1.02)
+    off = V(at.x + 0.38, at.y + 0.14, 0)
+    grip = at - off
+    bar = (F.to_3x3() @ V(1, 0, 0)).normalized()
+    mood = w.pose(w.hold((-0.34, 0.02, 1.17), grip + V(0.04, 0.04, 0.05), grip, bar), w.HIP_L,
+                  head=(-3, 0, 20), stance=(0.15, 0.06, -0.04), corner=(0.004, 0.004))
+
+    def body(b, pal):
+        fn = w.garment(b, jersey, 0.92, 0.02, 0.01)
+        w.collar(b, jersey, 1.55, 0.07)
+        b.grid("JerseyBand", lambda u, v: fn(u * TAU, lerp(1.28, 1.36, v), 0.005), 64, 2, pal.shirt, closed=True)
+        w.strap(b, bag, 0.03)
+        b.box("MessengerBag", (0.02, 0.21, 1.22), (0.42, 0.16, 0.32), bag, 0.04)
+        b.box("BagFlap", (0.02, 0.295, 1.27), (0.42, 0.02, 0.22), frame_m, 0.008)
+
+    def legs(b, pal):
+        w.legs(b, pal, mood, bag, loose=0.88)
+        for s in (-1, 1):
+            path = spline(w.leg_path(mood, s), 61)
+            rod(b, "AnkleBand", path[52], path[55], 0.058, frame_m, 20)
     def hat(b, pal):
         b.grid("BikeHelm", lambda u, v: w.oval(u * TAU, 1.15 * math.cos(v * 1.56) ** 0.7, 0.04 + 0.12 * math.sin(v * 1.56)) + V(0, 0.04 * max(0, -math.cos(u * TAU)) * (1 - v), 0), 48, 16, frame_m, closed=True, cap1=True, solid=0.01)
         for x in (-0.05, 0, 0.05):
@@ -219,7 +220,8 @@ def knight(b, pal, mood_name="idle"):
         for s in (-1, 1):
             b.tube("HelmStrap", [(s * 0.095, -0.02, 0.04), (s * 0.075, -0.03, -0.06), (s * 0.04, -0.06, -0.118), (0, -0.07, -0.128)], 0.004, tyre, n=6, m=12)
 
-    _head(b, pal, mood, w.look("crop", hat, skin="#6e4630", beard=0.3), F @ M)
+    lk = w.look("crop", hat, skin="#6e4630", beard=0.3)
+    w.figure(b, pal, mood, lk, bases.coins, body, jersey, legs, ground=ground, offset=off, scale=1.95, gloves=tyre, thick=0.92)
 
 
 def pawn(b, pal, mood_name="idle"):
