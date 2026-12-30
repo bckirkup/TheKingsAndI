@@ -1,23 +1,56 @@
 # Blender character study
 
-Procedural Blender models for a more realistic Regimental 1776 set. These
-scripts are a study and are separate from the frozen prototype in
+Procedural Blender models for more realistic versions of the six piece sets.
+These scripts are a study and are separate from the frozen prototype in
 `tools/blender/`. They do not feed the shipped sprite packs.
+
+## Regimental 1776
 
 ![Both sides of Regimental 1776](previews/both-sides.jpg)
 
-## Hessian side
+### Hessian side
 
 ![Hessian cast](previews/hessian-cast.jpg)
 
-## Continental side
+### Continental side
 
 ![Continental cast](previews/continental-cast.jpg)
 
+## Military
+
+A generic WWII-era army. Bases are battlefield earth on a brass shell rim.
+
+![Military cast](previews/military-cast.jpg)
+
+## Medieval
+
+The mid-1300s. Bases are castle masonry.
+
+![Medieval cast](previews/medieval-cast.jpg)
+
+## Corporate
+
+Bases are stacks of gold coins.
+
+![Corporate cast](previews/corporate-cast.jpg)
+
+## Classic Staunton
+
+A Victorian chess club around 1850. Bases are stacks of gaming chips.
+
+![Classic Staunton cast](previews/victorian-cast.jpg)
+
+## Classic Purist
+
+Turned boxwood Staunton pieces on felt pads.
+
+![Classic Purist pieces](previews/purist-cast.jpg)
+
 ## Moods
 
-The Hessian grenadier has all five moods. The two pawns reuse his poses. The
-other pieces have only an idle pose so far.
+The Hessian grenadier has all five moods. The two Regimental 1776 pawns reuse
+his poses. The other pieces have only an idle pose so far, and the five newer
+sets have only one side.
 
 ![Grenadier moods](previews/grenadier-moods.jpg)
 
@@ -30,12 +63,18 @@ blender -b --python tools/blender-study/render_study.py -- --side continental --
 blender -b --python tools/blender-study/render_study.py -- --moods all --views lineup,face
 ```
 
-Add `--save-blend` to keep the generated `.blend` scene.
+`--side` accepts `hessian`, `continental`, `military`, `medieval`,
+`corporate`, `victorian` (Classic Staunton), and `purist`. Add `--save-blend`
+to keep the generated `.blend` scene.
 
 ## Layout
 
 - `render_study.py`: command line, camera, and lighting.
-- `hessian.py`, `continental.py`: the cast for each side.
+- `hessian.py`, `continental.py`: the cast for each Regimental 1776 side.
+- `military.py`, `medieval.py`, `corporate.py`, `victorian.py`, `purist.py`:
+  the casts for the other sets.
+- `wardrobe.py`: shared poses, clothing, headgear, and props.
+- `bases.py`: a base suited to each set.
 - `grenadier.py`: the grenadier and the shared body, arms, and equipment.
 - `head.py`: sculpted head, expressions, hair, and mitre cap.
 - `moods.py`: facial expression and pose for each mood.
