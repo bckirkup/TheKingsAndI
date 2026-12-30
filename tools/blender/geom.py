@@ -115,15 +115,15 @@ def apply_mood(root, mood: str, figurative: bool) -> None:
     """Pose the whole figure. Camera and lights stay locked."""
     tilt = {
         "idle": (0.0, 0.0, 0.0),
-        "smug": (math.radians(-4), 0.0, math.radians(10 if figurative else 8)),
-        "panicked": (math.radians(12), 0.0, math.radians(-8)),
-        "defiant": (math.radians(-10), 0.0, math.radians(-4)),
-        "mutinous": (math.radians(4), 0.0, math.radians(38 if figurative else 28)),
+        "smug": (math.radians(-10), 0.0, math.radians(16 if figurative else 12)),
+        "panicked": (math.radians(18), 0.0, math.radians(-14)),
+        "defiant": (math.radians(-16), 0.0, math.radians(-8)),
+        "mutinous": (math.radians(6), 0.0, math.radians(28 if figurative else 22)),
     }.get(mood, (0.0, 0.0, 0.0))
     lift = {
         "idle": 0.0,
-        "smug": 0.04,
-        "panicked": 0.02,
+        "smug": 0.06,
+        "panicked": 0.03,
         "defiant": 0.0,
         "mutinous": 0.0,
     }.get(mood, 0.0)
