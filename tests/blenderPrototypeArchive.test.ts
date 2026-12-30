@@ -19,6 +19,24 @@ interface FreezeRecord {
   readonly files: Readonly<Record<string, string>>;
 }
 
+function sha256(bytes: Buffer | string): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/**
+ * Git rewrites line endings in text files on checkout, and the freeze was
+ * recorded with a mix of LF and CRLF. Accept either uniform form for text;
+ * every other byte, and every byte of a binary file, must still match.
+ */
+function archivedHash(path: string, expected: string): string {
+  const bytes = readFileSync(path);
+  const raw = sha256(bytes);
+  if (raw === expected || !path.endsWith('.json')) return raw;
+  const lf = bytes.toString('utf8').replace(/\r\n/g, '\n');
+  const forms = [sha256(lf), sha256(lf.replace(/\n/g, '\r\n'))];
+  return forms.includes(expected) ? expected : raw;
+}
+
 describe('blender E2 prototype freeze', () => {
   it('keeps every archived file at the recorded hash', () => {
     const freeze = JSON.parse(
@@ -34,10 +52,7 @@ describe('blender E2 prototype freeze', () => {
     for (const [relative, expected] of Object.entries(freeze.files)) {
       const path = join(ARCHIVE, relative);
       expect(existsSync(path), relative).toBe(true);
-      const actual = createHash('sha256')
-        .update(readFileSync(path))
-        .digest('hex');
-      expect(actual, relative).toBe(expected);
+      expect(archivedHash(path, expected), relative).toBe(expected);
     }
   });
 });
