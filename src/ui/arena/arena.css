@@ -117,6 +117,22 @@ body:has(.arena) {
 .arena-stage__arrows {
   z-index: 2;
 }
+.arena-square {
+  position: absolute;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.arena-square:focus-visible {
+  outline: 2px solid #ffe9a8;
+  outline-offset: 2px;
+}
 .arena-stage__air {
   z-index: 3;
 }
@@ -682,7 +698,7 @@ body:has(.arena) {
 
 .arena .arena-chat {
   flex: 1;
-  min-height: 60px;
+  min-height: 0;
   overflow-y: auto;
   padding: 8px 10px;
   display: flex;
@@ -741,6 +757,7 @@ body:has(.arena) {
   font-size: 12px;
 }
 .arena-compose {
+  flex-shrink: 0;
   display: flex;
   gap: 6px;
   padding: 8px;

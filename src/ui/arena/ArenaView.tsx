@@ -88,6 +88,9 @@ export interface ArenaViewProps {
   readonly reducedMotion: boolean;
   readonly onClassic: () => void;
   readonly onExit?: () => void;
+  /** Notes and spoken lines kept by the match, so a view switch keeps them. */
+  readonly local?: readonly ChatLine[];
+  readonly onLocal?: (lines: readonly ChatLine[]) => void;
 }
 
 function useWindowSize(): { width: number; height: number } {
@@ -118,7 +121,15 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [hudHidden, setHudHidden] = useState(false);
-  const [local, setLocal] = useState<readonly ChatLine[]>([]);
+  const [ownLocal, setOwnLocal] = useState<readonly ChatLine[]>([]);
+  const local = props.local ?? ownLocal;
+  const localRef = useRef(local);
+  localRef.current = local;
+  const writeLocal = (next: readonly ChatLine[]): void => {
+    localRef.current = next;
+    if (props.onLocal === undefined) setOwnLocal(next);
+    else props.onLocal(next);
+  };
   const [bubble, setBubble] = useState<SpeechBubble | null>(null);
   const size = useWindowSize();
   const env = environmentFor(props.themeId);
@@ -154,7 +165,8 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
     after = feed.length,
     ply = props.ply,
   ): void => {
-    setLocal((prev) =>
+    const prev = localRef.current;
+    writeLocal(
       [...prev, { ...line, id: `l${String(prev.length)}`, ply, after }].sort(
         (a, b) => a.after - b.after,
       ),
@@ -165,19 +177,26 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
   useEffect(() => {
     if (spoken === null || heard.current === spoken.key) return;
     heard.current = spoken.key;
+    if (localRef.current.some((line) => line.id === `spoken:${spoken.key}`)) {
+      return;
+    }
     const piece = pieces.find((q) => q.id === spoken.pieceId);
     if (piece?.side !== side) return;
     const anchor = spokenAnchor(props.events, piece.id, spoken.san);
-    pushLocal(
-      {
-        channel: 'ranks',
-        speaker: nameOf(piece),
-        text: spoken.text,
-        pieceId: piece.id,
-        tone: spoken.tone,
-      },
-      anchor.after,
-      anchor.ply ?? props.ply,
+    writeLocal(
+      [
+        ...localRef.current,
+        {
+          channel: 'ranks' as const,
+          speaker: nameOf(piece),
+          text: spoken.text,
+          pieceId: piece.id,
+          tone: spoken.tone,
+          id: `spoken:${spoken.key}`,
+          ply: anchor.ply ?? props.ply,
+          after: anchor.after,
+        },
+      ].sort((a, b) => a.after - b.after),
     );
   }, [spoken?.key]);
 
@@ -219,10 +238,11 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
 
   const onSquare = (square: string | null): void => {
     if (confirming !== null) return;
-    const order =
-      selected === undefined
-        ? undefined
-        : orders.find((o) => o.from === selected.square && o.to === square);
+    const matches =
+      selected === undefined || square === null
+        ? []
+        : orders.filter((o) => o.from === selected.square && o.to === square);
+    const order = matches.find((o) => o.san.includes('=Q')) ?? matches[0];
     if (order !== undefined) {
       request(order);
       return;
@@ -441,6 +461,7 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
           nameOf={nameOf}
           view={view}
           camera={camera}
+          baseCamera={settings.camera}
           onCamera={setCamera}
           selectedId={selectedId}
           legal={legal}

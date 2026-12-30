@@ -58,6 +58,43 @@ describe('projectMatchLog', () => {
     ]);
   });
 
+  it('replays the reply after a ceded turn', () => {
+    const seed = {
+      fen: 'k7/8/8/8/8/8/7P/R3K3 w - - 0 1',
+      pieces: [
+        piece('b-king', 'King', 'b', 'a8'),
+        piece('w-pawn', 'Pawn', 'w', 'h2'),
+        piece('w-rook', 'Rook', 'w', 'a1'),
+        piece('w-king', 'King', 'w', 'e1'),
+      ],
+    };
+    const projected = projectMatchLog(
+      [
+        desertion('w-pawn', 1),
+        {
+          t: 'KING_EXPOSED_TURN_CEDED',
+          ply: 1,
+          exposedKingId: 'b-king',
+          attackerSide: 'w',
+        },
+        move({
+          ply: 2,
+          san: 'Kb8',
+          pieceId: 'b-king',
+          verdict: 'COMPLIANT_EXECUTION',
+        }),
+      ],
+      seed,
+    );
+    expect(projected.map((event) => event.type)).toEqual(['mutiny', 'move']);
+    expect(projected[1]).toMatchObject({
+      type: 'move',
+      san: 'Kb8',
+      from: 'a8',
+      to: 'b8',
+    });
+  });
+
   it('emits no capture when the last move was a different ply or mover', () => {
     const seed = captureSeed();
     const played = move({

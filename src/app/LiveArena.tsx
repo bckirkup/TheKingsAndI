@@ -7,6 +7,7 @@ import type {
 import type { ObservationPiece } from '../orchestration/observation';
 import type { PieceIdentityRecord } from '../persistence';
 import { ArenaView } from '../ui/arena/ArenaView';
+import type { ChatLine } from '../ui/arena/model';
 import type {
   StudioBoardState,
   ThemeManifest,
@@ -41,6 +42,8 @@ export interface LiveArenaProps {
   readonly reducedMotion: boolean;
   readonly onClassic: () => void;
   readonly onExit?: () => void;
+  readonly local: readonly ChatLine[];
+  readonly onLocal: (lines: readonly ChatLine[]) => void;
 }
 
 export function LiveArena(props: LiveArenaProps): JSX.Element {
@@ -106,7 +109,8 @@ export function LiveArena(props: LiveArenaProps): JSX.Element {
       orders={orders}
       onOrder={(order) => {
         const found = orders.find(
-          (o) => o.from === order.from && o.to === order.to,
+          (o) =>
+            o.from === order.from && o.to === order.to && o.san === order.san,
         );
         if (found === undefined) return;
         setInFlight([found.from, found.to]);
@@ -150,6 +154,8 @@ export function LiveArena(props: LiveArenaProps): JSX.Element {
       spoken={spoken}
       reducedMotion={props.reducedMotion}
       onClassic={props.onClassic}
+      local={props.local}
+      onLocal={props.onLocal}
       {...(props.onExit === undefined ? {} : { onExit: props.onExit })}
     />
   );

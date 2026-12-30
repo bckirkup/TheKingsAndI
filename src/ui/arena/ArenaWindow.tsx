@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { dropFrame, SIZE_WIDTH, type PanelFrame } from './settings';
+import { dropFrame, FLOAT_ROOM, SIZE_WIDTH, type PanelFrame } from './settings';
 
 export interface ArenaWindowProps {
   readonly title: string;
@@ -57,8 +57,8 @@ export function ArenaWindow({
       width,
       position: 'absolute',
       left: `min(${String(frame.x * 100)}%, calc(100% - ${String(width)}px))`,
-      top: `${String(frame.y * 100)}%`,
-      maxHeight: `calc(${String((1 - frame.y) * 100)}% - 12px)`,
+      top: `min(${String(frame.y * 100)}%, calc(100% - ${String(FLOAT_ROOM)}px))`,
+      maxHeight: `calc(100% - min(${String(frame.y * 100)}%, calc(100% - ${String(FLOAT_ROOM)}px)) - 12px)`,
     };
   }
 

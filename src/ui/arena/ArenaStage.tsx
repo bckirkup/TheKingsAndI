@@ -106,6 +106,8 @@ export interface ArenaStageProps {
   readonly nameOf: NameLookup;
   readonly view: Viewport;
   readonly camera: ArenaCamera;
+  /** Saved camera. Wheel and drag adjust this, not a temporary lean. */
+  readonly baseCamera: ArenaCamera;
   readonly onCamera: (camera: ArenaCamera) => void;
   readonly selectedId: string | null;
   readonly legal: ReadonlySet<string>;
@@ -483,8 +485,10 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
     if (el === null) return;
     const onWheel = (event: WheelEvent): void => {
       event.preventDefault();
-      const { camera: cam, onCamera } = live.current.props;
-      onCamera(nudgeCamera(cam, { zoom: event.deltaY > 0 ? -0.06 : 0.06 }));
+      const { baseCamera, onCamera } = live.current.props;
+      onCamera(
+        nudgeCamera(baseCamera, { zoom: event.deltaY > 0 ? -0.06 : 0.06 }),
+      );
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => {
@@ -504,11 +508,14 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
   };
 
   const onDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if ((event.target as HTMLElement).closest('.arena-square') !== null) {
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = {
       x: event.clientX,
       y: event.clientY,
-      start: camera,
+      start: props.baseCamera,
       pan: event.shiftKey || event.button === 2,
       from: pick(event),
       moved: false,
@@ -612,6 +619,23 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
             ? null
             : tile(props.pendingMove[1], 'pending')}
         </svg>
+        {[...legal]
+          .filter((sq) => !occupied.has(sq))
+          .map((sq) => {
+            const at = screenOf(p, sq, side);
+            return (
+              <button
+                key={sq}
+                type="button"
+                className="arena-square"
+                aria-label={`Move to ${sq}`}
+                style={{ left: at.x, top: at.y }}
+                onClick={() => {
+                  props.onSquare(sq);
+                }}
+              />
+            );
+          })}
         <div className="arena-stage__pieces" role="group" aria-label="Board">
           {placed.map((q) => (
             <PieceView

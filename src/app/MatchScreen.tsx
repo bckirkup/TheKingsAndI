@@ -45,6 +45,7 @@ import {
   OverridePanel,
   QuietQuitPanel,
 } from '../ui/panels/VerdictPanels';
+import type { ChatLine } from '../ui/arena/model';
 import { loadMatchView, saveMatchView, type MatchView } from './arenaMatch';
 import { LiveArena } from './LiveArena';
 import { RelationshipInspector } from '../ui/panels/RelationshipInspector';
@@ -153,6 +154,7 @@ export function MatchScreen({
   );
   const { board, roster, phase, pending, dialogueCue, playerSide } = snapshot;
   const [reported, setReported] = useState(false);
+  const [arenaChat, setArenaChat] = useState<readonly ChatLine[]>([]);
   const [view, setView] = useState<MatchView>(() =>
     onExit === undefined ? loadMatchView() : 'arena',
   );
@@ -332,6 +334,8 @@ export function MatchScreen({
         onClassic={() => {
           switchView('classic');
         }}
+        local={arenaChat}
+        onLocal={setArenaChat}
         {...exhibition}
       />
     );

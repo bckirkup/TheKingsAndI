@@ -9,6 +9,7 @@ import {
   arenaNotice,
   arenaOrders,
   checkedKing,
+  orderAt,
   loadMatchView,
   saveMatchView,
   type ArenaActions,
@@ -286,6 +287,9 @@ describe('arena settings', () => {
       x: 0.5,
       y: 0.5,
     });
+    expect(dropFrame(800, 880, 300, VIEW).y).toBeCloseTo(
+      (VIEW.height - 220) / VIEW.height,
+    );
     expect(dockWidth(DEFAULT_SETTINGS, 'left')).toBe(300);
     const hidden = updateFrame(DEFAULT_SETTINGS, 'status', { visible: false });
     expect(dockWidth(hidden, 'left')).toBe(0);
@@ -633,7 +637,21 @@ describe('live arena adapter', () => {
     const promo = arenaOrders(
       LivingBoard.fromFen('4k3/P7/8/8/8/8/8/4K3 w - - 0 1'),
     );
-    expect(promo.filter((o) => o.to === 'a8')).toHaveLength(1);
+    expect(promo.filter((o) => o.to === 'a8').map((o) => o.san)).toEqual([
+      'a8=B',
+      'a8=N',
+      'a8=Q+',
+      'a8=R+',
+    ]);
+    expect(orderAt(promo, 'a7', 'a8')?.san).toBe('a8=Q+');
+    expect(parseComposer('/order a8=N', promo)).toMatchObject({
+      kind: 'order',
+      order: { san: 'a8=N' },
+    });
+    expect(parseComposer('a7a8', promo)).toMatchObject({
+      kind: 'order',
+      order: { san: 'a8=Q+' },
+    });
     expect(checkedKing(LivingBoard.standard())).toBeNull();
     expect(
       checkedKing(LivingBoard.fromFen('4k3/8/8/8/8/8/4r3/4K3 w - - 0 1')),
@@ -701,6 +719,8 @@ describe('live arena adapter', () => {
         reducedMotion: false,
         onClassic: noop,
         onExit: noop,
+        local: [],
+        onLocal: noop,
       }),
     );
     expect(html).toContain('Force e4');

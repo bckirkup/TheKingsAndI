@@ -26,26 +26,34 @@ export interface ArenaOrder extends OrderOption {
   readonly intent: MoveIntent;
 }
 
-/** One order per destination, choosing the same move the classic board does. */
+/** Every legal move, including each promotion, in the board's own order. */
 export function arenaOrders(board: LivingBoard): ArenaOrder[] {
   const san = new Map<string, string>();
   for (const move of new Chess(board.fen()).moves({ verbose: true })) {
     san.set(`${move.from}${move.to}${move.promotion ?? ''}`, move.san);
   }
-  const seen = new Set<string>();
-  const orders: ArenaOrder[] = [];
-  for (const intent of board.legalMoves()) {
+  return board.legalMoves().map((intent) => {
     const key = `${intent.from}${intent.to}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    orders.push({
+    return {
       from: intent.from,
       to: intent.to,
       san: san.get(key + (intent.promotion ?? '').toLowerCase()) ?? key,
       intent,
-    });
-  }
-  return orders;
+    };
+  });
+}
+
+/**
+ * The order a square click or a coordinate gives. A promotion square offers
+ * several moves; the queen is the default, and typed SAN names any other.
+ */
+export function orderAt(
+  orders: readonly ArenaOrder[],
+  from: string,
+  to: string,
+): ArenaOrder | undefined {
+  const matches = orders.filter((o) => o.from === from && o.to === to);
+  return matches.find((o) => o.intent.promotion === 'Q') ?? matches[0];
 }
 
 export function checkedKing(board: LivingBoard): string | null {

@@ -28,7 +28,7 @@ interface LastMove {
 }
 
 interface BoardView {
-  readonly chess: Chess;
+  chess: Chess;
   readonly squareById: Map<string, string>;
   readonly idBySquare: Map<string, string>;
   readonly roleById: ReadonlyMap<string, ProjectionPiece['role']>;
@@ -166,6 +166,8 @@ function foldEvent(
     case 'BITTERNESS_FORMED':
     case 'SHAME_EXPOSURE':
     case 'KING_EXPOSED_TURN_CEDED':
+      cedeTurn(board);
+      return [];
     case 'PSYCH_DELTA':
     case 'GRIEF_MOURNING':
     case 'POSTHUMOUS_CLASS_CREDIT':
@@ -347,6 +349,14 @@ function drop(board: BoardView, pieceId: string): void {
     board.idBySquare.delete(previous);
   }
   board.squareById.delete(pieceId);
+}
+
+/** Same turn flip and en-passant clear as `LivingBoard.cedeTurn`. */
+function cedeTurn(board: BoardView): void {
+  const fields = board.chess.fen().split(' ');
+  fields[1] = fields[1] === 'w' ? 'b' : 'w';
+  fields[3] = '-';
+  board.chess = new Chess(fields.join(' '));
 }
 
 function withdrawNonKing(board: BoardView, pieceId: string): void {

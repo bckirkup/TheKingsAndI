@@ -384,14 +384,13 @@ export function parseComposer(
     return { kind: 'rejected', reason: 'No orders can be given right now.' };
   }
   const strip = (san: string): string => san.replace(/[+#]/g, '');
+  const from = coords?.[1]?.toLowerCase();
+  const to = coords?.[2]?.toLowerCase();
+  const sameSquares = orders.filter((o) => o.from === from && o.to === to);
   const order =
     coords === null
       ? orders.find((o) => strip(o.san) === strip(body))
-      : orders.find(
-          (o) =>
-            o.from === coords[1]?.toLowerCase() &&
-            o.to === coords[2]?.toLowerCase(),
-        );
+      : (sameSquares.find((o) => o.san.includes('=Q')) ?? sameSquares[0]);
   return order === undefined
     ? { kind: 'rejected', reason: `"${body}" is not a legal order.` }
     : { kind: 'order', order };

@@ -231,6 +231,9 @@ export function dockWidth(settings: ArenaSettings, dock: Dock): number {
     .reduce((widest, f) => Math.max(widest, SIZE_WIDTH[f.size]), 0);
 }
 
+/** Pixels kept under a floating window so its header and composer stay usable. */
+export const FLOAT_ROOM = 220;
+
 /** Dropping a dragged window near a screen edge docks it there. */
 export function dropFrame(
   left: number,
@@ -240,7 +243,7 @@ export function dropFrame(
 ): Partial<PanelFrame> {
   const edge = 28;
   const x = clamp(left, 0, Math.max(0, view.width - width)) / view.width;
-  const y = clamp(top, 0, Math.max(0, view.height - 80)) / view.height;
+  const y = clamp(top, 0, Math.max(0, view.height - FLOAT_ROOM)) / view.height;
   if (left < edge) return { dock: 'left' };
   if (left + width > view.width - edge) return { dock: 'right' };
   return { dock: 'float', x, y };
