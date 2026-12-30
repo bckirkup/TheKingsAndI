@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { ArenaExhibition } from './ArenaExhibition';
 import { CampaignHub } from './CampaignHub';
 import { DebriefScreen } from './DebriefScreen';
 import { MatchAuditScreen } from './MatchAuditScreen';
@@ -27,6 +28,7 @@ type AppScreen =
   | { readonly kind: 'hub' }
   | { readonly kind: 'studio' }
   | { readonly kind: 'table' }
+  | { readonly kind: 'arena' }
   | {
       readonly kind: 'roster';
       readonly career: CareerRecord;
@@ -102,11 +104,16 @@ export function App(): JSX.Element {
           }
           onOpenStudio={() => setScreen({ kind: 'studio' })}
           onOpenTable={() => setScreen({ kind: 'table' })}
+          onOpenArena={() => setScreen({ kind: 'arena' })}
         />
       ) : null}
 
       {screen.kind === 'studio' ? (
         <ThemeSliceScreen onBack={() => setScreen({ kind: 'hub' })} />
+      ) : null}
+
+      {screen.kind === 'arena' ? (
+        <ArenaExhibition onExit={() => setScreen({ kind: 'hub' })} />
       ) : null}
 
       {screen.kind === 'table' ? (
@@ -240,6 +247,7 @@ export function App(): JSX.Element {
 function readInitialScreen(): AppScreen {
   if (typeof window === 'undefined') return { kind: 'hub' };
   const params = new URLSearchParams(window.location.search);
+  if (params.get('arena') === '1') return { kind: 'arena' };
   if (params.get('table') === '1') return { kind: 'table' };
   if (params.get('studio') === '1') return { kind: 'studio' };
   return { kind: 'hub' };

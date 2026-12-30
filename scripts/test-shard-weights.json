@@ -112,7 +112,8 @@
         "tests/themeSlice/liveMatch.test.ts": 0,
         "tests/themeSlice/manifests.test.ts": 0,
         "tests/themeTokens.test.ts": 0,
-        "tests/transcript.test.ts": 0
+        "tests/transcript.test.ts": 0,
+        "tests/arena.test.ts": 600
       }
     },
     "heavy": {
@@ -229,7 +230,8 @@
         "tests/themeSlice/manifests.test.ts": 0,
         "tests/themeTokens.test.ts": 0,
         "tests/transcript.test.ts": 0,
-        "tests/world.test.ts": 239
+        "tests/world.test.ts": 239,
+        "tests/arena.test.ts": 600
       }
     }
   }

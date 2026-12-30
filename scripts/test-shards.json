@@ -4,6 +4,7 @@
     {
       "id": "2",
       "files": [
+        "tests/arena.test.ts",
         "tests/campaign.retirement-grace.test.ts",
         "tests/emotionCensus.test.ts",
         "tests/journal.test.ts",
@@ -119,6 +120,7 @@
       "id": "1",
       "files": [
         "tests/sim.sweep.test.ts",
+        "tests/arena.test.ts",
         "tests/world.test.ts",
         "tests/seminarSeat.test.ts",
         "tests/emotionCensus.test.ts",
