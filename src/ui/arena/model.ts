@@ -82,8 +82,37 @@ interface FoldState {
   readonly lines: ChatLine[];
   readonly fallen: FallenPiece[];
   readonly beats: ArenaBeat[];
+  /** Counsel lines since the last move, so a shared reaction reads once. */
+  readonly shared: Map<string, { at: number; first: string; count: number }>;
   ply: number;
   index: number;
+}
+
+function shareCounsel(
+  s: FoldState,
+  text: string,
+  tone: Tone,
+  speaker: string,
+): boolean {
+  const key = `${tone}:${text}`;
+  const group = s.shared.get(key);
+  if (group === undefined) {
+    s.shared.set(key, {
+      at: s.lines.length,
+      first: speaker,
+      count: 1,
+    });
+    return false;
+  }
+  const line = s.lines[group.at];
+  if (line === undefined) return false;
+  group.count += 1;
+  const others = group.count - 1;
+  s.lines[group.at] = {
+    ...line,
+    speaker: `${group.first} +${String(others)}`,
+  };
+  return true;
 }
 
 function say(
@@ -95,10 +124,12 @@ function say(
   speaker?: string,
 ): void {
   const piece = pieceId === null ? undefined : s.pieces.get(pieceId);
+  const who = speaker ?? (piece === undefined ? 'Field' : s.nameOf(piece));
+  if (channel === 'counsel' && shareCounsel(s, text, tone, who)) return;
   s.lines.push({
     id: `e${String(s.index)}`,
     channel,
-    speaker: speaker ?? (piece === undefined ? 'Field' : s.nameOf(piece)),
+    speaker: who,
     text,
     ply: s.ply,
     tone,
@@ -185,6 +216,7 @@ function foldEvent(s: FoldState, event: PresentationEvent): void {
   switch (event.type) {
     case 'move': {
       s.ply = event.ply;
+      s.shared.clear();
       beat(s, 'move', event.pieceId, event.from, event.to);
       say(
         s,
@@ -269,6 +301,7 @@ export function foldArenaFeed(input: {
     lines: [],
     fallen: [],
     beats: [],
+    shared: new Map(),
     ply: 0,
     index: 0,
   };

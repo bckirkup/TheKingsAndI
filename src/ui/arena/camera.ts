@@ -56,7 +56,7 @@ export const CAMERA_PRESETS: readonly {
   {
     id: 'cinematic',
     label: 'Cinematic',
-    camera: { ...DEFAULT_CAMERA, yaw: 42, pitch: 28, zoom: 1.2 },
+    camera: { ...DEFAULT_CAMERA, yaw: 42, pitch: 28, zoom: 1.08 },
   },
 ];
 
@@ -151,8 +151,9 @@ export function createProjection(
   view: Viewport,
 ): Projection {
   const free = Math.max(240, view.width - view.insetLeft - view.insetRight);
-  // Fit the rotated board (about 11 squares across, 8 tall with pieces).
-  const base = Math.min(free / 12.5, view.height / 12.2);
+  // Fit the rotated board's width, and about 8 squares of height with pieces.
+  const span = 8 * (Math.cos(camera.yaw * RAD) + Math.sin(camera.yaw * RAD));
+  const base = Math.min(free / (span + 1.2), view.height / 12.2);
   return {
     scale: Math.max(8, base * camera.zoom),
     originX:

@@ -605,11 +605,9 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
           {props.checkSquare === null ? null : tile(props.checkSquare, 'check')}
           {hover === null ? null : tile(hover, 'hover')}
           {selected === undefined ? null : tile(selected.square, 'selected')}
-          {[...legal].map((sq) =>
-            occupied.has(sq)
-              ? tile(sq, 'capture', 0.04)
-              : tile(sq, 'legal', 0.26),
-          )}
+          {[...legal]
+            .filter((sq) => occupied.has(sq))
+            .map((sq) => tile(sq, 'capture', 0.04))}
           {props.pendingMove === null
             ? null
             : tile(props.pendingMove[1], 'pending')}
@@ -635,6 +633,10 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
           height={view.height}
           aria-hidden="true"
         >
+          {/* Drawn over the pieces so a tall figure never hides a target. */}
+          {[...legal]
+            .filter((sq) => !occupied.has(sq))
+            .map((sq) => tile(sq, 'legal', 0.28))}
           {props.pendingMove === null ? null : (
             <Arrow p={p} side={side} move={props.pendingMove} kind="pending" />
           )}

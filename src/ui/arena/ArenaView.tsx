@@ -327,8 +327,8 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
     () => ({
       width: size.width,
       height: narrow ? Math.round(size.height * 0.62) : size.height,
-      insetLeft: left * 0.7,
-      insetRight: right * 0.7,
+      insetLeft: left,
+      insetRight: right,
     }),
     [size, narrow, left, right],
   );
@@ -428,7 +428,10 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
         } as CSSProperties
       }
     >
-      <div className="arena__scene" style={{ height: view.height }}>
+      <div
+        className="arena__scene"
+        style={narrow ? undefined : { height: view.height }}
+      >
         <ArenaStage
           pieces={pieces}
           observed={observed}

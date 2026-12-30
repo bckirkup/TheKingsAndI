@@ -355,6 +355,33 @@ describe('arena feed and status', () => {
     expect(plyStamp(0)).toBe('—');
   });
 
+  it('folds a reaction shared by several pieces into one line', () => {
+    const heard = (pieceId: string): PresentationEvent => ({
+      type: 'knowledge',
+      pieceId,
+      band: 'sure',
+      cause: 'the call was borne out',
+    });
+    const feed = fold([
+      heard('a'),
+      heard('b'),
+      {
+        type: 'move',
+        ply: 1,
+        san: 'e4',
+        pieceId: 'a',
+        from: 'e2',
+        to: 'e4',
+        mood: 'idle',
+      },
+      heard('a'),
+    ]);
+    expect(visibleChat(feed.lines, ['counsel']).map((l) => l.speaker)).toEqual([
+      'Ada +1',
+      'Ada',
+    ]);
+  });
+
   it('anchors spoken lines beside the speaker’s own move', () => {
     const events: PresentationEvent[] = [
       {

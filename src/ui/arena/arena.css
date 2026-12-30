@@ -151,8 +151,8 @@ body:has(.arena) {
   stroke: #ffe9a8;
 }
 .arena-tile--legal {
-  fill: rgba(140, 230, 255, 0.85);
-  stroke: rgba(255, 255, 255, 0.9);
+  fill: rgba(120, 220, 255, 0.8);
+  stroke: rgba(10, 50, 70, 0.85);
 }
 .arena-tile--capture {
   fill: rgba(255, 80, 60, 0.45);
@@ -597,9 +597,6 @@ body:has(.arena) {
 .arena-camera__row {
   display: flex;
 }
-.arena-camera .arena-muted {
-  font-size: 10px;
-}
 
 /* Windows */
 .arena-hud {
@@ -907,8 +904,9 @@ body:has(.arena) {
 .arena-prompt {
   position: absolute;
   z-index: 30;
-  left: calc(50% + (var(--dock-left) - var(--dock-right)) / 2);
-  width: min(620px, calc(100% - var(--dock-left) - var(--dock-right) - 60px));
+  --clear-left: max(var(--dock-left), 220px);
+  left: calc(50% + (var(--clear-left) - var(--dock-right)) / 2);
+  width: min(620px, calc(100% - var(--clear-left) - var(--dock-right) - 60px));
   min-width: 340px;
   transform: translateX(-50%);
   display: flex;
@@ -963,7 +961,9 @@ body:has(.arena) {
   text-transform: uppercase;
 }
 .arena-prompt h2 {
-  font-size: 22px;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+  text-transform: none;
   line-height: 1.05;
 }
 .arena .arena-prompt blockquote {
@@ -1063,18 +1063,30 @@ body:has(.arena) {
   justify-items: center;
   gap: 6px;
 }
-.arena[data-narrow='true'] .arena-top__brand,
-.arena[data-narrow='true'] .arena-camera .arena-muted,
-.arena[data-narrow='true'] .arena-camera .arena-chips {
+.arena[data-narrow='true'] .arena-top__brand {
   display: none;
 }
 .arena[data-narrow='true'] .arena-top__nav {
   justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.arena[data-narrow='true'] .arena-top__nav .arena-btn {
+  padding: 4px 6px;
+}
+.arena[data-narrow='true'] .arena-top__nav select {
+  max-width: 124px;
+  padding: 4px;
 }
 .arena[data-narrow='true'] .arena-camera {
-  left: auto;
-  right: 8px;
-  bottom: 8px;
+  position: static;
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  display: flex;
+  border-radius: 0;
+  border-width: 1px 0;
 }
 .arena[data-narrow='true'] .arena-hud,
 .arena[data-narrow='true'] .arena-dock,
@@ -1106,5 +1118,7 @@ body:has(.arena) {
 }
 
 .arena[data-narrow='true'] .arena-stage {
+  position: relative;
+  height: 62vh;
   touch-action: pan-y;
 }
