@@ -45,6 +45,9 @@ import {
   OverridePanel,
   QuietQuitPanel,
 } from '../ui/panels/VerdictPanels';
+import type { ChatLine } from '../ui/arena/model';
+import { loadMatchView, saveMatchView, type MatchView } from './arenaMatch';
+import { LiveArena } from './LiveArena';
 import { RelationshipInspector } from '../ui/panels/RelationshipInspector';
 
 function stripStoredStatus(
@@ -114,6 +117,8 @@ export interface MatchScreenProps {
   readonly rosterPreamble?: readonly MatchEvent[];
   readonly identities?: readonly PieceIdentityRecord[];
   readonly matches?: readonly MatchRecord[];
+  /** Present for an exhibition match, which opens in the arena. */
+  readonly onExit?: () => void;
   readonly onMatchFinished?: (input: {
     readonly events: MatchSessionSnapshot['events'];
     readonly rosterEnd: StoredPieceState[];
@@ -135,6 +140,7 @@ export function MatchScreen({
   rosterPreamble = [],
   identities = [],
   matches = [],
+  onExit,
   onMatchFinished,
 }: MatchScreenProps): JSX.Element {
   const rosterForMatch = initialRoster ?? [];
@@ -148,6 +154,14 @@ export function MatchScreen({
   );
   const { board, roster, phase, pending, dialogueCue, playerSide } = snapshot;
   const [reported, setReported] = useState(false);
+  const [arenaChat, setArenaChat] = useState<readonly ChatLine[]>([]);
+  const [view, setView] = useState<MatchView>(() =>
+    onExit === undefined ? loadMatchView() : 'arena',
+  );
+  const switchView = (next: MatchView): void => {
+    setView(next);
+    if (onExit === undefined) saveMatchView(next);
+  };
   const [themeId, setThemeId] = useState<ThemeSetId>('regimental_1776');
   const [manifest, setManifest] = useState<ThemeManifest | null>(null);
   const studioSeed = useRef<MatchStudioSeed | null>(null);
@@ -296,6 +310,37 @@ export function MatchScreen({
     snapshot.winScore,
   ]);
 
+  const exhibition = onExit === undefined ? {} : { onExit };
+  if (view === 'arena' && studio !== null) {
+    return (
+      <LiveArena
+        snapshot={snapshot}
+        session={session}
+        refresh={refresh}
+        studio={studio}
+        seed={studioSeed.current}
+        roster={observedRoster}
+        identities={identities}
+        dialogue={dialogueLine}
+        phase={phaseLabel(phase, playerSide, () => board.turn())}
+        subtitle={
+          onExit === undefined ? `Match ${String(matchIndex)}` : 'Exhibition'
+        }
+        interactive={interactive}
+        themeId={themeId}
+        manifest={manifest}
+        onTheme={setThemeId}
+        reducedMotion={reducedMotion}
+        onClassic={() => {
+          switchView('classic');
+        }}
+        local={arenaChat}
+        onLocal={setArenaChat}
+        {...exhibition}
+      />
+    );
+  }
+
   return (
     <div className="match-screen">
       <header className="match-screen__header">
@@ -305,6 +350,20 @@ export function MatchScreen({
           {phaseLabel(phase, playerSide, () => board.turn())}
         </p>
         <div className="match-screen__themes">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              switchView('arena');
+            }}
+          >
+            Arena view
+          </button>
+          {onExit === undefined ? null : (
+            <button type="button" className="btn" onClick={onExit}>
+              Leave
+            </button>
+          )}
           {THEME_SET_IDS.map((id) => (
             <button
               key={id}

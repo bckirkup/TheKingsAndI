@@ -27,6 +27,7 @@ export interface CampaignHubProps {
   readonly onViewDebrief: (campaignId: string) => void;
   readonly onOpenStudio: () => void;
   readonly onOpenTable: () => void;
+  readonly onOpenArena: () => void;
 }
 
 export function CampaignHub({
@@ -34,6 +35,7 @@ export function CampaignHub({
   onViewDebrief,
   onOpenStudio,
   onOpenTable,
+  onOpenArena,
 }: CampaignHubProps): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [career, setCareer] = useState<CareerRecord | null>(null);
@@ -220,6 +222,9 @@ export function CampaignHub({
                 View campaign debrief
               </button>
             )}
+            <button type="button" className="btn" onClick={onOpenArena}>
+              Arena exhibition
+            </button>
             <button type="button" className="btn" onClick={onOpenStudio}>
               Piece studio
             </button>

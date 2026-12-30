@@ -100,6 +100,16 @@ commander implied / faith gap / perceived value / refusal threshold, plus
 panel ("Trust is -4"). Check these explicitly when auditing qualitative-label
 work.
 
+## Arena view
+
+Matches now open in the isometric arena. `http://localhost:5173/?arena=1`
+starts an exhibition match directly. To use the chessground steps above,
+click "Classic view" first. In the arena, click a piece
+(`.arena-piece__hit[data-square]`) and then a lit square
+(`.arena-tile--legal[data-square]` or `.arena-tile--capture`), or type an
+order such as `e2e4` into the chat box. `.arena-score[data-busy="true"]`
+marks a move in progress. `e2e4` then `d1h5` in the exhibition draws a refusal.
+
 ## Devin Secrets Needed
 
 None — the app is fully local and offline (no runtime LLM, no API key).

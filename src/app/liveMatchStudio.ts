@@ -56,15 +56,24 @@ export function studioFromMatch(input: {
   readonly playerSide: 'w' | 'b';
 }): StudioBoardState {
   let state = applyPresentation(EMPTY_STUDIO, openingSnapshot(input));
-  const projected = withSpeech(
-    projectMatchLog(input.events, input.seed),
-    input.playerSide,
+  const projected = presentationFromMatch(
+    input.events,
     input.seed,
+    input.playerSide,
   );
   for (const event of projected) {
     state = applyPresentation(state, event);
   }
   return reconcile(state, input.board, input.observation);
+}
+
+/** The match log as presentation beats the player is allowed to see. */
+export function presentationFromMatch(
+  events: readonly MatchEvent[],
+  seed: MatchStudioSeed,
+  playerSide: 'w' | 'b',
+): readonly PresentationEvent[] {
+  return withSpeech(projectMatchLog(events, seed), playerSide, seed);
 }
 
 function openingSnapshot(input: {
