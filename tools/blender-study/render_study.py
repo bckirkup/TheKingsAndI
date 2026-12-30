@@ -1,4 +1,4 @@
-"""Render the Regimental 1776 character study.
+"""Render the character study for any of the piece sets.
 
 blender -b --python tools/blender-study/render_study.py -- --detail 3 --views hero,head,back --moods all
 blender -b --python tools/blender-study/render_study.py -- --side continental --pieces all --views lineup,head
@@ -7,19 +7,18 @@ blender -b --python tools/blender-study/render_study.py -- --side continental --
 from __future__ import annotations
 
 import argparse
+import importlib
 import math
 import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-import continental  # noqa: E402
-import hessian  # noqa: E402
 from materials import Palette  # noqa: E402
 from meshkit import Builder  # noqa: E402
 from moods import MOODS  # noqa: E402
@@ -39,7 +38,11 @@ VIEWS = {
 }
 
 
-SIDES = {"hessian": hessian.CAST, "continental": continental.CAST}
+SIDES = ("hessian", "continental", "military", "medieval", "corporate", "victorian", "purist")
+
+
+def cast(side):
+    return importlib.import_module(side).CAST
 
 
 def parse():
@@ -48,7 +51,7 @@ def parse():
     p.add_argument("--detail", type=int, choices=(1, 2, 3), default=3)
     p.add_argument("--views", default="hero,head,back")
     p.add_argument("--moods", default="idle", help="comma-separated moods, or 'all'")
-    p.add_argument("--side", choices=tuple(SIDES), default="hessian")
+    p.add_argument("--side", choices=SIDES, default="hessian")
     p.add_argument("--pieces", default="bishop", help="comma-separated pieces, or 'all'")
     p.add_argument("--height", type=int, default=1400)
     p.add_argument("--samples", type=int, default=96)
@@ -123,7 +126,7 @@ def main():
     for mood in moods:
         if mood not in MOODS:
             raise SystemExit(f"unknown mood {mood}; choose from {', '.join(MOODS)}")
-    CAST = SIDES[args.side]
+    CAST = cast(args.side)
     pieces = list(CAST) if args.pieces == "all" else args.pieces.split(",")
     for piece in pieces:
         if piece not in CAST:
@@ -135,11 +138,12 @@ def main():
 
 def render_mood(args, out, piece, mood):
     scene = setup_render(args.samples)
-    SIDES[args.side][piece](Builder(args.detail), Palette(args.detail), mood)
+    cast(args.side)[piece](Builder(args.detail), Palette(args.detail), mood)
     stem = mood if piece == "bishop" else f"{piece}-{mood}"
     if args.side != "hessian":
         stem = f"{args.side}-{piece}-{mood}"
-    head = bpy.data.objects["HeadPivot"].matrix_world.copy()
+    pivot = bpy.data.objects.get("HeadPivot")
+    head = pivot.matrix_world.copy() if pivot else Matrix.Translation((0, 0, 1.2))
     look = head.to_3x3() @ Vector((0, -1, 0))
 
     rig = bpy.data.objects.new("LightRig", None)

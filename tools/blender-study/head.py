@@ -48,6 +48,9 @@ class Look:
     hair: str = "rolls"  # rolls | updo | loose
     hat: object = None  # callable(b, pal); None keeps the mitre
     queue: bool = True  # False when the figure drapes its own queue
+    whiskers: float = 0.0  # length of a full beard; 0 for none
+    chops: bool = False  # mutton-chop side whiskers
+    relative: bool = False  # derive cheek and stubble tones from the skin colour
 
 
 L = Look()
@@ -180,6 +183,9 @@ def _tone(p):
     base = _base_tone()
     ruddy = np.array(srgb("#b0604c"))
     shade = np.array(srgb("#8f6a5a"))
+    if L.relative:
+        ruddy = base * np.array((1.08, 0.72, 0.68))
+        shade = base * np.array((0.62, 0.62, 0.66))
     ax = abs(p.x)
     front = smooth(0.0, -0.05, p.y)
     r = front * (0.7 * gauss(ax, 0.042, 0.018) * gauss(p.z, -0.03, 0.016) + 0.7 * gauss(ax, 0, 0.014) * gauss(p.z, -0.034, 0.012))
@@ -225,6 +231,8 @@ def build_head(b, pal, face=Face(), cap_tilt=0.0, look=Look()):
     if d >= 2:
         _face(b, pal)
     _hair(b, pal)
+    if L.whiskers or L.chops:
+        _whiskers(b, pal)
     start = len(b.objects)
     (L.hat or build_mitre)(b, pal)
     if cap_tilt:
@@ -372,8 +380,105 @@ def _mouth(b, pal):
                 break
 
 
+def _whiskers(b, pal):
+    d = b.detail
+
+    def edge(a):
+        # Upper line of the beard from the chin to the sideburn.
+        return profile([(0, -0.082), (0.3, -0.078), (0.5, -0.052), (0.8, -0.04), (1.2, -0.02), (1.4, 0.02)], abs(a))[0]
+
+    def pt(a, v, lift=0.0):
+        top = edge(a)
+        z = lerp(top, -0.112, v)
+        front = max(0.0, math.cos(a)) ** 1.5
+        thick = 0.002 + 0.011 * smooth(0, 0.35, v) * (0.6 + 0.5 * front) + lift
+        p = head_point(a, z, d, inflate=thick)
+        # Keep the lower beard broad so it ends in a rounded edge.
+        wide = head_point(a, min(top, -0.08), d, inflate=thick)
+        k = smooth(0.4, 1.0, v) * min(1.0, L.whiskers / 0.05)
+        p.x = lerp(p.x, wide.x * 0.85, k)
+        p.y = lerp(p.y, wide.y, k * 0.7)
+        drop = L.whiskers * v ** 1.6 * (0.2 + 0.8 * front)
+        p.z -= drop
+        p.y -= 0.2 * drop * front
+        return jaw(p)
+
+    if L.whiskers:
+        b.grid("Beard", lambda u, v: pt(lerp(-1.4, 1.4, u), v), 80, 16, pal.tache, solid=0.006, flip=True)
+        chin = pt(0, 1.0)
+        b.ellipsoid("BeardChin", V(0, chin.y + 0.03, chin.z + 0.018 + L.whiskers * 0.3), (0.045, 0.032, 0.022 + L.whiskers * 0.35), pal.tache)
+        for i in range(46):
+            a = lerp(-1.3, 1.3, i / 45)
+            e = 0.9 + 0.12 * math.sin(i * 2.7)
+            pts = [pt(a, t, 0.002) for t in (0.12, 0.4, 0.7, e)]
+            b.tube(f"BeardLock{i}", pts, lambda t: lerp(0.006, 0.002, t), pal.tache, n=6, m=8, up=(math.sin(a), -math.cos(a), 0))
+    if L.chops:
+        for s in (-1, 1):
+            def chop(u, v, lift=0.0, s=s):
+                a = s * lerp(0.62, 1.45, u)
+                top = lerp(-0.062, 0.03, smooth(0.1, 0.85, u))
+                low = lerp(-0.085, -0.1, math.sin(math.pi * min(1, u * 1.2 + 0.1)))
+                body = math.sin(math.pi * (0.08 + 0.84 * u)) ** 0.7
+                thick = 0.001 + 0.012 * body * smooth(0, 0.6, v) + lift
+                p = head_point(a, lerp(top, low, v), d, inflate=thick)
+                p.z -= 0.012 * body * v ** 2
+                p.x += s * 0.006 * body * v
+                return jaw(p)
+            b.grid(f"Chop{s}", chop, 24, 12, pal.tache, solid=0.004, flip=s > 0)
+            for i in range(16):
+                u = lerp(0.05, 0.95, i / 15)
+                a = s * lerp(0.62, 1.45, u)
+                e = 0.95 + 0.1 * math.sin(i * 2.7)
+                b.tube(f"ChopLock{s}{i}", [chop(u, t, 0.001) for t in (0.15, 0.45, 0.75, e)], lambda t: lerp(0.005, 0.002, t), pal.tache, n=6, m=8,
+                       up=(math.sin(a), -math.cos(a), 0))
+
+
+def _short_hair(b, pal, volume=1.0):
+    """Close-cut hair over the whole scalp, fuller on top."""
+    d = b.detail
+
+    def low(a):
+        side = abs((a + math.pi) % TAU - math.pi)
+        recede = 0.018 * L.age * gauss(side, 0.55, 0.3) + 0.01 * L.age
+        part = 0.012 * L.soft * gauss(a if a < math.pi else a - TAU, -0.3, 0.15)
+        return profile([(0, 0.058), (0.5, 0.052), (0.9, 0.035), (1.25, 0.0), (1.38, -0.005), (1.55, 0.016), (1.95, 0.0), (2.3, -0.06), (3.2, -0.08)], side)[0] + recede * smooth(1.0, 0.6, side) + part
+
+    def fn(u, v):
+        a = u * TAU
+        z = lerp(low(a), 0.118, v)
+        k = smooth(0, 0.15, v)
+        top = smooth(0.02, 0.09, z)
+        wave = 0.002 * math.sin(a * 14 + v * 10) + 0.0008 * math.sin(a * 37 - v * 6)
+        return head_point(a, z, d, inflate=0.0005 + k * (0.004 + 0.014 * top * volume) + k * volume * wave)
+    b.grid("Hair", fn, 160, 36, pal.hair, closed=True, cap1=True)
+
+
 def _hair(b, pal):
     d = b.detail
+    if L.hair in ("short", "crop", "bun", "long"):
+        _short_hair(b, pal, {"short": 1.0, "crop": 0.3}.get(L.hair, 0.8))
+        if L.hair in ("bun", "long"):
+            for s in (-1, 1):
+                for j in range(3):
+                    o = j * 0.012
+                    path = [(-0.3 + s * 0.05, 0.075 + o), (s * 0.5, 0.062 + o), (s * 1.0, 0.04 + o), (s * 1.5, 0.025 + o), (s * 2.1, 0.015 + o), (s * 2.8, 0.005 + o)]
+                    b.tube(f"Sweep{s}{j}", [head_point(a, min(z, 0.11), d, inflate=0.006) for a, z in path],
+                           lambda t: (0.003 + 0.014 * math.sin(math.pi * t) ** 0.6, 0.003 + 0.008 * math.sin(math.pi * t)), pal.hair, n=14, m=30, up=(s, 0, 0.5))
+        if L.hair == "bun":
+            b.ellipsoid("Bun", (0, 0.115, 0.0), (0.045, 0.035, 0.042), pal.hair, n=32, m=20, deform=lambda q: 1 + 0.04 * math.sin(math.atan2(q.z, q.x) * 10 + q.y * 6))
+        if L.hair == "long":
+            def fall(a, v, lift=0.0, extra=0.0):
+                back = max(0.0, -math.cos(a))
+                top = head_point(a, 0.06, d, inflate=0.004)
+                out = V(top.x, top.y, 0).normalized()
+                r = 0.026 * smooth(0, 0.35, v) + 0.035 * smooth(0.6, 1, v) + 0.004 * math.sin(v * 9 + a * 3) * v + lift
+                return V(top.x, top.y + 0.035 * v, lerp(0.06, -0.19 - 0.05 * back - extra, v)) + out * r
+            b.grid("HairFall", lambda u, v: fall(lerp(1.3, TAU - 1.3, u), v * 0.95, 0.004 * math.sin(u * 70 + v * 6)), 120, 20, pal.hair, solid=0.012, flip=True)
+            for i in range(26):
+                a = lerp(1.25, TAU - 1.25, i / 25)
+                pts = [fall(a + 0.08 * math.sin(t * 5 + i * 1.7), t, 0.006, 0.015 * math.sin(i * 2.4)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+                b.tube(f"Lock{i}", pts, lambda t: (0.004 + 0.018 * math.sin(math.pi * (0.1 + 0.85 * t)), 0.003 + 0.01 * math.sin(math.pi * (0.1 + 0.85 * t))), pal.hair, n=10, m=20, up=(math.sin(a), -math.cos(a), 0))
+        return
 
     def cap(u, v):
         a = lerp(1.25, TAU - 1.25, u)
