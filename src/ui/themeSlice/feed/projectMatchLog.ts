@@ -77,6 +77,9 @@ function foldEvent(
   switch (event.t) {
     case 'MOVE':
       return [projectMove(board, event)];
+    case 'KING_EXPOSED_TURN_CEDED':
+      cedeTurn(board);
+      return [];
     case 'CAPTURE': {
       const capture = projectCapture(board, event);
       return capture === null ? [] : [capture];
@@ -165,8 +168,6 @@ function foldEvent(
     case 'REGARD':
     case 'BITTERNESS_FORMED':
     case 'SHAME_EXPOSURE':
-    case 'KING_EXPOSED_TURN_CEDED':
-      cedeTurn(board);
       return [];
     case 'PSYCH_DELTA':
     case 'GRIEF_MOURNING':

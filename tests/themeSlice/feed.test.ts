@@ -95,6 +95,42 @@ describe('projectMatchLog', () => {
     });
   });
 
+  it('keeps the turn after a hope event', () => {
+    const projected = projectMatchLog(
+      [
+        move({
+          ply: 1,
+          san: 'e4',
+          pieceId: 'w-pawn',
+          verdict: 'COMPLIANT_EXECUTION',
+        }),
+        {
+          t: 'HOPE_REKINDLED',
+          ply: 1,
+          pieceId: 'w-pawn',
+          object: 'promotion',
+          prospect: 1,
+        },
+        move({
+          ply: 2,
+          san: 'c5',
+          pieceId: 'b-pawn',
+          verdict: 'COMPLIANT_EXECUTION',
+        }),
+      ],
+      {
+        fen: START_FEN,
+        pieces: [
+          piece('w-king', 'King', 'w', 'e1'),
+          piece('w-pawn', 'Pawn', 'w', 'e2'),
+          piece('b-king', 'King', 'b', 'e8'),
+          piece('b-pawn', 'Pawn', 'b', 'c7'),
+        ],
+      },
+    );
+    expect(projected.map((event) => event.type)).toEqual(['move', 'move']);
+  });
+
   it('emits no capture when the last move was a different ply or mover', () => {
     const seed = captureSeed();
     const played = move({
