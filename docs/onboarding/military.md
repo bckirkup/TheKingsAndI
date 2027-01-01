@@ -1,6 +1,7 @@
 # Onboarding — the military pack
 
 **Default pack. Shipped first.** Voice: ranks, orders, the line, the field.
+Study cast: Colonel, Tanker, Gunner, Chaplain, Paratrooper, Rifleman.
 
 ## Who you are
 

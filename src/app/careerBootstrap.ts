@@ -1,5 +1,5 @@
 import { createSeededRandom } from '../core/random';
-import namesPack from '../narrative/packs/military/names.json';
+import { DEFAULT_WORLD_ID, loadNarrativePack } from '../narrative/packLoader';
 import { createFreshPieceState, unitForIndex } from '../orchestration/roster';
 import {
   DISPOSITION_SPREAD,
@@ -15,7 +15,13 @@ import type {
   StoredPieceState,
 } from '../persistence/types';
 
-export const SQUAD_NAMES: readonly string[] = namesPack.squadNames;
+export function squadNamesFor(
+  worldId: string = DEFAULT_WORLD_ID,
+): readonly string[] {
+  return loadNarrativePack(worldId).names.squadNames;
+}
+
+export const SQUAD_NAMES: readonly string[] = squadNamesFor();
 
 function roleOrder(): readonly PieceRole[] {
   return ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'];
@@ -24,6 +30,7 @@ function roleOrder(): readonly PieceRole[] {
 export function bootstrapRoster(
   seed: number,
   dispositionSpread = DISPOSITION_SPREAD,
+  worldId: string = DEFAULT_WORLD_ID,
 ): {
   readonly roster: StoredPieceState[];
   readonly identities: PieceIdentityRecord[];
@@ -32,6 +39,7 @@ export function bootstrapRoster(
   const randomUnit = random.nextInt(10_000) / 10_000;
   const roster: StoredPieceState[] = [];
   const identities: PieceIdentityRecord[] = [];
+  const squadNames = squadNamesFor(worldId);
   let index = 0;
   const roleCounts = poolRoleCountsForReserveDepth(
     reserveDepthForConfig(SQUAD_CONFIG),
@@ -59,7 +67,7 @@ export function bootstrapRoster(
       });
       identities.push({
         id,
-        name: SQUAD_NAMES[index] ?? `Squad member ${index + 1}`,
+        name: squadNames[index] ?? `Squad member ${index + 1}`,
         bornInMatch: 0,
         originRole,
         identityCreationSeed: creationSeed,

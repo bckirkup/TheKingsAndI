@@ -1,4 +1,4 @@
-import commendationsPack from '../narrative/packs/military/commendations.json';
+import { DEFAULT_WORLD_ID, loadNarrativePack } from '../narrative/packLoader';
 import { COMMENDATION_CONFIG } from './commendationConfig';
 import { foldLearningDelta, type LearningDelta } from './learningDelta';
 import { giniCoefficient } from './transcript';
@@ -45,20 +45,30 @@ export interface PlayerCommendationSet {
   readonly learningDelta: LearningDelta | null;
 }
 
-const PLAYER_LABELS: Record<PlayerCommendationId, string> = {
-  evenness_of_attention: commendationsPack.player.evenness_of_attention.label,
-  best_of_the_best: commendationsPack.player.best_of_the_best.label,
-  nobody_drowned: commendationsPack.player.nobody_drowned.label,
-  overcoming_a_weakness: commendationsPack.player.overcoming_a_weakness.label,
-  grit_and_endurance: commendationsPack.player.grit_and_endurance.label,
-  overall_improvement: commendationsPack.player.overall_improvement.label,
-  honest_sacrifice: commendationsPack.player.honest_sacrifice.label,
-  repaired_breach: commendationsPack.player.repaired_breach.label,
-};
+function playerLabelsFor(
+  worldId: string = DEFAULT_WORLD_ID,
+): Record<PlayerCommendationId, string> {
+  const player = loadNarrativePack(worldId).commendations.player;
+  return {
+    evenness_of_attention: player.evenness_of_attention.label,
+    best_of_the_best: player.best_of_the_best.label,
+    nobody_drowned: player.nobody_drowned.label,
+    overcoming_a_weakness: player.overcoming_a_weakness.label,
+    grit_and_endurance: player.grit_and_endurance.label,
+    overall_improvement: player.overall_improvement.label,
+    honest_sacrifice: player.honest_sacrifice.label,
+    repaired_breach: player.repaired_breach.label,
+  };
+}
+
+const PLAYER_LABELS: Record<PlayerCommendationId, string> = playerLabelsFor();
 
 /** Behavioural citation for an award id (debrief/certificate copy). */
-export function commendationCitation(id: PlayerCommendationId): string {
-  return commendationsPack.player[id].citation;
+export function commendationCitation(
+  id: PlayerCommendationId,
+  worldId: string = DEFAULT_WORLD_ID,
+): string {
+  return loadNarrativePack(worldId).commendations.player[id].citation;
 }
 
 function mean(values: readonly number[]): number {
@@ -377,6 +387,8 @@ export function foldFacilitatorCommendations(): readonly FacilitatorCommendation
   ];
 }
 
-export function commendationLabelsForLeakageScan(): readonly string[] {
-  return Object.values(PLAYER_LABELS);
+export function commendationLabelsForLeakageScan(
+  worldId: string = DEFAULT_WORLD_ID,
+): readonly string[] {
+  return Object.values(playerLabelsFor(worldId));
 }

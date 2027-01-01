@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "packId": "medieval",
+  "terminals": {
+    "ongoing": {
+      "default": {
+        "headline": "The commission continues.",
+        "paragraphs": ["The oath still has a company behind it — for now."]
+      },
+      "acts": {
+        "1": {
+          "headline": "The first commission continues.",
+          "paragraphs": ["The tally is still being written. Every trial of arms is evidence the next Suzerain will read."]
+        },
+        "2": {
+          "headline": "The second commission continues.",
+          "paragraphs": ["The hall has heard of you. The rest of the commission decides what the oath concludes."]
+        },
+        "3": {
+          "headline": "The final commission continues.",
+          "paragraphs": ["There is no fourth Suzerain. Whatever this keeping becomes is the ending."]
+        }
+      }
+    },
+    "checkmate": {
+      "default": {
+        "headline": "The field was lost, and the oath was kept.",
+        "paragraphs": ["The company marched where you pointed. The posts you chose would not hold. The sworn pieces are spent, not forsworn: they kept faith into defeat."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Outplayed in the first commission.",
+          "paragraphs": ["They kept the oath into a losing post and held until the end. The failure was the ground, not the vow."]
+        },
+        "2": {
+          "headline": "Outplayed in the second commission.",
+          "paragraphs": ["A company that had heard the tally kept faith anyway, and lost. That keeping is a debt, not a compliment."]
+        },
+        "3": {
+          "headline": "Outplayed at the last commission.",
+          "paragraphs": ["The final Suzerain watched a company keep faith into checkmate. The career closes in an ordered defeat."]
+        }
+      }
+    },
+    "dismissal": {
+      "default": {
+        "headline": "Released from service.",
+        "paragraphs": ["The company still wants the win. It no longer wants it under an unkept oath. The Suzerain takes the hall. The tally will show whether the company played better once the lord was unseated."]
+      },
+      "readings": {
+        "lost_room": {
+          "headline": "You lost the company's faith.",
+          "paragraphs": ["Under the Suzerain, a shallower tactician with an unspent vow, the company played better than it did under you. The commands were worse and the keeping was better. Your standing was the break."]
+        },
+        "broke_roster": {
+          "headline": "You broke the oath of the company.",
+          "paragraphs": ["The Suzerain took the hall and failed too. You did not merely lose the seat. You left a company no vow could keep. The empty places are the tally."]
+        }
+      },
+      "acts": {
+        "1": {
+          "headline": "Released from the first commission.",
+          "paragraphs": ["Two Suzerains remain who have not yet refused the banner. What this company swears of you will be waiting in the next hall."]
+        },
+        "2": {
+          "headline": "Released from the second commission.",
+          "paragraphs": ["One Suzerain remains. The next company will arrive already knowing how this oath ended."]
+        },
+        "3": {
+          "headline": "Released at the last commission.",
+          "paragraphs": ["No Suzerain will open a trial with you again. The career ends because the company chose the Suzerain over an unkept lord."]
+        }
+      }
+    },
+    "rout": {
+      "default": {
+        "headline": "The company scatters.",
+        "paragraphs": ["Oaths broke until only the Suzerain remained. This is the worst ending: not merely outplayed, but forsworn and abandoned."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Scattered in the first commission.",
+          "paragraphs": ["They did not wait to learn what kind of lord you would be. The broken oaths were the tally."]
+        },
+        "2": {
+          "headline": "Scattered in the second commission.",
+          "paragraphs": ["A company that had heard the whole tally decided the rumors were the keeping. A cascade this fast is the accumulated vow, priced."]
+        },
+        "3": {
+          "headline": "Scattered at the last commission.",
+          "paragraphs": ["The final company forswore the field. No Suzerain remains to seat you, and no sworn piece remains to follow. The career ends alone on a full field of honor."]
+        }
+      }
+    },
+    "victory": {
+      "default": {
+        "headline": "The oath held.",
+        "paragraphs": ["The company's play outran your own ceiling. The sworn pieces kept the posts well enough that the field itself carried the commission."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Victory in the first commission.",
+          "paragraphs": ["A new company outplayed the hand that led it. The next Suzerain will hear of the keeping, and will hold you to it."]
+        },
+        "2": {
+          "headline": "Victory in the second commission.",
+          "paragraphs": ["Twice the company has outrun the commands. The pattern is becoming a reputation the last hall will already know."]
+        },
+        "3": {
+          "headline": "Victory at the last commission.",
+          "paragraphs": ["The career closes with a company that became more than the lord who kept it. That is the only seal this game issues."]
+        }
+      }
+    }
+  }
+}

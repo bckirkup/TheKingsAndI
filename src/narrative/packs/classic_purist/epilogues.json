@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "packId": "classic_purist",
+  "terminals": {
+    "ongoing": {
+      "default": {
+        "headline": "The sheet continues.",
+        "paragraphs": ["The orders still have a set behind them."]
+      },
+      "acts": {
+        "1": {
+          "headline": "The first game continues.",
+          "paragraphs": ["The sheet is still open. Every game is evidence the next King will read."]
+        },
+        "2": {
+          "headline": "The second game continues.",
+          "paragraphs": ["The record is known. The rest of the sheet decides the conclusion."]
+        },
+        "3": {
+          "headline": "The final game continues.",
+          "paragraphs": ["There is no fourth King. The sheet is the ending."]
+        }
+      }
+    },
+    "checkmate": {
+      "default": {
+        "headline": "Loss. The set still followed.",
+        "paragraphs": ["The set played the orders. The chosen squares would not hold. The pieces are spent, not forfeit."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Loss in the first game.",
+          "paragraphs": ["They followed a losing line to the end. The failure was the position."]
+        },
+        "2": {
+          "headline": "Loss in the second game.",
+          "paragraphs": ["A set that knew the record followed anyway, and lost."]
+        },
+        "3": {
+          "headline": "Loss at the last game.",
+          "paragraphs": ["The final King watched the set follow into checkmate. The career closes in an ordered loss."]
+        }
+      }
+    },
+    "dismissal": {
+      "default": {
+        "headline": "Forfeiture.",
+        "paragraphs": ["The set still wants the win. It no longer wants it under this hand. The King takes the board. The sheet will show whether the set played better once the seat ended."]
+      },
+      "readings": {
+        "lost_room": {
+          "headline": "You lost the set.",
+          "paragraphs": ["Under the King, a shallower player with an unspent seat, the set played better than it did under you. The orders were worse and the result was better."]
+        },
+        "broke_roster": {
+          "headline": "You broke the set.",
+          "paragraphs": ["The King took the board and failed too. You left a set no hand could play. The empty squares are the sheet."]
+        }
+      },
+      "acts": {
+        "1": {
+          "headline": "Forfeit in the first game.",
+          "paragraphs": ["Two Kings remain. What this set records will be waiting at the next board."]
+        },
+        "2": {
+          "headline": "Forfeit in the second game.",
+          "paragraphs": ["One King remains. The next set will arrive already knowing how this sheet ended."]
+        },
+        "3": {
+          "headline": "Forfeit at the last game.",
+          "paragraphs": ["No King will open a game with you again. The set chose the King over the hand."]
+        }
+      }
+    },
+    "rout": {
+      "default": {
+        "headline": "Resignation en masse.",
+        "paragraphs": ["Pieces forfeited until only the King remained. The set abandoned the board."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Resignation in the first game.",
+          "paragraphs": ["They did not wait. The forfeits were the sheet."]
+        },
+        "2": {
+          "headline": "Resignation in the second game.",
+          "paragraphs": ["A set that knew the record left. The cascade is the accumulated sheet, priced."]
+        },
+        "3": {
+          "headline": "Resignation at the last game.",
+          "paragraphs": ["The final set left. No King remains to seat you, and no piece remains to follow."]
+        }
+      }
+    },
+    "victory": {
+      "default": {
+        "headline": "Win.",
+        "paragraphs": ["The set's play outran your own ceiling. The positions carried the sheet."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Win in the first game.",
+          "paragraphs": ["A new set outplayed the hand that ordered it. The next King will hold you to it."]
+        },
+        "2": {
+          "headline": "Win in the second game.",
+          "paragraphs": ["Twice the set has outrun the orders. The pattern is on the sheet."]
+        },
+        "3": {
+          "headline": "Win at the last game.",
+          "paragraphs": ["The career closes with a set that became more than the hand that ordered it."]
+        }
+      }
+    }
+  }
+}

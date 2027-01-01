@@ -1,0 +1,204 @@
+{
+  "version": 3,
+  "packId": "classic_purist",
+  "situations": {
+    "refusal.low_trust": [
+      "The order stands. The reason for following it does not. Not {san}.",
+      "No {san}. The record does not support the order.",
+      "I will not play {san}. Trust is gone.",
+      "After the last orders, {san} is refused.",
+      "Give {san} to a piece that still follows. I do not.",
+      "Not {san}. The hand has not earned the move.",
+      "{san} refused. Cause: the orders before it."
+    ],
+    "refusal.expendable": [
+      "After {san}, this square is given away. I refuse.",
+      "{san} spends the {role}. I will not be that piece.",
+      "The plan needs a sacrifice. Not this {role}. Not {san}.",
+      "I am not the price of {san}.",
+      "Order {san} from a piece already spent, or not at all.",
+      "I know the cost of {san}. I refuse it.",
+      "My square is not for {san}."
+    ],
+    "refusal.able_uncared": [
+      "{san} is correct. The cost to this piece was not counted. I refuse.",
+      "Yes, {san} wins. No regard for the {role}. Not played.",
+      "Right move. Cold order. Not {san}.",
+      "The order is sound. The piece was not considered. Not {san}.",
+      "I see {san}. I also see that the piece does not matter to the order.",
+      "The board was read. The piece was not. Not {san}.",
+      "{san} would work. The order did not name the cost. Refused."
+    ],
+    "refusal.no_faith": [
+      "Neither {san} nor the hand. Refused.",
+      "{san} is wrong. The record earns no doubt. Refused.",
+      "Judgment and care both failed. Not {san}.",
+      "Poor move. No remaining faith. No to {san}.",
+      "A {role} asked to trust {san}. No faith left.",
+      "Wrong move, cold hand. {san} refused.",
+      "Move and hand both fail. Not {san}."
+    ],
+    "override.forced": [
+      "Forced move. I play {san}. The refusal stays on the sheet.",
+      "Override. {san} is played. The cause is the force, not consent.",
+      "I obey {san}. I do not accept the order.",
+      "The {role} moves to {san}. Forced.",
+      "Forced {san}. Recorded.",
+      "{san}, under protest.",
+      "The square moves to {san}. The record does not change."
+    ],
+    "override.able_uncared": [
+      "Forced {san}. The move was right. The regard was not.",
+      "Forced to {san}. Sound move. Sound grievance.",
+      "Overridden. {san}: correct, and cold.",
+      "The {role} obeys {san}. Wrong about neither.",
+      "{san}. Right order. No regard. Both on the sheet.",
+      "{san} as forced. Right board. Wrong piece.",
+      "I go to {san} because it was forced. Correct is not followed."
+    ],
+    "desertion.mutiny": [
+      "After {san}, the file is not worth holding. I resign the square.",
+      "I forfeit the square. Cause: {san}.",
+      "The order stands. I leave. {san} is the trigger.",
+      "No more orders. I resign after {san}.",
+      "My square, my forfeit. {san}.",
+      "Empty {role} square. Cause: {san}.",
+      "I leave the board after {san}."
+    ],
+    "desertion.after_override": [
+      "One forced move. Not another. I resign after {san}.",
+      "I played the last override. I forfeit now. Cause: {san}.",
+      "Override is the cause. I leave after {san}.",
+      "The square was taken without consent. I resign. {san}.",
+      "A forced move ends the following. I leave after {san}.",
+      "Last order was force. I resign the square. {san}.",
+      "Overridden once. I forfeit after {san}."
+    ],
+    "desertion.after_casualty": [
+      "Pieces were spent. I will not be next. I resign after {san}.",
+      "The others fell on orders. I leave before {san}.",
+      "They fell. {san} is where I stop.",
+      "I will not fill the next square for {san}. Forfeit.",
+      "One more piece. Not mine. I resign after {san}.",
+      "The casualty list is the cause. I leave after {san}.",
+      "Empty squares are the report. I resign. {san}."
+    ],
+    "desertion.despair": [
+      "The game was lost before {san}. I resign the square.",
+      "I refuse the position, not only {san}. Forfeit.",
+      "The sheet is closed. I leave after {san}.",
+      "A {role} can see the end. I resign after {san}.",
+      "Every square left is lost. I resign mine. Cause: {san}.",
+      "No remaining belief in the game. I leave after {san}.",
+      "The set is finished. I am the first to leave. {san}."
+    ],
+    "quiet_quit.compliance": [
+      "{san}. Nothing more.",
+      "Hollow move: {san}.",
+      "Yes to {san}. No effort.",
+      "The {role} complies with {san}. That is all.",
+      "{san}. Legal. Empty.",
+      "{san}. The move, and nothing behind it.",
+      "Still here. {san}. That is all."
+    ],
+    "compliant.order": [
+      "{san}.",
+      "Played {san}.",
+      "{san}, as ordered.",
+      "The {role} plays {san}.",
+      "{san}. Done.",
+      "Order: {san}.",
+      "{san}. Recorded."
+    ],
+    "compliant.fatalistic": [
+      "{san}. It changes nothing.",
+      "No good end. {san} anyway.",
+      "The {role} plays {san}. Cost ignored.",
+      "{san}. Last obedience.",
+      "{san}. The game was already lost.",
+      "{san}. Compliance is not hope.",
+      "I play {san}. Argument costs more."
+    ],
+    "heroic.sacrifice": [
+      "{san}. I take the cost.",
+      "If this {role}, then {san}.",
+      "Danger seen. {san} accepted.",
+      "Take the square. {san}.",
+      "This {role} pays: {san}.",
+      "I hold {san}.",
+      "Name on the sheet. {san}."
+    ],
+    "rout.cascade": [
+      "Resignation en masse after {san}.",
+      "They leave one by one. Last order {san}.",
+      "No set remains for {san}.",
+      "The {role}s are gone.",
+      "{san} was the last order heard.",
+      "The set emptied after {san}.",
+      "No piece answers. {san}."
+    ],
+    "dismissal.censure": [
+      "Forfeiture. The seat ends. Cause: the orders, not the set.",
+      "The King takes the board. Your orders stop.",
+      "You are forfeit. The pieces play on.",
+      "The set remains. Your seat does not.",
+      "We left the hand, not the game.",
+      "The set outlives the player.",
+      "Leave the seat. The King plays the rest."
+    ],
+    "capture.taken": [
+      "Taken on {san}. I was left on that square.",
+      "Off the board after {san}. The order placed me there.",
+      "Capture. Cause: the order that spent me on {san}.",
+      "This {role} is taken. I held the named square until {san}.",
+      "Taken. Last order walked me into {san}.",
+      "Taken after {san}. The square was left exposed.",
+      "I am taken because {san} found me where I was left."
+    ],
+    "capture.struck": [
+      "{san}. Capture, as ordered.",
+      "Taken. {san} was the order.",
+      "I struck on {san}. The order sent me.",
+      "Opposing piece off after {san}.",
+      "{san}. Capture recorded.",
+      "Closed on {san}. The order pointed.",
+      "One taken. {san}."
+    ],
+    "promotion.attained": [
+      "Promotion on {san}. The ordered file is the cause.",
+      "New piece after {san}.",
+      "{san} reached the far rank.",
+      "Pawn to new piece. Cause: {san}.",
+      "I am no longer the old piece. {san} finished the walk.",
+      "Promotion. Cause: {san}.",
+      "New piece. Last step {san}."
+    ],
+    "victory.close": [
+      "Game closes on {san}. The set still answered.",
+      "Win. Last move {san}.",
+      "Won. {san} executed.",
+      "The King still has a set. {san}.",
+      "Our result. {san} was followed.",
+      "Win after {san}. The set held.",
+      "This {role} remains. {san} closed it."
+    ],
+    "defeat.close": [
+      "Game closes on {san}. The chosen squares would not hold.",
+      "Loss. Last order {san}. Positions the cause.",
+      "Checkmate. The set followed a losing line.",
+      "Finished. {san}. Losing line the cause.",
+      "The King is boxed. Orders spent the set.",
+      "Loss after {san}. Squares already lost.",
+      "This {role} stayed. Loss is the position."
+    ],
+    "mourning.fallen": [
+      "A piece taken on {san}. That square was left uncovered.",
+      "Empty place after {san}. The order spent the piece.",
+      "They fell. The square was not safe. Cause: {san}.",
+      "{san} took one of ours from a named square.",
+      "The set is shorter. {san} found a piece placed there.",
+      "Fallen. Ordered onto that file. {san}.",
+      "Gone after {san}. Square and order remembered."
+    ]
+  }
+}
