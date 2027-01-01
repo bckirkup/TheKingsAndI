@@ -32,17 +32,17 @@
     {
       "key": "help.save",
       "title": "Saving",
-      "body": "The career is kept on this device as you play. Save writes the campaign and, during a match, the current settled position. An order still being judged is not saved until it finishes. Closing the tab after a save can resume the same match."
+      "body": "The career is kept on this device as you play. Save writes the campaign and, during a match, the last settled position. An order still being judged is not saved: the engine finishes a ply as one closed round, and a half-judged order is abandoned rather than stored. Closing the tab after a save can resume the same match, including the arena chat from that settled position."
     },
     {
       "key": "help.exit",
       "title": "Leaving",
-      "body": "Leave returns you to the campaign table. If a match is unfinished, you will be asked to save it or to abandon the unfinished match. Abandoned match progress is lost; the campaign record of finished matches remains."
+      "body": "Leave, in the session bar, returns you to the campaign table. If a match is unfinished, you will be asked to save the last settled position or to abandon the unfinished match. Abandoned match progress is lost; the campaign record of finished matches remains."
     },
     {
       "key": "help.intro",
       "title": "The introduction",
-      "body": "The opening is a gathering: the pieces dress the board, take their places, and wait to meet you. The score is synthesized for this game, including public-domain fragments arranged as a quiet prelude. It can be skipped. Replay it from the campaign table or from this help. Captions stay on, including the musical beats. Sound starts muted until you press Play or Unmute. Reduced motion holds a still instead of advancing on its own."
+      "body": "The opening is a gathering: the pieces dress the board, take their places, and wait to meet you. The film and score are made for this game, including public-domain fragments arranged as a quiet prelude. Skip on the gathering continues to the appointment. Replay either from the campaign table or from this help. Captions stay on, including the musical beats. Sound starts muted until you press Play or Unmute. Reduced motion holds a still instead of advancing on its own."
     }
   ]
 }

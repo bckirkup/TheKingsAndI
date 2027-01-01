@@ -18,7 +18,7 @@ is committed data, expanded and selected deterministically.
 | Noun map (leader/roster/roles/domain/events/verdicts/stages) | `nounMap.json` | `NOUN_MAP`; the schema future packs must cover | Data (accessible) |
 | Appointment scene beats | `scene.json` | `SCENE_COPY` → first-run / replay scene | Live |
 | In-app help topics | `help.json` | `HELP_COPY` → Help panel | Live |
-| Opening gathering stills, captions, expected film and score paths | `introSequence.json` | `INTRO_SEQUENCE` → intro surface | Live (film still optional; synthesized score shipped) |
+| Opening gathering stills, captions, film and score paths | `introSequence.json` | `INTRO_SEQUENCE` → intro surface | Live (film and synthesized score shipped) |
 
 ## Authored prose (TS constants, presentation-only per ADR 0001)
 

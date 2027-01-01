@@ -3,11 +3,12 @@
   "packId": "military",
   "title": "The Kings and I",
   "subtitle": "Before the first order",
-  "placeholderNotice": "Placeholder gathering — authored stills, captions, and timed beats. A finished film can replace this without changing the controls.",
+  "placeholderNotice": "Placeholder gathering — authored stills, captions, and timed beats. Used only when the opening film is unavailable.",
   "audioNotice": "Synthesized opening: an original gathering remixed with public-domain fragments, then the appointment theme. Playback starts muted until you press Play or Unmute.",
   "expectedVideo": {
     "webm": "/assets/intro/opening.webm",
     "mp4": "/assets/intro/opening.mp4",
+    "captions": "/assets/intro/opening.vtt",
     "poster": "/assets/packs/military/white-king-idle.png"
   },
   "expectedAudio": {

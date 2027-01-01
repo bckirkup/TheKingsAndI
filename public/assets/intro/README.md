@@ -5,7 +5,20 @@ The product intro surface looks for a real film at:
 - `/assets/intro/opening.webm`
 - `/assets/intro/opening.mp4`
 
+Captions: `/assets/intro/opening.vtt`
+
 Poster still (already in tree): `/assets/packs/military/white-king-idle.png`
+
+The committed film is a 28-second title-card gathering assembled from the
+military pack stills and the synthesized score. Rebuild with:
+
+```bash
+node scripts/generate-intro-audio.mjs
+node scripts/generate-intro-film.mjs
+```
+
+`generate-intro-film.mjs` calls ImageMagick and FFmpeg as offline tools.
+Neither is a runtime dependency of the app.
 
 ## Score: original arrangement, public-domain compositions
 
@@ -57,7 +70,7 @@ Playback starts muted until Play or Unmute. Skip stops the cue. Do not
 replace these files with copyrighted game scores or with modern commercial
 performances of public-domain works.
 
-No film is committed yet. Until a film exists, the intro plays the authored
+If the film files are absent, the intro plays the authored
 gathering-and-captions sequence in
 `src/narrative/packs/military/introSequence.json`.
 

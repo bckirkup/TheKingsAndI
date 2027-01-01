@@ -37,6 +37,7 @@ import {
   type StoredPieceState,
 } from '../persistence';
 import type { MatchEvent } from '../psychology';
+import type { ChatLine } from '../ui/arena/model';
 import { ConfirmDialog } from '../ui/shell/ConfirmDialog';
 import { HelpPanel } from '../ui/shell/HelpPanel';
 import { IntroSequence } from '../ui/shell/IntroSequence';
@@ -78,6 +79,7 @@ type AppScreen =
       readonly seed: number;
       readonly rosterPreamble: readonly MatchEvent[];
       readonly checkpoint?: MatchSessionCheckpoint;
+      readonly localChat?: readonly ChatLine[];
     }
   | {
       readonly kind: 'matchAudit';
@@ -102,6 +104,8 @@ export function App(): JSX.Element {
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const latestCheckpoint = useRef<MatchSessionCheckpoint | null>(null);
+  const latestLocalChat = useRef<readonly ChatLine[]>([]);
+  const [matchCanCheckpoint, setMatchCanCheckpoint] = useState(true);
   const screenRef = useRef(screen);
   screenRef.current = screen;
 
@@ -181,6 +185,7 @@ export function App(): JSX.Element {
         matches: current.matches,
         rosterPreamble: current.rosterPreamble,
         checkpoint,
+        localChat: latestLocalChat.current,
       };
       void (async () => {
         await repo.init();
@@ -190,6 +195,19 @@ export function App(): JSX.Element {
       })();
     },
     [repo],
+  );
+
+  const rememberLocalChat = useCallback(
+    (lines: readonly ChatLine[]): void => {
+      latestLocalChat.current = lines;
+      if (
+        latestCheckpoint.current !== null &&
+        screenRef.current.kind === 'match'
+      ) {
+        persistMatch(latestCheckpoint.current);
+      }
+    },
+    [persistMatch],
   );
 
   const resumeMatch = (record: InProgressMatchRecord): void => {
@@ -215,7 +233,9 @@ export function App(): JSX.Element {
         seed: record.seed,
         rosterPreamble: record.rosterPreamble,
         checkpoint: record.checkpoint,
+        localChat: record.localChat ?? [],
       });
+      latestLocalChat.current = record.localChat ?? [];
     })();
   };
 
@@ -274,7 +294,11 @@ export function App(): JSX.Element {
                     latestCheckpoint.current !== null
                   ) {
                     persistMatch(latestCheckpoint.current);
-                    setSaveNotice('Match saved on this device.');
+                    setSaveNotice(
+                      matchCanCheckpoint
+                        ? 'Match saved on this device.'
+                        : 'Saved the last settled position. An order still being judged is not saved.',
+                    );
                     return;
                   }
                   persistCareer();
@@ -287,7 +311,8 @@ export function App(): JSX.Element {
         />
       ) : null}
 
-      {saveNotice !== null && screen.kind === 'hub' ? (
+      {saveNotice !== null &&
+      (screen.kind === 'hub' || screen.kind === 'match') ? (
         <p className="shell-status" role="status">
           {saveNotice}
         </p>
@@ -307,9 +332,8 @@ export function App(): JSX.Element {
           copy={INTRO_SEQUENCE}
           reducedMotion={reducedMotion}
           onSkip={() => {
-            markIntroSeen();
-            setScreen({ kind: 'hub' });
-            setHubReload((value) => value + 1);
+            setSceneBeat(0);
+            setScreen({ kind: 'scene' });
           }}
           onFinished={() => {
             setSceneBeat(0);
@@ -421,6 +445,7 @@ export function App(): JSX.Element {
               });
               await repo.saveRoster(selection.roster);
               latestCheckpoint.current = null;
+              latestLocalChat.current = [];
               setScreen({
                 kind: 'match',
                 career: screen.career,
@@ -455,7 +480,13 @@ export function App(): JSX.Element {
           {...(screen.checkpoint === undefined
             ? {}
             : { checkpoint: screen.checkpoint })}
+          {...(screen.localChat === undefined
+            ? {}
+            : { initialLocalChat: screen.localChat })}
+          chromeOwnsLeave
           onCheckpoint={persistMatch}
+          onLocalChat={rememberLocalChat}
+          onCanCheckpoint={setMatchCanCheckpoint}
           onExit={() => setConfirm('leave-match')}
           onMatchFinished={(result) => {
             void (async () => {
@@ -479,6 +510,7 @@ export function App(): JSX.Element {
               await clearInProgressMatch(repo);
               setResumeRecord(null);
               latestCheckpoint.current = null;
+              latestLocalChat.current = [];
               const matches = await repo.listMatches(screen.campaign.id);
               const act = await repo.getAct(screen.act.id);
               const finalized =

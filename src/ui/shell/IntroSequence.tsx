@@ -206,6 +206,7 @@ export function IntroSequence({
               poster={copy.expectedVideo.poster}
               controls
               playsInline
+              muted={muted}
               autoPlay={!reducedMotion}
               onEnded={onFinished}
               onError={() => setVideoFailed(true)}
@@ -214,6 +215,7 @@ export function IntroSequence({
               <source src={copy.expectedVideo.mp4} type="video/mp4" />
               <track
                 kind="captions"
+                src={copy.expectedVideo.captions}
                 srcLang="en"
                 label={copy.captionsLabel}
                 default={captionsOn}
@@ -254,14 +256,29 @@ export function IntroSequence({
             </>
           )}
         </div>
-        {useVideo ? null : (
+        {useVideo ? (
+          <p className="shell-screen__note">{copy.audioNotice}</p>
+        ) : (
           <p className="shell-screen__progress">
             {Math.min(frameIndex + 1, copy.frames.length)} /{' '}
             {copy.frames.length}
           </p>
         )}
         <div className="shell-screen__actions">
-          {useVideo ? null : (
+          {useVideo ? (
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={!muted}
+              onClick={() => {
+                setMuted((value) => !value);
+                const video = videoRef.current;
+                if (video !== null) video.muted = !video.muted;
+              }}
+            >
+              {muted ? copy.unmuteLabel : copy.muteLabel}
+            </button>
+          ) : (
             <>
               <button
                 type="button"
@@ -295,7 +312,17 @@ export function IntroSequence({
             type="button"
             className="btn"
             aria-pressed={captionsOn}
-            onClick={() => setCaptionsOn((value) => !value)}
+            onClick={() => {
+              setCaptionsOn((value) => {
+                const next = !value;
+                const video = videoRef.current;
+                const track = video?.textTracks[0];
+                if (track !== undefined) {
+                  track.mode = next ? 'showing' : 'hidden';
+                }
+                return next;
+              });
+            }}
           >
             {copy.captionsLabel}
           </button>

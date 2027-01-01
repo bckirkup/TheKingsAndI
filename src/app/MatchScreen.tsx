@@ -120,10 +120,16 @@ export interface MatchScreenProps {
   readonly rosterPreamble?: readonly MatchEvent[];
   readonly identities?: readonly PieceIdentityRecord[];
   readonly matches?: readonly MatchRecord[];
-  /** Present for an exhibition match, which opens in the arena. */
+  /** Exhibition matches open in the arena and keep their own Leave control. */
+  readonly exhibition?: boolean;
   readonly onExit?: () => void;
+  /** When true, Leave lives in the session bar and is omitted from the board. */
+  readonly chromeOwnsLeave?: boolean;
   readonly checkpoint?: MatchSessionCheckpoint;
+  readonly initialLocalChat?: readonly ChatLine[];
   readonly onCheckpoint?: (checkpoint: MatchSessionCheckpoint) => void;
+  readonly onLocalChat?: (lines: readonly ChatLine[]) => void;
+  readonly onCanCheckpoint?: (canCheckpoint: boolean) => void;
   readonly onMatchFinished?: (input: {
     readonly events: MatchSessionSnapshot['events'];
     readonly rosterEnd: StoredPieceState[];
@@ -145,9 +151,14 @@ export function MatchScreen({
   rosterPreamble = [],
   identities = [],
   matches = [],
+  exhibition = false,
   onExit,
+  chromeOwnsLeave = false,
   checkpoint,
+  initialLocalChat = [],
   onCheckpoint,
+  onLocalChat,
+  onCanCheckpoint,
   onMatchFinished,
 }: MatchScreenProps): JSX.Element {
   const rosterForMatch = initialRoster ?? [];
@@ -162,14 +173,17 @@ export function MatchScreen({
   );
   const { board, roster, phase, pending, dialogueCue, playerSide } = snapshot;
   const [reported, setReported] = useState(false);
-  const [arenaChat, setArenaChat] = useState<readonly ChatLine[]>([]);
+  const [arenaChat, setArenaChat] =
+    useState<readonly ChatLine[]>(initialLocalChat);
   const [view, setView] = useState<MatchView>(() =>
-    onExit === undefined ? loadMatchView() : 'arena',
+    exhibition ? 'arena' : loadMatchView(),
   );
   const switchView = (next: MatchView): void => {
     setView(next);
-    if (onExit === undefined) saveMatchView(next);
+    if (!exhibition) saveMatchView(next);
   };
+  const leaveHandler =
+    chromeOwnsLeave || onExit === undefined ? undefined : onExit;
   const [themeId, setThemeId] = useState<ThemeSetId>('regimental_1776');
   const [manifest, setManifest] = useState<ThemeManifest | null>(null);
   const studioSeed = useRef<MatchStudioSeed | null>(null);
@@ -319,9 +333,11 @@ export function MatchScreen({
   ]);
 
   useEffect(() => {
+    onCanCheckpoint?.(session.canCheckpoint());
     if (onCheckpoint === undefined || !session.canCheckpoint()) return;
     onCheckpoint(session.checkpoint());
   }, [
+    onCanCheckpoint,
     onCheckpoint,
     session,
     snapshot.ply,
@@ -330,7 +346,11 @@ export function MatchScreen({
     snapshot.events.length,
   ]);
 
-  const exhibition = onExit === undefined ? {} : { onExit };
+  useEffect(() => {
+    onLocalChat?.(arenaChat);
+  }, [arenaChat, onLocalChat]);
+
+  const exitProps = leaveHandler === undefined ? {} : { onExit: leaveHandler };
   if (view === 'arena' && studio !== null) {
     return (
       <LiveArena
@@ -343,9 +363,7 @@ export function MatchScreen({
         identities={identities}
         dialogue={dialogueLine}
         phase={phaseLabel(phase, playerSide, () => board.turn())}
-        subtitle={
-          onExit === undefined ? `Match ${String(matchIndex)}` : 'Exhibition'
-        }
+        subtitle={exhibition ? 'Exhibition' : `Match ${String(matchIndex)}`}
         interactive={interactive}
         themeId={themeId}
         manifest={manifest}
@@ -356,7 +374,7 @@ export function MatchScreen({
         }}
         local={arenaChat}
         onLocal={setArenaChat}
-        {...exhibition}
+        {...exitProps}
       />
     );
   }
@@ -379,8 +397,8 @@ export function MatchScreen({
           >
             Arena view
           </button>
-          {onExit === undefined ? null : (
-            <button type="button" className="btn" onClick={onExit}>
+          {leaveHandler === undefined ? null : (
+            <button type="button" className="btn" onClick={leaveHandler}>
               Leave
             </button>
           )}

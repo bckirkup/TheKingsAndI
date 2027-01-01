@@ -55,6 +55,9 @@ describe('shell copy packs', () => {
       '/assets/intro/opening.webm',
     );
     expect(INTRO_SEQUENCE.expectedVideo.mp4).toBe('/assets/intro/opening.mp4');
+    expect(INTRO_SEQUENCE.expectedVideo.captions).toBe(
+      '/assets/intro/opening.vtt',
+    );
     expect(INTRO_SEQUENCE.expectedAudio.gathering).toBe(
       '/assets/intro/gathering.wav',
     );
@@ -83,6 +86,15 @@ describe('shell copy packs', () => {
     expect(theme.subarray(0, 4).toString('ascii')).toBe('RIFF');
     expect(gathering.byteLength).toBeGreaterThan(100_000);
     expect(theme.byteLength).toBeGreaterThan(50_000);
+    const webm = readFileSync(join(introDir, 'opening.webm'));
+    const mp4 = readFileSync(join(introDir, 'opening.mp4'));
+    const captions = readFileSync(join(introDir, 'opening.vtt'), 'utf8');
+    expect(webm.byteLength).toBeGreaterThan(10_000);
+    expect(mp4.byteLength).toBeGreaterThan(10_000);
+    expect(webm.byteLength).toBeLessThan(512 * 1024);
+    expect(mp4.byteLength).toBeLessThan(512 * 1024);
+    expect(captions.startsWith('WEBVTT')).toBe(true);
+    expect(captions).toContain("commander's seat is still empty");
     const provenance = readFileSync(join(introDir, 'README.md'), 'utf8');
     expect(provenance).toContain('BWV 1007');
     expect(provenance).toContain('1824');

@@ -75,9 +75,22 @@ describe('session store', () => {
       matches: [],
       rosterPreamble: [],
       checkpoint: session.checkpoint(),
+      localChat: [
+        {
+          id: 'l0',
+          channel: 'notes',
+          speaker: 'Commander',
+          text: 'Hold the centre.',
+          ply: 1,
+          tone: 'neutral',
+          pieceId: null,
+          after: 0,
+        },
+      ],
     });
     const loaded = await loadInProgressMatch(repo);
     expect(loaded?.checkpoint.board.fen).toBe(session.snapshot().board.fen());
+    expect(loaded?.localChat?.[0]?.text).toBe('Hold the centre.');
     expect(await repo.listMatches(created.campaign.id)).toHaveLength(0);
     await clearInProgressMatch(repo);
     expect(await loadInProgressMatch(repo)).toBeNull();

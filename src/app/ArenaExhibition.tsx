@@ -39,6 +39,7 @@ export function ArenaExhibition({
       identities={setup.identities}
       rosterPreamble={setup.events}
       opponentArchetype="tyrannical"
+      exhibition
       onExit={onExit}
     />
   );

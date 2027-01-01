@@ -7,6 +7,7 @@ import type {
 } from '../persistence';
 import { CareerRepository } from '../persistence';
 import type { MatchEvent } from '../psychology';
+import type { ChatLine } from '../ui/arena/model';
 
 export const SHELL_SETTING = {
   introSeen: 'shell.introSeen',
@@ -29,6 +30,8 @@ export interface InProgressMatchRecord {
   readonly matches: readonly MatchRecord[];
   readonly rosterPreamble: readonly MatchEvent[];
   readonly checkpoint: MatchSessionCheckpoint;
+  /** Presentation-only arena chat. Never restored into match state. */
+  readonly localChat?: readonly ChatLine[];
 }
 
 export async function readShellFlag(
@@ -114,6 +117,7 @@ function isInProgressMatchRecord(
     Array.isArray(record.rosterPreamble) &&
     typeof record.checkpoint === 'object' &&
     record.checkpoint !== null &&
-    record.checkpoint.version === 1
+    record.checkpoint.version === 1 &&
+    (record.localChat === undefined || Array.isArray(record.localChat))
   );
 }

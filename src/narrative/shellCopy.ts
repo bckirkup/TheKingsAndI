@@ -50,6 +50,7 @@ export interface IntroSequenceCopy {
   readonly expectedVideo: {
     readonly webm: string;
     readonly mp4: string;
+    readonly captions: string;
     readonly poster: string;
   };
   readonly expectedAudio: {
@@ -108,6 +109,7 @@ export const INTRO_SEQUENCE: IntroSequenceCopy = {
   expectedVideo: {
     webm: requireText(introPack.expectedVideo.webm, 'intro.webm'),
     mp4: requireText(introPack.expectedVideo.mp4, 'intro.mp4'),
+    captions: requireText(introPack.expectedVideo.captions, 'intro.captions'),
     poster: requireText(introPack.expectedVideo.poster, 'intro.poster'),
   },
   expectedAudio: {
