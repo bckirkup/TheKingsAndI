@@ -33,7 +33,11 @@ Review is human; the script only expands roles, it does not invent lines.
 ## Situation keys (ADR 0023)
 
 `event.situation` — refusal/override/desertion/quiet_quit/compliant/heroic/rout
-/dismissal events map to keys via `situationFor` in `authoredProvider.ts`.
+/dismissal plus presentation-only capture/promotion/victory/defeat/mourning
+events map to keys via `situationFor` in `authoredProvider.ts`.
 Desertions carry a `grievance` (after_override / after_casualty / despair)
 derived from the event log so every departure names an actable cause
-(ADR 0018). Every key must hold ≥ 20 expanded variants (`coverage.ts`).
+(ADR 0018). Capture cues carry `captureBeat` (`taken` / `struck`). `{role}`
+expands through the pack noun map (military: Rifleman, Paratrooper, Chaplain,
+Gunner, Tanker, Colonel). Every key must hold ≥ 20 expanded variants
+(`coverage.ts`).

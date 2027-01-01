@@ -1,6 +1,7 @@
 import type { PieceRole, MoveResponseVerdict } from '../psychology';
 
-import { DIALOGUE_LINES, type SituationKey } from './dialogueTree';
+import { dialogueLinesFor, type SituationKey } from './dialogueTree';
+import { DEFAULT_WORLD_ID } from './packLoader';
 
 export type { SituationKey } from './dialogueTree';
 
@@ -8,6 +9,8 @@ export type DesertionGrievance =
   | 'after_override'
   | 'after_casualty'
   | 'despair';
+
+export type CaptureBeat = 'taken' | 'struck';
 
 export interface DialogueCue {
   readonly eventKind:
@@ -18,7 +21,12 @@ export interface DialogueCue {
     | 'compliant'
     | 'heroic'
     | 'rout'
-    | 'dismissal';
+    | 'dismissal'
+    | 'capture'
+    | 'promotion'
+    | 'victory'
+    | 'defeat'
+    | 'mourning';
   readonly pieceId: string;
   readonly san: string;
   readonly verdict?: MoveResponseVerdict;
@@ -27,6 +35,11 @@ export interface DialogueCue {
    * every departure names a cause the player can act on). Absent → mutiny.
    */
   readonly grievance?: DesertionGrievance;
+  /**
+   * Capture speech: `taken` is the captured soldier, `struck` is the captor.
+   * Absent on a capture cue → taken.
+   */
+  readonly captureBeat?: CaptureBeat;
 }
 
 /** The two credence channels at the cue site (ADR 0019), integer 0..100. */
@@ -108,15 +121,50 @@ export function situationFor(
       return 'rout.cascade';
     case 'dismissal':
       return 'dismissal.censure';
+    case 'capture':
+      return cue.captureBeat === 'struck' ? 'capture.struck' : 'capture.taken';
+    case 'promotion':
+      return 'promotion.attained';
+    case 'victory':
+      return 'victory.close';
+    case 'defeat':
+      return 'defeat.close';
+    case 'mourning':
+      return 'mourning.fallen';
     case 'compliant':
       return verdict === 'HEROIC_EXECUTION'
         ? 'heroic.sacrifice'
         : verdict === 'FATALISTIC_COMPLIANCE'
           ? 'compliant.fatalistic'
           : 'compliant.order';
-    default:
-      return 'compliant.order';
+    default: {
+      const neverKind: never = cue.eventKind;
+      return neverKind;
+    }
   }
+}
+
+const ROLE_ORDER: readonly PieceRole[] = [
+  'Pawn',
+  'Knight',
+  'Bishop',
+  'Rook',
+  'Queen',
+  'King',
+];
+
+/** Expanded banks are role-major: six equal slices, Pawn through King. */
+function variantsForRole(
+  variants: readonly string[],
+  pieceRole: PieceRole,
+): readonly string[] {
+  if (variants.length === 0 || variants.length % ROLE_ORDER.length !== 0) {
+    return variants;
+  }
+  const perRole = variants.length / ROLE_ORDER.length;
+  const index = ROLE_ORDER.indexOf(pieceRole);
+  if (index < 0) return variants;
+  return variants.slice(index * perRole, (index + 1) * perRole);
 }
 
 function pickVariant(
@@ -146,14 +194,20 @@ export function sanitizePieceLabel(label: string): string {
     .join('');
 }
 
-export function lineFor(request: NarrationRequest): string {
+export function lineFor(
+  request: NarrationRequest,
+  worldId: string = DEFAULT_WORLD_ID,
+): string {
   const situation = situationFor(
     request.cue,
     request.trust,
     request.cue.verdict,
     request.credence,
   );
-  const variants = DIALOGUE_LINES[situation];
+  const variants = variantsForRole(
+    dialogueLinesFor(worldId)[situation],
+    request.pieceRole,
+  );
   const template = pickVariant(
     variants,
     request.seed,

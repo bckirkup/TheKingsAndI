@@ -21,17 +21,37 @@ interface DialoguePack {
   readonly situations: Readonly<Record<string, readonly string[]>>;
 }
 
-function expandForRoles(stems: readonly string[]): readonly string[] {
+interface NounMapPack {
+  readonly roles: Readonly<Record<(typeof ROLES)[number], { noun: string }>>;
+}
+
+function spokenRole(
+  role: (typeof ROLES)[number],
+  nounMap: NounMapPack,
+): string {
+  const noun = nounMap.roles[role]?.noun ?? role;
+  if (noun.length === 0) return role;
+  return noun.charAt(0).toUpperCase() + noun.slice(1);
+}
+
+function expandForRoles(
+  stems: readonly string[],
+  nounMap: NounMapPack,
+): readonly string[] {
   const lines: string[] = [];
   for (const role of ROLES) {
+    const label = spokenRole(role, nounMap);
     for (const stem of stems) {
-      lines.push(stem.replaceAll('{role}', role));
+      lines.push(stem.replaceAll('{role}', label));
     }
   }
   return lines;
 }
 
-export function distillPack(pack: DialoguePack): {
+export function distillPack(
+  pack: DialoguePack,
+  nounMap: NounMapPack = MILITARY_NOUN_FALLBACK,
+): {
   readonly version: number;
   readonly generatedAtNote: string;
   readonly situations: Record<string, readonly string[]>;
@@ -40,7 +60,7 @@ export function distillPack(pack: DialoguePack): {
   const situations: Record<string, readonly string[]> = {};
   let totalLines = 0;
   for (const [key, stems] of Object.entries(pack.situations)) {
-    const lines = expandForRoles(stems);
+    const lines = expandForRoles(stems, nounMap);
     situations[key] = lines;
     totalLines += lines.length;
   }
@@ -53,15 +73,28 @@ export function distillPack(pack: DialoguePack): {
   };
 }
 
+const MILITARY_NOUN_FALLBACK: NounMapPack = {
+  roles: {
+    Pawn: { noun: 'Rifleman' },
+    Knight: { noun: 'Paratrooper' },
+    Bishop: { noun: 'Chaplain' },
+    Rook: { noun: 'Gunner' },
+    Queen: { noun: 'Tanker' },
+    King: { noun: 'Colonel' },
+  },
+};
+
 async function main(): Promise<void> {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const packPath = join(root, 'src/narrative/packs/military/dialogue.json');
+  const nounPath = join(root, 'src/narrative/packs/military/nounMap.json');
   const outPath = join(
     root,
     'src/narrative/packs/military/dialogueTree.generated.json',
   );
   const pack = JSON.parse(await readFile(packPath, 'utf8')) as DialoguePack;
-  const tree = distillPack(pack);
+  const nounMap = JSON.parse(await readFile(nounPath, 'utf8')) as NounMapPack;
+  const tree = distillPack(pack, nounMap);
   const serialized = `${JSON.stringify(tree, null, 2)}\n`;
 
   const check = process.argv.includes('--check');

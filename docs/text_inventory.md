@@ -8,14 +8,14 @@ is committed data, expanded and selected deterministically.
 
 | Text | File | Consumer | Status |
 |---|---|---|---|
-| Dialogue stems (16 situation keys × ≥7 stems × 6 roles) | `dialogue.json` | `dialogueTree.ts` → `lineFor` in MatchScreen | Live |
+| Dialogue stems (22 situation keys × ≥7 stems × 6 roles; `{role}` expands to the study-cast nouns) | `dialogue.json` | `dialogueTree.ts` → `lineFor` in MatchScreen | Live |
 | Situation coverage (≥20 expanded/key) | `dialogueTree.generated.json` | `coverage.ts` CI check | Live |
 | Narrator introductions (act × mandate × 3 variants) | `intros.json` | `narratorIntro`, `narratorIntroVariants` | Live |
 | Terminal epilogues (5 × default+acts, dismissal ×2 readings) | `epilogues.json` | `epilogueFor`, `EPILOGUE_BY_TERMINAL`, DebriefScreen | Live |
 | Fixed communications (dismissal, suspension, reinstatement, career end, retirement, grace, free-agent decline, promotion, certificate, panels) | `notices.json` | `noticeFor`/`renderNotice` (narrative/notices.ts); screens land per notice | Data (accessible) |
 | Commendation labels + citations (8 player, 4 facilitator) | `commendations.json` | `PLAYER_LABELS`, `commendationCitation` | Live |
 | Squad name pool (48) | `names.json` | `SQUAD_NAMES` in careerBootstrap | Live |
-| Noun map (leader/roster/roles/domain/events/verdicts/stages) | `nounMap.json` | `NOUN_MAP`; the schema future packs must cover | Data (accessible) |
+| Noun map (leader/roster/roles/domain/events/verdicts/stages; military roles are Colonel, Tanker, Gunner, Chaplain, Paratrooper, Rifleman) | `nounMap.json` | `NOUN_MAP`; the schema future packs must cover | Data (accessible) |
 
 ## Authored prose (TS constants, presentation-only per ADR 0001)
 
@@ -57,3 +57,7 @@ Panel and screen copy is keyed, canonical text — candidates to converge into
 - `heroic.sacrifice`
 - `rout.cascade`
 - `dismissal.censure`
+- `capture.taken`, `capture.struck`
+- `promotion.attained`
+- `victory.close`, `defeat.close`
+- `mourning.fallen`

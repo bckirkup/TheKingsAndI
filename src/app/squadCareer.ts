@@ -26,7 +26,8 @@ import {
   dispositionForIdentitySeed,
   identityCreationSeed,
 } from '../orchestration';
-import { SQUAD_NAMES } from './careerBootstrap';
+import { squadNamesFor } from './careerBootstrap';
+import { loadWorldChoice } from './worldPreference';
 
 const EMPTY_SERVICE: SquadService = {
   matchesPlayed: 0,
@@ -342,8 +343,9 @@ function conscriptName(
   sequence: number,
 ): string {
   const usedNames = new Set(identities.map((identity) => identity.name));
+  const squadNames = squadNamesFor(loadWorldChoice());
   const baseName =
-    SQUAD_NAMES[(match + sequence) % SQUAD_NAMES.length] ?? 'Newcomer';
+    squadNames[(match + sequence) % squadNames.length] ?? 'Newcomer';
   let name = baseName;
   let suffix = 2;
   while (usedNames.has(name)) {

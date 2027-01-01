@@ -1,8 +1,8 @@
 {
   "packId": "military",
-  "version": 1,
+  "version": 2,
   "extends": "tactical-blueprint",
-  "description": "Default military voice pack. Situation keys are role-abstract (they name relationships and events, never board objects); themes re-skin the nounMap, never the keys.",
+  "description": "Default military voice pack for the study cast: Colonel, Tanker, Gunner, Chaplain, Paratrooper, Rifleman. Situation keys are role-abstract (they name relationships and events, never board objects); themes re-skin the nounMap, never the keys.",
   "files": {
     "nouns": "nounMap.json",
     "names": "names.json",
