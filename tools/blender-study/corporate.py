@@ -221,7 +221,7 @@ def knight(b, pal, mood_name="idle"):
             b.tube("HelmStrap", [(s * 0.095, -0.02, 0.04), (s * 0.075, -0.03, -0.06), (s * 0.04, -0.06, -0.118), (0, -0.07, -0.128)], 0.004, tyre, n=6, m=12)
 
     lk = w.look("crop", hat, skin="#6e4630", beard=0.3)
-    w.figure(b, pal, mood, lk, bases.coins, body, jersey, legs, ground=ground, offset=off, scale=1.95, gloves=tyre, thick=0.92)
+    w.figure(b, pal, mood, lk, bases.coins, body, jersey, legs, ground=ground, offset=off, scale=1.6, gloves=tyre, thick=0.92)
 
 
 def pawn(b, pal, mood_name="idle"):

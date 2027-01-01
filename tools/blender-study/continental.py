@@ -185,7 +185,7 @@ def rook(b, pal, mood_name="idle"):
     look = Look(skin="#a87258", moustache=0, beard=1.2, nose=1.1, brow=1.2, jaw=1.12, age=0.3, hat=hat)
     # The gun stands beside him, angled toward the viewer, with its trail clear of his legs.
     _figure(b, pal, mood, look, lambda b, pal: g._legs(b, pal, mood), body, props, shape=broad,
-            offset=(-0.27, 0.27, 0), base=1.8,
+            offset=(-0.27, 0.27, 0), base=1.5,
             ground=lambda b, pal: kit.cannon(b, pal, (0.30, -0.24, 0), 70, carriage, bronze, 0.8, trail=0.62))
 
 

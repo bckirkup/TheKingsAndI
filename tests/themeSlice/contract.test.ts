@@ -337,6 +337,7 @@ function occupancyFromPieces(pieces: readonly PresentationPiece[]): string[] {
 function manifestFixture(): ThemeManifest {
   return {
     set_id: 'regimental_1776',
+    tile: { width: 256, height: 320 },
     display_name: 'Regimental 1776',
     tagline: 'Hessians and Continentals, still arguing.',
     voice:

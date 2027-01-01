@@ -53,6 +53,7 @@ function assetPath(
 function manifestFrom(spec: SkinSpec, stage: 'e1' | 'e2') {
   return {
     set_id: spec.setId,
+    tile: { width: 256, height: 320 },
     display_name: spec.displayName,
     tagline: spec.tagline,
     voice: spec.voice,
@@ -814,11 +815,13 @@ async function retargetExisting(
 ): Promise<void> {
   const path = join(root, 'public/assets/themes', setId, 'manifest.json');
   const manifest = JSON.parse(await readFile(path, 'utf8')) as {
+    tile?: { width: number; height: number };
     pieces: {
       role: Role;
       moods: Record<Mood, { asset: string }>;
     }[];
   };
+  manifest.tile = { width: 256, height: 320 };
   for (const piece of manifest.pieces) {
     for (const mood of MOODS) {
       piece.moods[mood].asset = assetPath(setId, piece.role, mood, stage);

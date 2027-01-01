@@ -30,6 +30,8 @@ export const PIECE_ROLES = [
 ] as const;
 export type PieceRoleName = (typeof PIECE_ROLES)[number];
 
+export const THEME_TILE = { width: 256, height: 320 } as const;
+
 export const PIECE_MOODS = [
   'idle',
   'smug',
@@ -155,8 +157,14 @@ export interface StagePalette {
   readonly bubbleInk: string;
 }
 
+export interface ThemeTile {
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface ThemeManifest {
   readonly set_id: string;
+  readonly tile: ThemeTile;
   readonly display_name: string;
   readonly tagline: string;
   readonly voice: string;
@@ -405,6 +413,7 @@ export function parseThemeManifest(input: unknown): ThemeManifest {
   if (record === null) fail('manifest', 'expected an object');
   requireKeys(record, [
     'set_id',
+    'tile',
     'display_name',
     'tagline',
     'voice',
@@ -418,6 +427,7 @@ export function parseThemeManifest(input: unknown): ThemeManifest {
   if (!SET_ID.test(setId))
     fail('set_id', 'use lowercase letters, digits, underscore');
 
+  const tile = parseTile(record['tile']);
   const stage = parseStage(record['stage']);
   const pieces = parsePieces(record['pieces']);
   const animation = parsePresets(record['animation_presets']);
@@ -425,6 +435,7 @@ export function parseThemeManifest(input: unknown): ThemeManifest {
 
   return {
     set_id: setId,
+    tile,
     display_name: parseBoundedString(
       record['display_name'],
       1,
@@ -754,6 +765,21 @@ function parseSpeech(input: unknown): SpeechBudget {
     fail('speech', 'speech budget is out of range');
   }
   return { maxVisible, holdMs, gapMs };
+}
+
+function parseTile(input: unknown): ThemeTile {
+  const record = asRecord(input);
+  if (record === null) fail('tile', 'expected an object');
+  requireKeys(record, ['width', 'height']);
+  const width = parseInteger(record['width'], 1, 1024);
+  const height = parseInteger(record['height'], 1, 1024);
+  if (width !== THEME_TILE.width || height !== THEME_TILE.height) {
+    fail(
+      'tile',
+      `expected ${THEME_TILE.width}x${THEME_TILE.height}, got ${String(record['width'])}x${String(record['height'])}`,
+    );
+  }
+  return { width: THEME_TILE.width, height: THEME_TILE.height };
 }
 
 function parseStage(input: unknown): StagePalette {
