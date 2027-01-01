@@ -45,6 +45,7 @@ locked camera and lighting rig in `tools/blender/rig.py`.
 
 - Blender 5.3 prototype (frozen): `pnpm assets:render -- --world <world> --stage e1|e2`
 - Study pack renderer: `blender -b --python tools/blender-study/render_pack.py -- --set <set>`
+- Arena clips: `blender -b --python tools/blender-study/render_pack.py -- --set <set> --clips` then `pnpm assets -- --set <set> --input assets-src/<set>-clips --skip-cutout --preview --size 256x320 --out assets-src/<set>-clips-preview`. Clip frames share one crop so a drop, slide, or stride stays visible after the tile fit. Classic Purist uses `place`, `slide`, and `tip` in place of `walk` and capture.
 - ImageMagick 7 `magick` on PATH. On Windows, do not use `convert.exe`.
 - rembg is only needed for opaque source images.
 

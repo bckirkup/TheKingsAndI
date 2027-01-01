@@ -112,6 +112,39 @@ function manifestFrom(spec: SkinSpec, stage: 'e1' | 'e2') {
     }),
     animation_presets: spec.animation,
     speech: spec.speech,
+    clips: clipLibrary(spec.setId),
+  };
+}
+
+const CHARACTER_CLIPS = [
+  'enter',
+  'walk',
+  'refuse',
+  'capture_victor',
+  'capture_victim',
+  'promote',
+  'desert',
+  'victory',
+  'mourn',
+] as const;
+
+const PURIST_CLIPS = [
+  'enter',
+  'place',
+  'slide',
+  'refuse',
+  'tip',
+  'promote',
+  'desert',
+  'victory',
+  'mourn',
+] as const;
+
+function clipLibrary(setId: string) {
+  return {
+    fps: 8,
+    frame_count: 4,
+    ids: setId === 'classic_purist' ? [...PURIST_CLIPS] : [...CHARACTER_CLIPS],
   };
 }
 
@@ -822,6 +855,11 @@ async function retargetExisting(
     }[];
   };
   manifest.tile = { width: 256, height: 320 };
+  (
+    manifest as {
+      clips?: { fps: number; frame_count: number; ids: readonly string[] };
+    }
+  ).clips = clipLibrary(setId);
   for (const piece of manifest.pieces) {
     for (const mood of MOODS) {
       piece.moods[mood].asset = assetPath(setId, piece.role, mood, stage);

@@ -503,5 +503,20 @@
     "maxVisible": 3,
     "holdMs": 2200,
     "gapMs": 240
+  },
+  "clips": {
+    "fps": 8,
+    "frame_count": 4,
+    "ids": [
+      "enter",
+      "walk",
+      "refuse",
+      "capture_victor",
+      "capture_victim",
+      "promote",
+      "desert",
+      "victory",
+      "mourn"
+    ]
   }
 }

@@ -37,10 +37,20 @@ export interface FallenPiece {
 
 export interface ArenaBeat {
   readonly key: string;
-  readonly kind: 'move' | 'capture' | 'desert' | 'refuse';
+  readonly kind:
+    | 'move'
+    | 'capture'
+    | 'desert'
+    | 'refuse'
+    | 'shiver'
+    | 'back_turn'
+    | 'promote'
+    | 'victory'
+    | 'mourn';
   readonly pieceId: string;
   readonly from: string;
   readonly to: string;
+  readonly victimId?: string;
 }
 
 export interface ArenaFeed {
@@ -58,7 +68,9 @@ export function makeNameLookup(
   playerSide: Side,
 ): NameLookup {
   return (piece) => {
-    if (piece.side !== playerSide) return `Enemy ${piece.role}`;
+    if (piece.side !== playerSide) {
+      return themeOf(manifest, piece.role)?.name ?? piece.role;
+    }
     const own = names.get(piece.id);
     if (own !== undefined) return own;
     return themeOf(manifest, piece.role)?.name ?? piece.role;
@@ -144,8 +156,16 @@ function beat(
   pieceId: string,
   from: string,
   to: string,
+  victimId?: string,
 ): void {
-  s.beats.push({ key: `b${String(s.index)}`, kind, pieceId, from, to });
+  s.beats.push({
+    key: `b${String(s.index)}`,
+    kind,
+    pieceId,
+    from,
+    to,
+    ...(victimId === undefined ? {} : { victimId }),
+  });
 }
 
 function isOwn(s: FoldState, id: string): boolean {
@@ -192,7 +212,10 @@ function foldMutiny(
       isOwn(s, event.pieceId) ? 'bad' : 'good',
       'Field',
     );
-  } else if (isOwn(s, event.pieceId)) {
+    return;
+  }
+  beat(s, event.phase, event.pieceId, square, square);
+  if (isOwn(s, event.pieceId)) {
     say(s, 'counsel', event.pieceId, capitalise(event.cause), 'warn');
   }
 }
@@ -229,7 +252,14 @@ function foldEvent(s: FoldState, event: PresentationEvent): void {
     case 'capture': {
       s.ply = event.ply;
       fall(s, event.victimId, 'captured');
-      beat(s, 'capture', event.attackerId, event.from, event.square);
+      beat(
+        s,
+        'capture',
+        event.attackerId,
+        event.from,
+        event.square,
+        event.victimId,
+      );
       say(
         s,
         'battle',
@@ -242,10 +272,6 @@ function foldEvent(s: FoldState, event: PresentationEvent): void {
     }
     case 'mood':
       if (!isOwn(s, event.pieceId)) return;
-      if (event.mood === 'defiant') {
-        const square = s.pieces.get(event.pieceId)?.square ?? 'e4';
-        beat(s, 'refuse', event.pieceId, square, square);
-      }
       say(
         s,
         'counsel',
@@ -276,6 +302,27 @@ function foldEvent(s: FoldState, event: PresentationEvent): void {
     case 'quip':
       foldQuip(s, event.pieceId, event.quipId);
       return;
+    case 'promote': {
+      const square = s.pieces.get(event.pieceId)?.square ?? 'e8';
+      beat(s, 'promote', event.pieceId, square, square);
+      return;
+    }
+    case 'mourn': {
+      const square = s.pieces.get(event.pieceId)?.square ?? 'e1';
+      beat(s, 'mourn', event.pieceId, square, square);
+      return;
+    }
+    case 'terminal': {
+      const square = s.pieces.get(event.pieceId)?.square ?? 'e1';
+      beat(
+        s,
+        event.outcome === 'victory' ? 'victory' : 'mourn',
+        event.pieceId,
+        square,
+        square,
+      );
+      return;
+    }
     case 'snapshot':
     case 'debrief':
       return;

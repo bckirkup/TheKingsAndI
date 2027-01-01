@@ -4,6 +4,7 @@ blender -b --python tools/blender-study/render_pack.py -- --set military --ancho
 python3 tools/blender-study/render_pack.py --list --set military
 
 Writes `{white|black}-{role}-{mood}.png` into assets-src/<set>/.
+`--clips` writes `{white|black}-{role}-{clip}-{ff}.png` into assets-src/<set>-clips/.
 Does not replace `pnpm assets:render`, which stays on the frozen prototype.
 """
 
@@ -68,6 +69,8 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--role", default="all")
     p.add_argument("--mood", default="all")
     p.add_argument("--anchor-only", action="store_true")
+    p.add_argument("--clips", action="store_true")
+    p.add_argument("--clip", default="all")
     p.add_argument("--detail", type=int, choices=(1, 2, 3), default=3)
     p.add_argument("--samples", type=int, default=64)
     p.add_argument("--height", type=int, default=RAW_HEIGHT)
@@ -78,8 +81,45 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
 
 def jobs(args: argparse.Namespace):
     set_id = canonical_set(args.set)
+    if args.clips:
+        from clip_pose import CLIP_FRAME_COUNT, clip_frame_name, clip_ids_for
+
+        clip_ids = clip_ids_for(set_id)
+        sides = SIDES if args.side == "both" else (args.side,)
+        roles = ROLES if args.role == "all" else tuple(args.role.split(","))
+        clips = clip_ids if args.clip == "all" else tuple(args.clip.split(","))
+        for role in roles:
+            if role not in ROLES:
+                raise SystemExit(f"unknown role {role}; choose from {', '.join(ROLES)}")
+        for clip in clips:
+            if clip not in clip_ids:
+                raise SystemExit(
+                    f"unknown clip {clip}; choose from {', '.join(clip_ids)}"
+                )
+        for side in sides:
+            for role in roles:
+                for clip in clips:
+                    for frame in range(CLIP_FRAME_COUNT):
+                        yield (
+                            set_id,
+                            side,
+                            role,
+                            "idle",
+                            clip,
+                            frame,
+                            clip_frame_name(side, role, clip, frame),
+                        )
+        return
     if args.anchor_only:
-        yield (set_id, "white", "king", "idle", sprite_name("white", "king", "idle"))
+        yield (
+            set_id,
+            "white",
+            "king",
+            "idle",
+            None,
+            0,
+            sprite_name("white", "king", "idle"),
+        )
         return
     sides = SIDES if args.side == "both" else (args.side,)
     roles = ROLES if args.role == "all" else tuple(args.role.split(","))
@@ -93,12 +133,22 @@ def jobs(args: argparse.Namespace):
     for side in sides:
         for role in roles:
             for mood in moods:
-                yield (set_id, side, role, mood, sprite_name(side, role, mood))
+                yield (
+                    set_id,
+                    side,
+                    role,
+                    mood,
+                    None,
+                    0,
+                    sprite_name(side, role, mood),
+                )
 
 
 def out_dir(args: argparse.Namespace, set_id: str) -> Path:
     if args.out:
         return Path(args.out)
+    if args.clips:
+        return ROOT / "assets-src" / f"{set_id}-clips"
     return ROOT / "assets-src" / set_id
 
 
@@ -106,7 +156,7 @@ def main() -> None:
     args = parse()
     planned = list(jobs(args))
     if args.list:
-        for _set_id, _side, _role, _mood, name in planned:
+        for *_rest, name in planned:
             print(name)
         return
     render_jobs(args, planned)
@@ -121,6 +171,8 @@ def render_jobs(args: argparse.Namespace, planned) -> None:
 
     from materials import Palette
     from meshkit import Builder
+    from clip_pose import install_clip
+    from clip_pose import apply_purist_clip
     from pack_pose import apply_purist_mood, fit_pack_figure, install, install_side_palette
     from render_study import VIEWS, add_light, setup_render
 
@@ -131,15 +183,22 @@ def render_jobs(args: argparse.Namespace, planned) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     az0, el0, tz, fh, aspect = BOARD_VIEW
 
-    for set_id, side, role, mood, name in planned:
+    for set_id, side, role, mood, clip, frame, name in planned:
         install(mood, side, set_id)
+        install_clip(clip, frame, role)
         install_side_palette(set_id, side)
         scene = setup_render(args.samples)
         module = importlib.import_module(study_module(set_id, side))
         pal = Palette(args.detail)
         module.CAST[role](Builder(args.detail), pal, mood)
+        from clip_pose import apply_mount_clip
+
+        apply_mount_clip()
         if set_id == "classic_purist":
-            apply_purist_mood(mood)
+            if clip is None:
+                apply_purist_mood(mood)
+            else:
+                apply_purist_clip()
         fit_pack_figure(set_id, side, role)
 
         rig = bpy.data.objects.new("LightRig", None)

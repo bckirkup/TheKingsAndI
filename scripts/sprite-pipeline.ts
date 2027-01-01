@@ -7,7 +7,9 @@
  *
  * Raws go in assets-src/<pack>/ (gitignored). Each image is cut out with rembg
  * (u2net), trimmed to its alpha bounding box, and fit into the tile box under
- * public/assets/packs/<pack>/ at the 256×320 ship tile. The pack gets a manifest.json (names, sizes,
+ * public/assets/packs/<pack>/ at the 256×320 ship tile. Clip sequences keep one
+ * shared crop across their frames so a drop, slide, or stride stays visible
+ * after the 256×320 fit. The pack gets a manifest.json (names, sizes,
  * sha256 of every sprite) and a labelled contact-sheet.png for review.
  * --check re-verifies every manifest entry against the file on disk.
  *
@@ -223,6 +225,88 @@ function spriteName(filename: string): string {
   return normalized;
 }
 
+const CLIP_FRAME_IDS = [
+  'enter',
+  'walk',
+  'refuse',
+  'capture_victor',
+  'capture_victim',
+  'promote',
+  'desert',
+  'victory',
+  'mourn',
+  'place',
+  'slide',
+  'tip',
+] as const;
+
+export interface AlphaBox {
+  readonly width: number;
+  readonly height: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Group key for one clip sequence, or undefined for a mood still. */
+export function clipSequenceKey(filename: string): string | undefined {
+  const stem = basename(filename, extname(filename)).toLowerCase();
+  const ids = CLIP_FRAME_IDS.join('|');
+  const match = new RegExp(`^(white|black)-([a-z]+)-(${ids})-(\\d{2})$`).exec(
+    stem,
+  );
+  if (match === null) return undefined;
+  return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
+export function parseAlphaBBox(raw: string): AlphaBox {
+  const match = /^(\d+)x(\d+)\+(\d+)\+(\d+)$/.exec(raw.trim());
+  if (match === null) {
+    throw new Error(`unreadable alpha bbox "${raw}"`);
+  }
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  if (width <= 0 || height <= 0) {
+    throw new Error(`empty alpha bbox "${raw}"`);
+  }
+  return {
+    width,
+    height,
+    x: Number(match[3]),
+    y: Number(match[4]),
+  };
+}
+
+export function unionAlphaBoxes(
+  boxes: readonly AlphaBox[],
+  pad: number,
+  canvasWidth: number,
+  canvasHeight: number,
+): AlphaBox {
+  if (boxes.length === 0) {
+    throw new Error('cannot union an empty alpha box list');
+  }
+  let left = canvasWidth;
+  let top = canvasHeight;
+  let right = 0;
+  let bottom = 0;
+  for (const box of boxes) {
+    left = Math.min(left, box.x);
+    top = Math.min(top, box.y);
+    right = Math.max(right, box.x + box.width);
+    bottom = Math.max(bottom, box.y + box.height);
+  }
+  left = Math.max(0, left - pad);
+  top = Math.max(0, top - pad);
+  right = Math.min(canvasWidth, right + pad);
+  bottom = Math.min(canvasHeight, bottom + pad);
+  return {
+    width: Math.max(1, right - left),
+    height: Math.max(1, bottom - top),
+    x: left,
+    y: top,
+  };
+}
+
 async function sha256(path: string): Promise<string> {
   return createHash('sha256')
     .update(await readFile(path))
@@ -293,7 +377,6 @@ async function build(opts: Options, tools: Tools): Promise<void> {
   for (const source of sources) {
     const name = spriteName(source);
     const cutout = join(tmpDir, `${name}.cut.png`);
-    const target = join(outDir, `${name}.png`);
     if (opts.skipCutout) {
       await copyFile(join(opts.inputDir, source), cutout);
     } else {
@@ -302,10 +385,15 @@ async function build(opts: Options, tools: Tools): Promise<void> {
       }
       await run(tools.rembg, ['i', join(opts.inputDir, source), cutout]);
     }
-    await run(tools.convert, [
-      cutout,
-      '-trim',
-      '+repage',
+  }
+  const clipCrops = await sharedClipCrops(tools, tmpDir, sources);
+  for (const source of sources) {
+    const name = spriteName(source);
+    const cutout = join(tmpDir, `${name}.cut.png`);
+    const target = join(outDir, `${name}.png`);
+    const sequence = clipSequenceKey(source);
+    const crop = sequence === undefined ? undefined : clipCrops.get(sequence);
+    const fit = [
       '-resize',
       `${opts.width}x${opts.height}`,
       '-background',
@@ -315,7 +403,18 @@ async function build(opts: Options, tools: Tools): Promise<void> {
       '-extent',
       `${opts.width}x${opts.height}`,
       target,
-    ]);
+    ];
+    if (crop === undefined) {
+      await run(tools.convert, [cutout, '-trim', '+repage', ...fit]);
+    } else {
+      await run(tools.convert, [
+        cutout,
+        '-crop',
+        `${crop.width}x${crop.height}+${crop.x}+${crop.y}`,
+        '+repage',
+        ...fit,
+      ]);
+    }
     const info = await identify(tools, target);
     sprites.push({
       file: `${name}.png`,
@@ -371,6 +470,79 @@ async function build(opts: Options, tools: Tools): Promise<void> {
   console.log(
     `wrote ${sprites.length} sprites + manifest.json + contact-sheet.png to ${outDir}`,
   );
+}
+
+async function readAlphaFrame(
+  tools: Tools,
+  path: string,
+): Promise<{
+  readonly canvasWidth: number;
+  readonly canvasHeight: number;
+  readonly box: AlphaBox;
+}> {
+  const [identifyCmd, ...identifyBase] = tools.identify.split(' ');
+  const { stdout } = await run(identifyCmd ?? 'identify', [
+    ...identifyBase,
+    '-format',
+    '%w %h %@',
+    path,
+  ]);
+  const parts = stdout.trim().split(/\s+/);
+  const canvasWidth = Number(parts[0]);
+  const canvasHeight = Number(parts[1]);
+  const box = parseAlphaBBox(parts[2] ?? '');
+  if (!Number.isFinite(canvasWidth) || !Number.isFinite(canvasHeight)) {
+    throw new Error(`unreadable canvas size for ${path}`);
+  }
+  return { canvasWidth, canvasHeight, box };
+}
+
+async function sharedClipCrops(
+  tools: Tools,
+  tmpDir: string,
+  sources: readonly string[],
+): Promise<ReadonlyMap<string, AlphaBox>> {
+  const members = new Map<string, string[]>();
+  for (const source of sources) {
+    const key = clipSequenceKey(source);
+    if (key === undefined) continue;
+    const list = members.get(key) ?? [];
+    list.push(source);
+    members.set(key, list);
+  }
+  const crops = new Map<string, AlphaBox>();
+  for (const [key, group] of members) {
+    if (group.length < 2) continue;
+    const frames = [];
+    for (const source of group) {
+      frames.push(
+        await readAlphaFrame(
+          tools,
+          join(tmpDir, `${spriteName(source)}.cut.png`),
+        ),
+      );
+    }
+    const canvasWidth = frames[0]?.canvasWidth ?? 0;
+    const canvasHeight = frames[0]?.canvasHeight ?? 0;
+    for (const frame of frames) {
+      if (
+        frame.canvasWidth !== canvasWidth ||
+        frame.canvasHeight !== canvasHeight
+      ) {
+        throw new Error(`clip ${key} mixes canvas sizes`);
+      }
+    }
+    crops.set(
+      key,
+      unionAlphaBoxes(
+        frames.map((frame) => frame.box),
+        8,
+        canvasWidth,
+        canvasHeight,
+      ),
+    );
+  }
+  return crops;
 }
 
 interface IdentifyInfo {

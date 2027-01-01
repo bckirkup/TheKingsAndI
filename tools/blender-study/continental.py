@@ -96,7 +96,7 @@ def king(b, pal, mood_name="idle"):
 
     hat = lambda b, pal: kit.tricorn(b, pal, pal.felt, pal.gold, cockade=pal.linen, size=1.12, lace=0.014)  # noqa: E731
     look = Look(skin="#b88068", moustache=0, beard=0.2, nose=1.2, brow=1.0, jaw=1.08, age=0.6, hat=hat)
-    _figure(b, pal, mood, look, lambda b, pal: kit.booted_legs(b, pal, mood.stance), body, props, gloves=pal.glove)
+    _figure(b, pal, mood, look, lambda b, pal: kit.booted_legs(b, pal, mood.stance, mood.crouch), body, props, gloves=pal.glove)
 
 
 # ---- Queen: an aide-de-camp --------------------------------------------------
@@ -285,11 +285,13 @@ def knight(b, pal, mood_name="idle"):
     kit.epaulette(b, pal, 1, pal.silver)
     _arms(b, pal, mood, pal.glove)
     kit.sword(b, pal, grip, axis, 0.8, curve=0.1, roll=40)
+    kit.since(b, start, g.Posture(mood).warp)
     kit.transform(b, start, T)
     M = _mount(b, pal, first, T, bit)
     hat = lambda b, pal: kit.dragoon_cap(b, pal, pal.black, pal.scarlet, crest, pal.silver)  # noqa: E731
     look = Look(skin="#b8846a", moustache=0, beard=0.4, hat=hat)
-    _head(b, pal, mood, look, M @ T)
+    # Head follows the same crouch and lean as the rider.
+    _head(b, pal, mood, look, M @ T @ g.Posture(mood).full)
 
 
 # ---- Pawn: a militiaman in a hunting shirt -----------------------------------

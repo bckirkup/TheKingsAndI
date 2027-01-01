@@ -208,11 +208,18 @@ def install(mood_name: str, side: str, set_id: str) -> None:
 
     def hooked(self, *args, **kwargs):
         orig_init(self, *args, **kwargs)
-        if _SKIP_OVERLAY or CURRENT_MOOD == "idle":
+        if _SKIP_OVERLAY:
             return
-        overlaid = _overlay_unhooked(self, CURRENT_MOOD)
+        posed = self
+        if CURRENT_MOOD != "idle":
+            posed = _overlay_unhooked(self, CURRENT_MOOD)
+        from clip_pose import overlay_clip
+
+        posed = overlay_clip(posed)
+        if posed is self:
+            return
         for field in fields(Mood):
-            object.__setattr__(self, field.name, getattr(overlaid, field.name))
+            object.__setattr__(self, field.name, getattr(posed, field.name))
 
     Mood.__init__ = hooked  # type: ignore[method-assign]
     Mood._pack_hooked = True

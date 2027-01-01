@@ -85,6 +85,74 @@ describe('theme manifest parser', () => {
     aside.text = 'We all know the tyrannical leader by now.';
     expect(() => parseThemeManifest(banned)).toThrow(/banned phrase/);
   });
+
+  it('accepts an optional clip library and still loads packs without one', () => {
+    const bare = parseThemeManifest(manifestFixture());
+    expect(bare.clips).toBeUndefined();
+    const withClips = parseThemeManifest({
+      ...manifestFixture(),
+      clips: {
+        fps: 8,
+        frame_count: 4,
+        ids: [
+          'enter',
+          'walk',
+          'refuse',
+          'capture_victor',
+          'capture_victim',
+          'promote',
+          'desert',
+          'victory',
+          'mourn',
+        ],
+      },
+    });
+    expect(withClips.clips?.ids).toHaveLength(9);
+    expect(withClips.clips?.fps).toBe(8);
+    const purist = parseThemeManifest({
+      ...manifestFixture(),
+      set_id: 'classic_purist',
+      clips: {
+        fps: 8,
+        frame_count: 4,
+        ids: [
+          'enter',
+          'place',
+          'slide',
+          'refuse',
+          'tip',
+          'promote',
+          'desert',
+          'victory',
+          'mourn',
+        ],
+      },
+    });
+    expect(purist.clips?.ids).toContain('place');
+    expect(purist.clips?.ids).toContain('slide');
+    expect(purist.clips?.ids).toContain('tip');
+    expect(() =>
+      parseThemeManifest({
+        ...manifestFixture(),
+        set_id: 'classic_purist',
+        clips: {
+          fps: 8,
+          frame_count: 4,
+          ids: [
+            'enter',
+            'walk',
+            'refuse',
+            'capture_victor',
+            'capture_victim',
+            'promote',
+            'desert',
+            'victory',
+            'mourn',
+          ],
+        },
+      }),
+    ).toThrow(/missing/);
+  });
 });
 
 describe('presentation reducer', () => {

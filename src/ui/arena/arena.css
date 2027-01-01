@@ -276,6 +276,21 @@ body:has(.arena) {
 .arena-piece__art[data-shake='true'] {
   animation: arena-shake 0.5s 2;
 }
+.arena-piece[data-clip] .arena-piece__art {
+  animation: none;
+}
+.arena-piece[data-mutiny='shiver'] .arena-piece__art {
+  animation: arena-shake 0.42s 2;
+}
+.arena-piece[data-mutiny='back_turn'] .arena-piece__art,
+.arena-piece[data-mutiny='refuse'] .arena-piece__art,
+.arena-piece[data-mutiny='desert'] .arena-piece__art {
+  transform: scaleX(-1);
+}
+.arena[data-reduced='true'] .arena-piece[data-mutiny] .arena-piece__art {
+  animation: none;
+  transform: none;
+}
 @keyframes arena-breathe {
   50% {
     transform: scaleY(1.015) rotate(0.6deg);

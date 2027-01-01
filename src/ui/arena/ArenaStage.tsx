@@ -10,11 +10,22 @@ import {
 
 import type { ObservationPiece } from '../../orchestration/observation';
 import {
+  resolveClipFrameUrl,
   resolveThemeAssetUrl,
+  type ClipId,
   type PieceRoleName,
   type PresentationPiece,
   type ThemeManifest,
 } from '../themeSlice/contract';
+import {
+  clipDurationMs,
+  clipFps,
+  clipFrameCount,
+  manifestHasClips,
+  selectBeatClips,
+  selectEnterClips,
+  type ClipChoice,
+} from './clips';
 import {
   approachCamera,
   createProjection,
@@ -62,17 +73,33 @@ const ROLE_GLYPH: Readonly<Record<PieceRoleName, string>> = {
 export function PieceArt({
   piece,
   manifest,
+  clip = null,
+  frame = 0,
 }: {
   readonly piece: PresentationPiece;
   readonly manifest: ThemeManifest | null;
+  readonly clip?: ClipId | null;
+  readonly frame?: number;
 }): JSX.Element {
   const asset = themeOf(manifest, piece.role)?.moods[piece.mood].asset ?? '';
-  const src =
+  const still =
     manifest === null || asset === ''
       ? ''
       : resolveThemeAssetUrl(manifest.set_id, asset, piece.side);
+  const clipSrc =
+    manifest !== null && clip !== null && manifestHasClips(manifest)
+      ? resolveClipFrameUrl(
+          manifest.set_id,
+          piece.side,
+          piece.role,
+          clip,
+          frame,
+        )
+      : '';
+  const src = clipSrc === '' ? still : clipSrc;
   const [failed, setFailed] = useState<string | null>(null);
-  if (src === '' || failed === src) {
+  const shown = failed === clipSrc && clipSrc !== '' ? still : src;
+  if (shown === '' || failed === shown) {
     return (
       <span className="arena-glyph" data-side={piece.side} aria-hidden="true">
         {ROLE_GLYPH[piece.role]}
@@ -81,11 +108,13 @@ export function PieceArt({
   }
   return (
     <img
-      src={src}
+      src={shown}
       alt=""
       draggable={false}
+      data-clip={clipSrc !== '' && failed !== clipSrc ? clip : undefined}
+      data-still={clipSrc === '' || failed === clipSrc ? 'true' : undefined}
       onError={() => {
-        setFailed(src);
+        setFailed(shown);
       }}
     />
   );
@@ -206,9 +235,10 @@ function placeAll(
   pieces: readonly PresentationPiece[],
   p: Projection,
   side: Side,
+  held: ReadonlySet<string>,
 ): Placed[] {
   return pieces
-    .filter((piece) => piece.onBoard)
+    .filter((piece) => piece.onBoard || held.has(piece.id))
     .map((piece) => {
       const c = squareCenter(piece.square, side);
       const s = project(p, c.x, 0, c.z);
@@ -241,7 +271,7 @@ function Marker({ observed }: { readonly observed: ObservationPiece }) {
 const useBeforePaint =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-/** Animate a piece from its previous square whenever its square changes. */
+/** Walk a piece from its previous square. The 520 ms hop is gone. */
 function useTravel(
   square: string,
   x: number,
@@ -250,6 +280,7 @@ function useTravel(
   side: Side,
   delay: number,
   enabled: boolean,
+  duration: number,
 ) {
   const ref = useRef<HTMLDivElement | null>(null);
   const last = useRef(square);
@@ -264,15 +295,36 @@ function useTravel(
     el.animate(
       [
         { transform: `translate(${String(dx)}px,${String(dy)}px)` },
-        {
-          transform: `translate(${String(dx / 2)}px,${String(dy / 2 - p.scale * 0.6)}px)`,
-        },
         { transform: 'translate(0,0)' },
       ],
-      { duration: 520, delay, easing: 'ease-in-out', fill: 'backwards' },
+      { duration, delay, easing: 'linear', fill: 'backwards' },
     );
   }, [square]);
   return ref;
+}
+
+function useClipFrame(
+  clip: ClipId | null,
+  fps: number,
+  frames: number,
+  play: boolean,
+): number {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (!play || clip === null) {
+      setFrame(0);
+      return;
+    }
+    setFrame(0);
+    const step = Math.max(1, Math.round(1000 / fps));
+    const timer = window.setInterval(() => {
+      setFrame((current) => (current + 1 < frames ? current + 1 : current));
+    }, step);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [clip, fps, frames, play]);
+  return frame;
 }
 
 interface PieceViewProps {
@@ -282,6 +334,8 @@ interface PieceViewProps {
   readonly hovered: boolean;
   readonly delay: number;
   readonly fresh: ArenaBeat | undefined;
+  readonly choice: ClipChoice | undefined;
+  readonly mutiny: ArenaBeat['kind'] | undefined;
 }
 
 function PieceView({
@@ -291,8 +345,11 @@ function PieceView({
   hovered,
   delay,
   fresh,
+  choice,
+  mutiny,
 }: PieceViewProps) {
   const { piece, x, y, height } = placed;
+  const duration = clipDurationMs(stage.manifest);
   const ref = useTravel(
     piece.square,
     x,
@@ -301,7 +358,30 @@ function PieceView({
     stage.side,
     delay,
     !stage.reducedMotion,
+    duration,
   );
+  const requested =
+    !stage.reducedMotion && choice?.kind === 'clip' ? choice.clip : null;
+  const [clipDone, setClipDone] = useState(false);
+  useEffect(() => {
+    setClipDone(false);
+    if (requested === null) return;
+    const timer = window.setTimeout(() => {
+      setClipDone(true);
+    }, duration);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [requested, duration, fresh?.key, piece.id]);
+  const clip = clipDone ? null : requested;
+  const frame = useClipFrame(
+    clip,
+    clipFps(stage.manifest),
+    clipFrameCount(stage.manifest),
+    clip !== null,
+  );
+  const refuseFallback =
+    fresh?.kind === 'refuse' && (stage.reducedMotion || requested === null);
   const own = piece.side === stage.side;
   const observed = own ? stage.observed.get(piece.id) : undefined;
   const selected = stage.selectedId === piece.id;
@@ -319,6 +399,8 @@ function PieceView({
       data-target={target}
       data-hover={hovered}
       data-mood={own ? piece.mood : 'idle'}
+      data-clip={clip ?? undefined}
+      data-mutiny={mutiny}
       style={
         {
           transform: `translate(${String(x)}px,${String(y)}px)`,
@@ -346,13 +428,15 @@ function PieceView({
           }}
         >
           <span
-            key={fresh?.kind === 'refuse' ? fresh.key : 'art'}
+            key={fresh?.kind === 'refuse' ? fresh.key : (clip ?? 'art')}
             className="arena-piece__art"
-            data-shake={fresh?.kind === 'refuse'}
+            data-shake={refuseFallback}
           >
             <PieceArt
               piece={own ? piece : { ...piece, mood: 'idle' }}
               manifest={stage.manifest}
+              clip={clip}
+              frame={frame}
             />
           </span>
         </button>
@@ -444,7 +528,57 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
   const drag = useRef<Drag | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const fresh = useFreshBeats(props.beats);
-  const placed = placeAll(props.pieces, p, side);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (props.reducedMotion) {
+      setEntered(true);
+      return;
+    }
+    setEntered(false);
+    const timer = window.setTimeout(() => {
+      setEntered(true);
+    }, clipDurationMs(props.manifest));
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [props.manifest, props.reducedMotion]);
+  const choices = useMemo(() => {
+    const map = new Map<string, ClipChoice>();
+    if (!entered) {
+      for (const choice of selectEnterClips(
+        props.pieces.filter((piece) => piece.onBoard).map((piece) => piece.id),
+        props.reducedMotion,
+      )) {
+        map.set(choice.pieceId, choice);
+      }
+      return map;
+    }
+    for (const beat of fresh) {
+      for (const choice of selectBeatClips(
+        beat,
+        props.reducedMotion,
+        props.manifest?.set_id,
+      )) {
+        map.set(choice.pieceId, choice);
+      }
+    }
+    return map;
+  }, [entered, fresh, props.manifest, props.pieces, props.reducedMotion]);
+  const held = useMemo(() => {
+    const ids = new Set<string>();
+    for (const choice of choices.values()) {
+      if (
+        choice.kind === 'clip' &&
+        (choice.clip === 'capture_victim' ||
+          choice.clip === 'tip' ||
+          choice.clip === 'desert')
+      ) {
+        ids.add(choice.pieceId);
+      }
+    }
+    return ids;
+  }, [choices]);
+  const placed = placeAll(props.pieces, p, side, held);
   const motes = useMemo(() => makeMotes(70, 21), []);
 
   useEffect(() => {
@@ -646,8 +780,21 @@ export function ArenaStage(props: ArenaStageProps): JSX.Element {
               hovered={hover === q.square}
               delay={travelDelay(fresh, q.piece.id)}
               fresh={fresh.find(
-                (b) => b.pieceId === q.piece.id && b.kind === 'refuse',
+                (b) =>
+                  (b.pieceId === q.piece.id || b.victimId === q.piece.id) &&
+                  (b.kind === 'refuse' || b.kind === 'capture'),
               )}
+              choice={choices.get(q.piece.id)}
+              mutiny={
+                fresh.find(
+                  (b) =>
+                    b.pieceId === q.piece.id &&
+                    (b.kind === 'shiver' ||
+                      b.kind === 'back_turn' ||
+                      b.kind === 'refuse' ||
+                      b.kind === 'desert'),
+                )?.kind
+              }
             />
           ))}
         </div>
