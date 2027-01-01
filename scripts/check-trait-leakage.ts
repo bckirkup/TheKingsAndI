@@ -16,6 +16,9 @@ const SOURCES = [
   'src/narrative/packs/military/commendations.json',
   'src/narrative/packs/military/names.json',
   'src/narrative/packs/military/nounMap.json',
+  'src/narrative/packs/military/scene.json',
+  'src/narrative/packs/military/help.json',
+  'src/narrative/packs/military/introSequence.json',
   'src/narrative/audit.ts',
   'src/persistence/certificate.ts',
 ] as const;

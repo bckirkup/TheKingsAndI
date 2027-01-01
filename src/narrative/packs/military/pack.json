@@ -10,6 +10,9 @@
     "intros": "intros.json",
     "epilogues": "epilogues.json",
     "notices": "notices.json",
-    "commendations": "commendations.json"
+    "commendations": "commendations.json",
+    "scene": "scene.json",
+    "help": "help.json",
+    "introSequence": "introSequence.json"
   }
 }

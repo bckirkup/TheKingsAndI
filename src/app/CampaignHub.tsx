@@ -28,6 +28,14 @@ export interface CampaignHubProps {
   readonly onOpenStudio: () => void;
   readonly onOpenTable: () => void;
   readonly onOpenArena: () => void;
+  readonly onResumeMatch?: () => void;
+  readonly onSave?: () => void;
+  readonly onNewCareer?: () => void;
+  readonly onReplayIntro?: () => void;
+  readonly onReplayScene?: () => void;
+  readonly resumeAvailable?: boolean;
+  readonly lastSavedAt?: string | null;
+  readonly reloadToken?: number;
 }
 
 export function CampaignHub({
@@ -36,6 +44,14 @@ export function CampaignHub({
   onOpenStudio,
   onOpenTable,
   onOpenArena,
+  onResumeMatch,
+  onSave,
+  onNewCareer,
+  onReplayIntro,
+  onReplayScene,
+  resumeAvailable = false,
+  lastSavedAt = null,
+  reloadToken = 0,
 }: CampaignHubProps): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [career, setCareer] = useState<CareerRecord | null>(null);
@@ -49,6 +65,7 @@ export function CampaignHub({
   const [reinstatementOffered, setReinstatementOffered] = useState(false);
 
   useEffect(() => {
+    setLoading(true);
     const repo = new CareerRepository();
     void (async () => {
       await repo.init();
@@ -87,7 +104,7 @@ export function CampaignHub({
       setMatchCount(0);
       setLoading(false);
     })();
-  }, []);
+  }, [reloadToken]);
 
   if (loading || career === null || campaign === null || act === null) {
     return (
@@ -120,6 +137,12 @@ export function CampaignHub({
           <p className="campaign-hub__note">
             Opponent: {act.opponentArchetype} commander. Career seed{' '}
             {career.seed}.
+          </p>
+          <p className="shell-status">
+            {lastSavedAt === null
+              ? 'Career is kept on this device.'
+              : `Last saved ${lastSavedAt}.`}
+            {resumeAvailable ? ' An unfinished match can be resumed.' : ''}
           </p>
 
           {matchCount === 0 ? (
@@ -187,11 +210,23 @@ export function CampaignHub({
           ) : null}
 
           <div className="campaign-hub__actions">
-            {!campaignComplete ? (
+            {resumeAvailable && onResumeMatch !== undefined ? (
               <button
                 type="button"
                 className="btn btn--primary"
-                disabled={act.playerSuspended && !reinstatementOffered}
+                onClick={onResumeMatch}
+              >
+                Resume match
+              </button>
+            ) : null}
+            {!campaignComplete ? (
+              <button
+                type="button"
+                className={resumeAvailable ? 'btn' : 'btn btn--primary'}
+                disabled={
+                  resumeAvailable ||
+                  (act.playerSuspended && !reinstatementOffered)
+                }
                 onClick={() => {
                   void (async () => {
                     const repo = matchesPromise;
@@ -231,6 +266,26 @@ export function CampaignHub({
             <button type="button" className="btn" onClick={onOpenTable}>
               Table mock
             </button>
+            {onSave === undefined ? null : (
+              <button type="button" className="btn" onClick={onSave}>
+                Save career
+              </button>
+            )}
+            {onReplayIntro === undefined ? null : (
+              <button type="button" className="btn" onClick={onReplayIntro}>
+                Replay opening
+              </button>
+            )}
+            {onReplayScene === undefined ? null : (
+              <button type="button" className="btn" onClick={onReplayScene}>
+                Replay appointment
+              </button>
+            )}
+            {onNewCareer === undefined ? null : (
+              <button type="button" className="btn" onClick={onNewCareer}>
+                New career
+              </button>
+            )}
           </div>
         </div>
       </div>

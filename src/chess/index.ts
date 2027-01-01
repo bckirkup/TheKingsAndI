@@ -5,6 +5,7 @@ export {
   LivingBoard,
   parsePieceId,
   startingSquarePieceId,
+  type LivingBoardCheckpoint,
 } from './board';
 export {
   DEFAULT_FEATURE_CONFIG,

@@ -16,6 +16,9 @@ is committed data, expanded and selected deterministically.
 | Commendation labels + citations (8 player, 4 facilitator) | `commendations.json` | `PLAYER_LABELS`, `commendationCitation` | Live |
 | Squad name pool (48) | `names.json` | `SQUAD_NAMES` in careerBootstrap | Live |
 | Noun map (leader/roster/roles/domain/events/verdicts/stages) | `nounMap.json` | `NOUN_MAP`; the schema future packs must cover | Data (accessible) |
+| Appointment scene beats | `scene.json` | `SCENE_COPY` → first-run / replay scene | Live |
+| In-app help topics | `help.json` | `HELP_COPY` → Help panel | Live |
+| Opening gathering stills, captions, expected film and score paths | `introSequence.json` | `INTRO_SEQUENCE` → intro surface | Live (film still optional; synthesized score shipped) |
 
 ## Authored prose (TS constants, presentation-only per ADR 0001)
 
@@ -31,7 +34,8 @@ is committed data, expanded and selected deterministically.
 |---|---|
 | Refusal/override/desertion/quiet-quit panels + divergence explainer | `src/ui/panels/VerdictPanels.tsx` |
 | Phase labels, succession coda, rout panel | `src/app/MatchScreen.tsx` |
-| Campaign hub tagline, suspension notice, reinstatement offer | `src/app/CampaignHub.tsx` |
+| Campaign hub tagline, suspension notice, reinstatement offer, save/resume/new career | `src/app/CampaignHub.tsx` |
+| Session chrome, confirm leave/new career | `src/app/App.tsx`, `src/ui/shell/` |
 | Debrief section headers, certificate button | `src/app/DebriefScreen.tsx` |
 
 Panel and screen copy is keyed, canonical text — candidates to converge into

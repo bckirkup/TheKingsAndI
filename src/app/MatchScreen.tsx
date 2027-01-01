@@ -12,6 +12,7 @@ import type {
 } from '../persistence';
 import {
   MatchSession,
+  type MatchSessionCheckpoint,
   type MatchSessionSnapshot,
 } from '../orchestration/matchSession';
 import { projectOwnRosterObservation } from '../orchestration/observation';
@@ -80,6 +81,7 @@ function useMatchSession(
   opponentArchetype: OpponentArchetype,
   rosterPreamble: readonly MatchEvent[],
   matchIndex: number,
+  checkpoint: MatchSessionCheckpoint | undefined,
 ): {
   readonly snapshot: MatchSessionSnapshot;
   readonly session: MatchSession;
@@ -101,6 +103,7 @@ function useMatchSession(
         }),
     opponentArchetype,
     rosterPreamble,
+    ...(checkpoint === undefined ? {} : { checkpoint }),
   });
   const session = sessionRef.current;
   const [, setRevision] = useState(0);
@@ -119,6 +122,8 @@ export interface MatchScreenProps {
   readonly matches?: readonly MatchRecord[];
   /** Present for an exhibition match, which opens in the arena. */
   readonly onExit?: () => void;
+  readonly checkpoint?: MatchSessionCheckpoint;
+  readonly onCheckpoint?: (checkpoint: MatchSessionCheckpoint) => void;
   readonly onMatchFinished?: (input: {
     readonly events: MatchSessionSnapshot['events'];
     readonly rosterEnd: StoredPieceState[];
@@ -141,6 +146,8 @@ export function MatchScreen({
   identities = [],
   matches = [],
   onExit,
+  checkpoint,
+  onCheckpoint,
   onMatchFinished,
 }: MatchScreenProps): JSX.Element {
   const rosterForMatch = initialRoster ?? [];
@@ -151,6 +158,7 @@ export function MatchScreen({
     opponentArchetype,
     rosterPreamble,
     matchIndex,
+    checkpoint,
   );
   const { board, roster, phase, pending, dialogueCue, playerSide } = snapshot;
   const [reported, setReported] = useState(false);
@@ -308,6 +316,18 @@ export function MatchScreen({
     snapshot.events,
     snapshot.rout,
     snapshot.winScore,
+  ]);
+
+  useEffect(() => {
+    if (onCheckpoint === undefined || !session.canCheckpoint()) return;
+    onCheckpoint(session.checkpoint());
+  }, [
+    onCheckpoint,
+    session,
+    snapshot.ply,
+    snapshot.phase,
+    snapshot.pending,
+    snapshot.events.length,
   ]);
 
   const exhibition = onExit === undefined ? {} : { onExit };

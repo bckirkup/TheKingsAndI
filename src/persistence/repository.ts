@@ -65,6 +65,25 @@ export class CareerRepository {
     await stampSchemaVersion(this.db);
   }
 
+  async getSetting(key: string): Promise<string | undefined> {
+    const stored = await this.db.settings.get(key);
+    return stored?.value;
+  }
+
+  async putSetting(key: string, value: string): Promise<void> {
+    if (key === 'schemaVersion') {
+      throw new Error('schemaVersion is owned by migrations.');
+    }
+    await this.db.settings.put({ key, value });
+  }
+
+  async deleteSetting(key: string): Promise<void> {
+    if (key === 'schemaVersion') {
+      throw new Error('schemaVersion is owned by migrations.');
+    }
+    await this.db.settings.delete(key);
+  }
+
   async loadActiveCampaign(): Promise<{
     readonly career: CareerRecord;
     readonly act: ActRecord;

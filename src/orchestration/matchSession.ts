@@ -1,13 +1,18 @@
 import {
   extractMoveFeatures,
   LivingBoard,
+  type LivingBoardCheckpoint,
   type MoveFeatures,
   type MoveIntent,
   type Side,
   type Square,
 } from '../chess';
 import { objectionStrengthWord } from '../core/qualitativeBands';
-import { createSeededRandom, type SeededRandom } from '../core/random';
+import {
+  createSeededRandom,
+  type RandomState,
+  type SeededRandom,
+} from '../core/random';
 import { SHARED_SEARCH_D_MAX } from '../engine';
 import type { EngineAuditEntry, EnginePort } from '../engine/types';
 import {
@@ -168,6 +173,42 @@ export interface MatchSessionSnapshot {
   readonly journal: readonly JournalEntry[];
 }
 
+/**
+ * Serializable match state for save/resume. Presentation never reads this;
+ * the loader restores the real session the player left.
+ */
+export interface MatchSessionCheckpoint {
+  readonly version: 1;
+  readonly board: LivingBoardCheckpoint;
+  readonly roster: readonly PieceState[];
+  readonly enemyRoster: readonly PieceState[];
+  readonly events: readonly MatchEvent[];
+  readonly ply: number;
+  readonly phase: MatchPhase;
+  readonly pending: PendingVerdict | null;
+  readonly dialogueCue: DialogueCue | null;
+  readonly playerSide: Side;
+  readonly seed: number;
+  readonly random: RandomState;
+  readonly selectedPieceId: string | null;
+  readonly rout: boolean;
+  readonly enemyRout: boolean;
+  readonly lastMove: readonly [Square, Square] | null;
+  readonly dismissed: boolean;
+  readonly dismissalCause: DismissalCause | null;
+  readonly successorLeaderId: string | null;
+  readonly kingTauAbil: number;
+  readonly engineAudit: readonly EngineAuditEntry[];
+  readonly journal: readonly JournalEntry[];
+  readonly lastFriendlyCapturePly: number | undefined;
+  readonly abilityDripStreakByPiece: Readonly<Record<string, number>>;
+  readonly regardStreakByPiece: Readonly<Record<string, number>>;
+  readonly dreadExposureByPiece: DreadExposureByPiece;
+  readonly enemyDreadExposureByPiece: DreadExposureByPiece;
+  readonly enemyRegardStreakByPiece: Readonly<Record<string, number>>;
+  readonly promotionHope: PromotionHopeState;
+}
+
 export interface MatchSessionConfig {
   readonly engine: EnginePort;
   readonly seed?: number;
@@ -189,6 +230,8 @@ export interface MatchSessionConfig {
     readonly match: number;
     readonly agent?: AgentIdentity;
   };
+  /** When present, the session is restored instead of started fresh. */
+  readonly checkpoint?: MatchSessionCheckpoint;
 }
 
 function updatePiece(
@@ -291,6 +334,110 @@ export class MatchSession {
     if (config.rosterPreamble !== undefined) {
       this.events.push(...config.rosterPreamble);
     }
+    if (config.checkpoint !== undefined) {
+      this.applyCheckpoint(config.checkpoint);
+    }
+  }
+
+  /**
+   * A save is legal only at a settled ply. An in-flight search is abandoned
+   * rather than persisted (ADR 0034).
+   */
+  canCheckpoint(): boolean {
+    return this.phase !== 'thinking';
+  }
+
+  checkpoint(): MatchSessionCheckpoint {
+    if (!this.canCheckpoint()) {
+      throw new Error(
+        'Cannot save a match while an order is still being judged.',
+      );
+    }
+    return {
+      version: 1,
+      board: this.board.checkpoint(),
+      roster: this.roster.map(normalizePieceState),
+      enemyRoster: this.enemyRoster.map(normalizePieceState),
+      events: [...this.events],
+      ply: this.ply,
+      phase: this.phase,
+      pending: this.pending,
+      dialogueCue: this.dialogueCue,
+      playerSide: this.playerSide,
+      seed: this.matchSeed,
+      random: this.random.snapshot(),
+      selectedPieceId: this.selectedPieceId,
+      rout: this.rout,
+      enemyRout: this.enemyRout,
+      lastMove: this.lastMove,
+      dismissed: this.dismissed,
+      dismissalCause: this.dismissalCause,
+      successorLeaderId: this.successorLeaderId,
+      kingTauAbil: this.kingTauAbil,
+      engineAudit: [...this.engineAudit],
+      journal: [...this.journalEntries],
+      lastFriendlyCapturePly: this.lastFriendlyCapturePly,
+      abilityDripStreakByPiece: { ...this.abilityDripStreakByPiece },
+      regardStreakByPiece: { ...this.regardStreakByPiece },
+      dreadExposureByPiece: { ...this.dreadExposureByPiece },
+      enemyDreadExposureByPiece: { ...this.enemyDreadExposureByPiece },
+      enemyRegardStreakByPiece: { ...this.enemyRegardStreakByPiece },
+      promotionHope: {
+        prospects: { ...this.promotionHope.prospects },
+      },
+    };
+  }
+
+  applyCheckpoint(checkpoint: MatchSessionCheckpoint): void {
+    if (checkpoint.version !== 1) {
+      throw new Error(
+        `Unsupported match checkpoint version ${String(checkpoint.version)}.`,
+      );
+    }
+    if (checkpoint.seed !== this.matchSeed) {
+      throw new Error('Match checkpoint seed does not match this session.');
+    }
+    if (checkpoint.playerSide !== this.playerSide) {
+      throw new Error('Match checkpoint side does not match this session.');
+    }
+    if (checkpoint.phase === 'thinking') {
+      throw new Error('Cannot restore a match from an unfinished search.');
+    }
+    this.board = LivingBoard.restore(checkpoint.board);
+    this.roster = checkpoint.roster.map(normalizePieceState);
+    this.enemyRoster = checkpoint.enemyRoster.map(normalizePieceState);
+    this.events.length = 0;
+    this.events.push(...checkpoint.events);
+    this.ply = checkpoint.ply;
+    this.phase = checkpoint.phase;
+    this.pending = checkpoint.pending;
+    this.dialogueCue = checkpoint.dialogueCue;
+    this.random.restore(checkpoint.random);
+    this.selectedPieceId = checkpoint.selectedPieceId;
+    this.rout = checkpoint.rout;
+    this.enemyRout = checkpoint.enemyRout;
+    this.lastMove = checkpoint.lastMove;
+    this.dismissed = checkpoint.dismissed;
+    this.dismissalCause = checkpoint.dismissalCause;
+    this.successorLeaderId = checkpoint.successorLeaderId;
+    this.kingTauAbil = checkpoint.kingTauAbil;
+    this.engineAudit.length = 0;
+    this.engineAudit.push(...checkpoint.engineAudit);
+    this.journalEntries.length = 0;
+    this.journalEntries.push(...checkpoint.journal);
+    this.lastFriendlyCapturePly = checkpoint.lastFriendlyCapturePly;
+    this.abilityDripStreakByPiece = { ...checkpoint.abilityDripStreakByPiece };
+    this.regardStreakByPiece = { ...checkpoint.regardStreakByPiece };
+    this.dreadExposureByPiece = { ...checkpoint.dreadExposureByPiece };
+    this.enemyDreadExposureByPiece = {
+      ...checkpoint.enemyDreadExposureByPiece,
+    };
+    this.enemyRegardStreakByPiece = {
+      ...checkpoint.enemyRegardStreakByPiece,
+    };
+    this.promotionHope = {
+      prospects: { ...checkpoint.promotionHope.prospects },
+    };
   }
 
   snapshot(): MatchSessionSnapshot {
