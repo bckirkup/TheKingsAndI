@@ -9,6 +9,7 @@ import { MatchScreen } from './MatchScreen';
 import { RosterScreen } from './RosterScreen';
 import {
   clearInProgressMatch,
+  inProgressMatchIsCurrent,
   loadInProgressMatch,
   nextCareerSeed,
   readLastSavedAt,
@@ -130,26 +131,27 @@ export function App(): JSX.Element {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const refreshResumeState = useCallback(async (): Promise<void> => {
+    await repo.init();
+    const inProgress = await loadInProgressMatch(repo);
+    setResumeRecord(inProgress);
+    setLastSavedAt(await readLastSavedAt(repo));
+  }, [repo]);
+
   useEffect(() => {
     if (screen.kind !== 'boot') return;
     void (async () => {
       await repo.init();
       const introSeen = await readShellFlag(repo, SHELL_SETTING.introSeen);
-      const inProgress = await loadInProgressMatch(repo);
-      setResumeRecord(inProgress);
-      setLastSavedAt(await readLastSavedAt(repo));
-      const params = new URLSearchParams(window.location.search);
-      if (
-        params.get('arena') === '1' ||
-        params.get('table') === '1' ||
-        params.get('studio') === '1'
-      ) {
-        setScreen(readInitialScreen());
+      await refreshResumeState();
+      const workshop = readWorkshopScreen();
+      if (workshop !== null) {
+        setScreen(workshop);
         return;
       }
       setScreen(introSeen ? { kind: 'hub' } : { kind: 'intro' });
     })();
-  }, [repo, screen.kind]);
+  }, [refreshResumeState, repo, screen.kind]);
 
   const markIntroSeen = (): void => {
     void (async () => {
@@ -214,11 +216,26 @@ export function App(): JSX.Element {
   const resumeMatch = (record: InProgressMatchRecord): void => {
     void (async () => {
       await repo.init();
+      const stored = await loadInProgressMatch(repo);
       const active = await repo.loadActiveCampaign();
-      if (active === null || active.career.id !== record.careerId) {
+      const matches =
+        active === null ? [] : await repo.listMatches(active.campaign.id);
+      const stale =
+        stored === null ||
+        active === null ||
+        !inProgressMatchIsCurrent(stored, {
+          careerId: active.career.id,
+          actId: active.act.id,
+          campaignId: active.campaign.id,
+          matchCount: matches.length,
+        }) ||
+        record.careerId !== stored.careerId ||
+        record.matchIndex !== stored.matchIndex;
+      if (stale || stored === null || active === null) {
         await clearInProgressMatch(repo);
         setResumeRecord(null);
         setScreen({ kind: 'hub' });
+        setHubReload((value) => value + 1);
         return;
       }
       setScreen({
@@ -226,17 +243,17 @@ export function App(): JSX.Element {
         career: active.career,
         act: active.act,
         campaign: active.campaign,
-        roster: [...record.roster],
-        initialLineup: record.initialLineup,
-        identities: record.identities,
-        matches: record.matches,
-        matchIndex: record.matchIndex,
-        seed: record.seed,
-        rosterPreamble: record.rosterPreamble,
-        checkpoint: record.checkpoint,
-        localChat: record.localChat ?? [],
+        roster: [...stored.roster],
+        initialLineup: stored.initialLineup,
+        identities: stored.identities,
+        matches: stored.matches,
+        matchIndex: stored.matchIndex,
+        seed: stored.seed,
+        rosterPreamble: stored.rosterPreamble,
+        checkpoint: stored.checkpoint,
+        localChat: stored.localChat ?? [],
       });
-      latestLocalChat.current = record.localChat ?? [];
+      latestLocalChat.current = stored.localChat ?? [];
     })();
   };
 
@@ -415,15 +432,36 @@ export function App(): JSX.Element {
       ) : null}
 
       {screen.kind === 'studio' ? (
-        <ThemeSliceScreen onBack={() => setScreen({ kind: 'hub' })} />
+        <ThemeSliceScreen
+          onBack={() => {
+            void refreshResumeState().then(() => {
+              setScreen({ kind: 'hub' });
+              setHubReload((value) => value + 1);
+            });
+          }}
+        />
       ) : null}
 
       {screen.kind === 'arena' ? (
-        <ArenaExhibition onExit={() => setScreen({ kind: 'hub' })} />
+        <ArenaExhibition
+          onExit={() => {
+            void refreshResumeState().then(() => {
+              setScreen({ kind: 'hub' });
+              setHubReload((value) => value + 1);
+            });
+          }}
+        />
       ) : null}
 
       {screen.kind === 'table' ? (
-        <TableMockScreen onBack={() => setScreen({ kind: 'hub' })} />
+        <TableMockScreen
+          onBack={() => {
+            void refreshResumeState().then(() => {
+              setScreen({ kind: 'hub' });
+              setHubReload((value) => value + 1);
+            });
+          }}
+        />
       ) : null}
 
       {screen.kind === 'roster' ? (
@@ -617,18 +655,14 @@ export function App(): JSX.Element {
 
 function readBootScreen(): AppScreen {
   if (typeof window === 'undefined') return { kind: 'hub' };
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('arena') === '1') return { kind: 'arena' };
-  if (params.get('table') === '1') return { kind: 'table' };
-  if (params.get('studio') === '1') return { kind: 'studio' };
   return { kind: 'boot' };
 }
 
-function readInitialScreen(): AppScreen {
-  if (typeof window === 'undefined') return { kind: 'hub' };
+function readWorkshopScreen(): AppScreen | null {
+  if (typeof window === 'undefined') return null;
   const params = new URLSearchParams(window.location.search);
   if (params.get('arena') === '1') return { kind: 'arena' };
   if (params.get('table') === '1') return { kind: 'table' };
   if (params.get('studio') === '1') return { kind: 'studio' };
-  return { kind: 'hub' };
+  return null;
 }

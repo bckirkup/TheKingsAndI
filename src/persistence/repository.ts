@@ -14,6 +14,7 @@ import type {
   MatchRecord,
   PieceIdentityRecord,
   StoredPieceState,
+  CareerPieceArchive,
 } from './types';
 import { SCHEMA_VERSION, CULTURE_DRIFT_FOLD_VERSION } from './types';
 
@@ -167,21 +168,28 @@ export class CareerRepository {
       cultureDriftFoldVersion: CULTURE_DRIFT_FOLD_VERSION,
     };
 
-    await this.db.transaction(
-      'rw',
-      this.db.careers,
-      this.db.acts,
-      this.db.campaigns,
-      this.db.pieceIdentities,
-      this.db.pieceStates,
-      async () => {
-        await this.db.careers.put(career);
-        await this.db.acts.put(act);
-        await this.db.campaigns.put(campaign);
-        await this.db.pieceIdentities.bulkPut([...input.identities]);
-        await this.db.pieceStates.bulkPut(roster);
-      },
-    );
+    await this.db.transaction('rw', this.db.tables, async () => {
+      const previous = (
+        await this.db.careers.orderBy('createdAt').reverse().toArray()
+      )[0];
+      if (previous !== undefined) {
+        const archive: CareerPieceArchive = {
+          careerId: previous.id,
+          identities: await this.db.pieceIdentities.toArray(),
+          roster: (await this.db.pieceStates.toArray()).map(
+            normalizeStoredPiece,
+          ),
+        };
+        await this.db.careerPieceArchives.put(archive);
+      }
+      await this.db.pieceIdentities.clear();
+      await this.db.pieceStates.clear();
+      await this.db.careers.put(career);
+      await this.db.acts.put(act);
+      await this.db.campaigns.put(campaign);
+      await this.db.pieceIdentities.bulkPut([...input.identities]);
+      await this.db.pieceStates.bulkPut(roster);
+    });
 
     return { career, act, campaign, roster };
   }
@@ -236,69 +244,71 @@ export class CareerRepository {
   }): Promise<MatchRecord> {
     const record = assembleMatchRecord(input);
     const matchId = record.id;
+    const existing = await this.db.matches.get(matchId);
+    if (existing !== undefined) {
+      return existing;
+    }
 
-    await this.db.transaction(
-      'rw',
-      this.db.matches,
-      this.db.campaigns,
-      this.db.acts,
-      this.db.pieceStates,
-      this.db.pieceIdentities,
-      async () => {
-        await this.db.matches.put(record);
-        const campaign = await this.db.campaigns.get(input.campaignId);
-        if (campaign !== undefined) {
-          await this.db.campaigns.put({
-            ...campaign,
-            matchIds: [...campaign.matchIds, matchId],
-          });
-        }
-        const act = await this.db.acts.get(input.actId);
-        if (act !== undefined) {
-          const nextAct: ActRecord = {
-            ...act,
-            matchIds: [...act.matchIds, matchId],
-            ...(input.result === 'DISMISSED'
-              ? {
-                  kingsRemaining: Math.max(0, act.kingsRemaining - 1),
-                  playerSuspended: true,
-                }
-              : {}),
-          };
-          await this.db.acts.put(nextAct);
-        }
-        await this.db.pieceStates.bulkPut([...input.rosterEnd]);
-        if (input.identities !== undefined) {
-          await this.db.pieceIdentities.bulkPut([...input.identities]);
-        }
-        const promotedById = new Map<string, PieceRole>();
-        for (const event of input.events) {
-          if (event.t !== 'PROMOTION') continue;
-          promotedById.set(
-            event.pieceId,
-            highestAttainment(promotedById.get(event.pieceId), event.toRole),
-          );
-        }
-        if (promotedById.size > 0) {
-          const identities = await this.db.pieceIdentities.toArray();
-          await this.db.pieceIdentities.bulkPut(
-            identities.map((identity) => {
-              const attained = promotedById.get(identity.id);
-              if (attained === undefined) return identity;
-              return {
-                ...identity,
-                attainedRole: highestAttainment(
-                  identity.attainedRole,
-                  attained,
-                ),
-              };
-            }),
-          );
-        }
-      },
-    );
+    await this.db.transaction('rw', this.db.tables, async () => {
+      const raced = await this.db.matches.get(matchId);
+      if (raced !== undefined) return;
+      await this.db.matches.put(record);
+      const campaign = await this.db.campaigns.get(input.campaignId);
+      if (campaign !== undefined && !campaign.matchIds.includes(matchId)) {
+        await this.db.campaigns.put({
+          ...campaign,
+          matchIds: [...campaign.matchIds, matchId],
+        });
+      }
+      const act = await this.db.acts.get(input.actId);
+      if (act !== undefined && !act.matchIds.includes(matchId)) {
+        const nextAct: ActRecord = {
+          ...act,
+          matchIds: [...act.matchIds, matchId],
+          ...(input.result === 'DISMISSED'
+            ? {
+                kingsRemaining: Math.max(0, act.kingsRemaining - 1),
+                playerSuspended: true,
+              }
+            : {}),
+        };
+        await this.db.acts.put(nextAct);
+      }
+      await this.db.pieceStates.bulkPut([...input.rosterEnd]);
+      if (input.identities !== undefined) {
+        await this.db.pieceIdentities.bulkPut([...input.identities]);
+      }
+      const promotedById = new Map<string, PieceRole>();
+      for (const event of input.events) {
+        if (event.t !== 'PROMOTION') continue;
+        promotedById.set(
+          event.pieceId,
+          highestAttainment(promotedById.get(event.pieceId), event.toRole),
+        );
+      }
+      if (promotedById.size > 0) {
+        const identities = await this.db.pieceIdentities.toArray();
+        await this.db.pieceIdentities.bulkPut(
+          identities.map((identity) => {
+            const attained = promotedById.get(identity.id);
+            if (attained === undefined) return identity;
+            return {
+              ...identity,
+              attainedRole: highestAttainment(identity.attainedRole, attained),
+            };
+          }),
+        );
+      }
+      await this.db.settings.delete('shell.inProgressMatch');
+    });
 
-    return record;
+    return (await this.db.matches.get(matchId)) ?? record;
+  }
+
+  async getCareerPieceArchive(
+    careerId: string,
+  ): Promise<CareerPieceArchive | undefined> {
+    return this.db.careerPieceArchives.get(careerId);
   }
 
   async updateCampaignTerminal(input: {

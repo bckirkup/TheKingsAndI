@@ -193,6 +193,90 @@ describe('persistence repository', () => {
     expect(stored?.originRole).toBe('Pawn');
     expect(stored?.attainedRole).toBe('Queen');
   });
+
+  it('archives the previous career roster before a new appointment', async () => {
+    const repo = new CareerRepository();
+    await repo.init();
+    const firstBoot = bootstrapRoster(21);
+    const first = await repo.createCareer({
+      seed: 21,
+      roster: firstBoot.roster,
+      identities: firstBoot.identities,
+      targetMatches: 2,
+    });
+    const pawn = first.roster.find((piece) => piece.role === 'Pawn');
+    const pawnIdentity = firstBoot.identities.find(
+      (identity) => identity.id === pawn?.id,
+    );
+    if (pawn === undefined || pawnIdentity === undefined) {
+      throw new Error('expected a starting pawn');
+    }
+    await getDatabase().pieceIdentities.put({
+      ...pawnIdentity,
+      attainedRole: 'Queen',
+    });
+    await getDatabase().pieceStates.put({
+      ...pawn,
+      id: 'conscript:career-21',
+    });
+
+    const secondBoot = bootstrapRoster(22);
+    const second = await repo.createCareer({
+      seed: 22,
+      roster: secondBoot.roster,
+      identities: secondBoot.identities,
+      targetMatches: 2,
+    });
+    const live = await repo.getRoster();
+    expect(live).toHaveLength(second.roster.length);
+    expect(live.some((piece) => piece.id === 'conscript:career-21')).toBe(
+      false,
+    );
+    const livePawn = (await repo.getIdentities([pawn.id]))[0];
+    expect(livePawn?.attainedRole).toBeUndefined();
+
+    const archive = await repo.getCareerPieceArchive(first.career.id);
+    expect(
+      archive?.identities.find((identity) => identity.id === pawn.id)
+        ?.attainedRole,
+    ).toBe('Queen');
+    expect(
+      archive?.roster.some((piece) => piece.id === 'conscript:career-21'),
+    ).toBe(true);
+    expect(second.career.id).not.toBe(first.career.id);
+  });
+
+  it('records a finished match once and clears its unfinished save', async () => {
+    const repo = new CareerRepository();
+    await repo.init();
+    const { roster, identities } = bootstrapRoster(23);
+    const created = await repo.createCareer({
+      seed: 23,
+      roster,
+      identities,
+      targetMatches: 2,
+    });
+    await repo.putSetting('shell.inProgressMatch', '{"stale":true}');
+    const input = {
+      campaignId: created.campaign.id,
+      actId: created.act.id,
+      matchIndex: 1,
+      seed: 23,
+      rosterSnapshot: created.roster,
+      rosterEnd: created.roster,
+      events: [],
+      result: 'DISMISSED' as const,
+    };
+    const first = await repo.recordMatch(input);
+    const kingsAfterFirst = (await repo.getAct(created.act.id))?.kingsRemaining;
+    const second = await repo.recordMatch(input);
+    expect(second.id).toBe(first.id);
+    expect(await repo.listMatches(created.campaign.id)).toHaveLength(1);
+    expect((await repo.getAct(created.act.id))?.kingsRemaining).toBe(
+      kingsAfterFirst,
+    );
+    expect(await repo.getSetting('shell.inProgressMatch')).toBeUndefined();
+  });
 });
 
 describe('schema migrations', () => {

@@ -155,6 +155,10 @@ Rules:
   with the fold's version tag so they can be invalidated on formula changes.
 - Every record carries `schemaVersion`; migrations are forward-only and tested
   with fixture databases (`tests/fixtures/db-v*.json`).
+- Schema v5 keeps live `pieceIdentities` / `pieceStates` as the active career
+  only. Starting a new career archives the previous career’s pieces in
+  `careerPieceArchives` and clears the live tables so reused starting IDs
+  cannot overwrite the old roster or leave conscripts behind.
 - Blob budget: a 40-ply match log is a few KB; a 20-match campaign is well
   under 1 MB. No pruning needed at MVP, but cap event log growth from
   `PSYCH_DELTA` spam by batching per-ply deltas into one event per piece.

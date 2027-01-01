@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import type { HelpCopy } from '../../narrative';
+import { trapModalKey } from './modalGuard';
 
 export interface HelpPanelProps {
   readonly copy: HelpCopy;
@@ -20,13 +21,10 @@ export function HelpPanel({
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
+      trapModalKey(event, onClose);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
 
   return (

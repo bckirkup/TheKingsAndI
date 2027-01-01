@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { IntroSequenceCopy } from '../../narrative';
+import { shellModalOpen } from './modalGuard';
 
 export interface IntroSequenceProps {
   readonly copy: IntroSequenceCopy;
@@ -72,7 +73,7 @@ export function IntroSequence({
   ]);
 
   useEffect(() => {
-    if (useVideo || reducedMotion || !playing) return;
+    if (useVideo || !playing) return;
     if (frame === undefined) return;
     const timer = window.setTimeout(() => {
       if (frameIndex >= copy.frames.length - 1) {
@@ -82,15 +83,7 @@ export function IntroSequence({
       setFrameIndex((index) => index + 1);
     }, frame.holdMs);
     return () => window.clearTimeout(timer);
-  }, [
-    copy.frames.length,
-    frame,
-    frameIndex,
-    onFinished,
-    playing,
-    reducedMotion,
-    useVideo,
-  ]);
+  }, [copy.frames.length, frame, frameIndex, onFinished, playing, useVideo]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -127,17 +120,19 @@ export function IntroSequence({
   ]);
 
   useEffect(() => {
+    const audio = audioRef.current;
     return () => {
-      const audio = audioRef.current;
       if (audio !== null) {
         audio.pause();
         audio.removeAttribute('src');
+        audio.load();
       }
     };
   }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
+      if (shellModalOpen()) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onSkip();
@@ -297,6 +292,16 @@ export function IntroSequence({
                 }}
               >
                 {playing ? copy.pauseLabel : copy.playLabel}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  if (frameIndex >= copy.frames.length - 1) onFinished();
+                  else setFrameIndex((index) => index + 1);
+                }}
+              >
+                Next
               </button>
               <button
                 type="button"

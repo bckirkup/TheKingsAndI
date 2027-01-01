@@ -2,7 +2,69 @@ import { describe, expect, it } from 'vitest';
 
 import { LivingBoard } from '../src/chess';
 import { createFakeEnginePort } from '../src/engine/fake';
+import type { EnginePort } from '../src/engine/types';
 import { MatchSession } from '../src/orchestration/matchSession';
+
+function holdOpponentSearch(inner: EnginePort): {
+  readonly port: EnginePort;
+  readonly bind: (session: MatchSession) => void;
+  readonly release: () => void;
+} {
+  let session: MatchSession | undefined;
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const holdIfOpponent = async (): Promise<void> => {
+    if (session !== undefined && session.snapshot().board.turn() === 'b') {
+      await gate;
+    }
+  };
+  return {
+    port: {
+      determinismId: inner.determinismId,
+      async evaluate(fen, depth, evalProfile) {
+        await holdIfOpponent();
+        return inner.evaluate(fen, depth, evalProfile);
+      },
+      async multiPvAt(fen, depth) {
+        await holdIfOpponent();
+        if (inner.multiPvAt === undefined) {
+          throw new Error('fake engine is missing multiPvAt');
+        }
+        return inner.multiPvAt(fen, depth);
+      },
+      async multiPvAtMax(fen) {
+        await holdIfOpponent();
+        if (inner.multiPvAtMax === undefined) {
+          throw new Error('fake engine is missing multiPvAtMax');
+        }
+        return inner.multiPvAtMax(fen);
+      },
+      async bestAt(fen, depth) {
+        await holdIfOpponent();
+        if (inner.bestAt === undefined) {
+          throw new Error('fake engine is missing bestAt');
+        }
+        return inner.bestAt(fen, depth);
+      },
+    },
+    bind: (next) => {
+      session = next;
+    },
+    release: () => release(),
+  };
+}
+
+async function waitForBlackToMove(session: MatchSession): Promise<void> {
+  for (let step = 0; step < 50; step += 1) {
+    if (session.snapshot().board.turn() === 'b') return;
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  }
+  throw new Error('player move never ceded the turn');
+}
 
 describe('living board checkpoint', () => {
   it('restores identities, ply, and repetition counts', () => {
@@ -63,5 +125,52 @@ describe('match session checkpoint', () => {
     expect(session.canCheckpoint()).toBe(false);
     expect(() => session.checkpoint()).toThrow(/still being judged/);
     return pending;
+  });
+
+  it('refuses to save while the opponent is still answering', async () => {
+    const held = holdOpponentSearch(createFakeEnginePort());
+    const session = new MatchSession({
+      seed: 5,
+      engine: held.port,
+    });
+    held.bind(session);
+    const pending = session.submitPlayerIntent({ from: 'e2', to: 'e4' });
+    await waitForBlackToMove(session);
+    expect(session.snapshot().phase).toBe('playing');
+    expect(session.canCheckpoint()).toBe(false);
+    expect(() => session.checkpoint()).toThrow(/still being judged/);
+    held.release();
+    expect(await pending).toBe(true);
+    expect(session.canCheckpoint()).toBe(true);
+  });
+
+  it('finishes an opponent ply left open by an older save', async () => {
+    const held = holdOpponentSearch(createFakeEnginePort());
+    const session = new MatchSession({
+      seed: 5,
+      engine: held.port,
+    });
+    held.bind(session);
+    const pending = session.submitPlayerIntent({ from: 'e2', to: 'e4' });
+    await waitForBlackToMove(session);
+    const midBoard = session.snapshot().board.checkpoint();
+    held.release();
+    expect(await pending).toBe(true);
+    const settled = session.checkpoint();
+    const restored = new MatchSession({
+      seed: 5,
+      engine: createFakeEnginePort(),
+      checkpoint: {
+        ...settled,
+        board: midBoard,
+        phase: 'playing',
+        ply: 1,
+      },
+    });
+    expect(restored.snapshot().board.turn()).toBe('b');
+    expect(restored.canCheckpoint()).toBe(false);
+    await restored.settleRestoredTurn();
+    expect(restored.snapshot().board.turn()).toBe('w');
+    expect(restored.canCheckpoint()).toBe(true);
   });
 });

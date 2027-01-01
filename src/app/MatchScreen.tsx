@@ -38,7 +38,7 @@ import { WorldChrome } from './WorldChromeBanner';
 import { JuiceBoard } from '../ui/themeSlice/JuiceBoard';
 import '../ui/themeSlice/themeSlice.css';
 import {
-  seedFromBoard,
+  openingStudioSeed,
   studioFromMatch,
   type MatchStudioSeed,
 } from './liveMatchStudio';
@@ -215,7 +215,16 @@ export function MatchScreen({
           worldId: pack.worldId,
         });
   const studioSeed = useRef<MatchStudioSeed | null>(null);
-  studioSeed.current ??= seedFromBoard(board);
+  studioSeed.current ??= openingStudioSeed(
+    playerSide,
+    initialLineup?.map(stripStoredStatus),
+  );
+
+  useEffect(() => {
+    void session.settleRestoredTurn().then(() => {
+      refresh();
+    });
+  }, [session]);
   const reducedMotion = usePrefersReducedMotion();
   const speechBornAt = useRef(Date.now());
   const seenSpeech = useRef(0);

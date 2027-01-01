@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import type { SceneCopy } from '../../narrative';
+import { shellModalOpen } from './modalGuard';
 
 export interface SceneSetterProps {
   readonly copy: SceneCopy;
@@ -22,6 +23,7 @@ export function SceneSetter({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
+      if (shellModalOpen()) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onSkip();

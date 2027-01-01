@@ -97,6 +97,24 @@ export async function clearInProgressMatch(
   await repo.deleteSetting(SHELL_SETTING.inProgressMatch);
 }
 
+/** A saved match is resumable only as the next unfinished game of this campaign. */
+export function inProgressMatchIsCurrent(
+  record: InProgressMatchRecord,
+  active: {
+    readonly careerId: string;
+    readonly actId: string;
+    readonly campaignId: string;
+    readonly matchCount: number;
+  },
+): boolean {
+  return (
+    record.careerId === active.careerId &&
+    record.actId === active.actId &&
+    record.campaignId === active.campaignId &&
+    record.matchIndex === active.matchCount + 1
+  );
+}
+
 function isInProgressMatchRecord(
   value: unknown,
 ): value is InProgressMatchRecord {

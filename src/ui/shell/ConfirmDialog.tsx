@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { trapModalKey } from './modalGuard';
+
 export interface ConfirmDialogProps {
   readonly title: string;
   readonly body: string;
@@ -26,13 +28,10 @@ export function ConfirmDialog({
   useEffect(() => {
     cancelRef.current?.focus();
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onCancel();
-      }
+      trapModalKey(event, onCancel);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [onCancel]);
 
   return (

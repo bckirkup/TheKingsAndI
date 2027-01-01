@@ -11,7 +11,7 @@ import type { EngineAuditEntry } from '../engine';
 import type { JournalEntry } from '../orchestration/journal';
 import type { LeaderId } from '../core/ids';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const CULTURE_DRIFT_FOLD_VERSION = 'culture-drift-v1';
 export const AUDIT_FOLD_VERSION = 'audit-v3';
 export const TRANSCRIPT_FOLD_VERSION = 'transcript-v1';
@@ -72,6 +72,13 @@ export interface PieceIdentityRecord {
 
 export interface StoredPieceState extends PieceState {
   readonly status: PieceStatus;
+}
+
+/** Previous career pieces kept after a new appointment starts. */
+export interface CareerPieceArchive {
+  readonly careerId: string;
+  readonly identities: readonly PieceIdentityRecord[];
+  readonly roster: readonly StoredPieceState[];
 }
 
 export interface CareerRecord {

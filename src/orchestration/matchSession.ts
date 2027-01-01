@@ -294,6 +294,13 @@ export class MatchSession {
   private readonly journalEntries: JournalEntry[] = [];
   private readonly journalAgent: AgentIdentity;
   private readonly journalMatch: number | undefined;
+  /** In-flight player, opponent, or succession work. Display phase can lag. */
+  private turnWork = 0;
+  /**
+   * Older saves could persist an opponent-to-move position. Saving stays
+   * blocked until `settleRestoredTurn` finishes that ply.
+   */
+  private restoredNeedsSettle = false;
 
   constructor(config: MatchSessionConfig) {
     const seed = config.seed ?? 1;
@@ -342,6 +349,7 @@ export class MatchSession {
     }
     if (config.checkpoint !== undefined) {
       this.applyCheckpoint(config.checkpoint);
+      this.restoredNeedsSettle = this.needsRestoredSettle();
     }
   }
 
@@ -350,7 +358,49 @@ export class MatchSession {
    * rather than persisted (ADR 0034).
    */
   canCheckpoint(): boolean {
-    return this.phase !== 'thinking';
+    return (
+      this.turnWork === 0 &&
+      !this.restoredNeedsSettle &&
+      this.phase !== 'thinking'
+    );
+  }
+
+  private needsRestoredSettle(): boolean {
+    if (this.board.isGameOver() || this.rout) return false;
+    if (this.phase !== 'playing' && this.phase !== 'succession_spectate') {
+      return false;
+    }
+    return this.board.turn() !== this.playerSide;
+  }
+
+  /**
+   * After a restore, finish an opponent or succession ply that was in flight
+   * when an older save was written. Settled player turns are left alone.
+   */
+  async settleRestoredTurn(): Promise<void> {
+    if (this.turnWork > 0) return;
+    this.restoredNeedsSettle = false;
+    if (this.board.isGameOver() || this.rout) return;
+    if (this.phase === 'succession_spectate') {
+      if (this.board.turn() === this.playerSide) return;
+      this.turnWork += 1;
+      try {
+        await this.runOpponentTurn();
+        if (this.board.isGameOver()) this.phase = 'game_over';
+      } finally {
+        this.turnWork -= 1;
+      }
+      return;
+    }
+    if (this.phase !== 'playing') return;
+    if (this.board.turn() === this.playerSide) return;
+    this.turnWork += 1;
+    try {
+      await this.runOpponentTurn();
+      this.maybeTriggerDismissal();
+    } finally {
+      this.turnWork -= 1;
+    }
   }
 
   checkpoint(): MatchSessionCheckpoint {
@@ -492,6 +542,20 @@ export class MatchSession {
   }
 
   async submitPlayerIntent(intent: MoveIntent): Promise<boolean> {
+    if (this.phase !== 'playing' || this.board.turn() !== this.playerSide) {
+      return false;
+    }
+    this.turnWork += 1;
+    try {
+      return await this.submitPlayerIntentUnlocked(intent);
+    } finally {
+      this.turnWork -= 1;
+    }
+  }
+
+  private async submitPlayerIntentUnlocked(
+    intent: MoveIntent,
+  ): Promise<boolean> {
     if (this.phase !== 'playing' || this.board.turn() !== this.playerSide) {
       return false;
     }
@@ -727,6 +791,15 @@ export class MatchSession {
   }
 
   async confirmOverride(): Promise<void> {
+    this.turnWork += 1;
+    try {
+      await this.confirmOverrideUnlocked();
+    } finally {
+      this.turnWork -= 1;
+    }
+  }
+
+  private async confirmOverrideUnlocked(): Promise<void> {
     const pending = this.pending;
     if (pending?.verdict !== 'MORAL_REFUSAL') return;
     this.recordOverrideDecision(pending, 0);
@@ -787,6 +860,15 @@ export class MatchSession {
   }
 
   async acknowledgeDesertion(): Promise<void> {
+    this.turnWork += 1;
+    try {
+      await this.acknowledgeDesertionUnlocked();
+    } finally {
+      this.turnWork -= 1;
+    }
+  }
+
+  private async acknowledgeDesertionUnlocked(): Promise<void> {
     const pending = this.pending;
     if (pending?.verdict !== 'DESERTION_MUTINY') return;
 
@@ -850,6 +932,15 @@ export class MatchSession {
 
   /** Advance one King command ply under succession (ADR 0022 spectate). */
   async stepSuccession(): Promise<void> {
+    this.turnWork += 1;
+    try {
+      await this.stepSuccessionUnlocked();
+    } finally {
+      this.turnWork -= 1;
+    }
+  }
+
+  private async stepSuccessionUnlocked(): Promise<void> {
     if (this.phase !== 'succession_spectate' || this.board.isGameOver()) {
       return;
     }
@@ -868,14 +959,19 @@ export class MatchSession {
 
   /** Fast-forward remainder under the King after dismissal (ADR 0022). */
   async fastForwardSuccession(): Promise<void> {
-    if (
-      !this.dismissed ||
-      this.phase === 'rout' ||
-      this.phase === 'game_over'
-    ) {
-      return;
+    this.turnWork += 1;
+    try {
+      if (
+        !this.dismissed ||
+        this.phase === 'rout' ||
+        this.phase === 'game_over'
+      ) {
+        return;
+      }
+      await this.playUnderKingCommand();
+    } finally {
+      this.turnWork -= 1;
     }
-    await this.playUnderKingCommand();
   }
 
   private recordMoveDecision(san: string): void {

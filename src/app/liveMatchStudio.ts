@@ -5,10 +5,11 @@
  * from the match log, projected into qualitative presentation events.
  * Enemy trust is not read: only the player's observation bands cross over.
  */
-import type { LivingBoard, Role, Side } from '../chess';
+import { LivingBoard, type Role, type Side } from '../chess';
+import { lineupPieceIdFactory } from '../orchestration/lineup';
 import type { ObservationPiece } from '../orchestration/observation';
 import type { DialogueCue } from '../orchestration/matchSession';
-import type { MatchEvent } from '../psychology';
+import type { MatchEvent, PieceState } from '../psychology';
 import { cueWinsOverQuips } from './arenaMatch';
 import {
   applyPresentation,
@@ -33,6 +34,20 @@ const ROLE_NAME: Record<Role, PieceRoleName> = {
 export interface MatchStudioSeed {
   readonly fen: string;
   readonly pieces: readonly ProjectionPiece[];
+}
+
+/** Opening presentation seed so a resumed match can replay the full log. */
+export function openingStudioSeed(
+  playerSide: Side,
+  initialLineup: readonly PieceState[] | undefined,
+): MatchStudioSeed {
+  const board =
+    initialLineup === undefined
+      ? LivingBoard.standard()
+      : LivingBoard.standard(
+          lineupPieceIdFactory({ [playerSide]: initialLineup }),
+        );
+  return seedFromBoard(board);
 }
 
 export function seedFromBoard(board: LivingBoard): MatchStudioSeed {

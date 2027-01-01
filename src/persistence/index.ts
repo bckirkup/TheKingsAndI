@@ -90,6 +90,7 @@ export type {
   PiecePassport,
   PieceStatus,
   StoredPieceState,
+  CareerPieceArchive,
 } from './types';
 export type {
   CohortParticipantRecord,

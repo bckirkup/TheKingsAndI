@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { bootstrapRoster } from '../src/app/careerBootstrap';
 import {
   clearInProgressMatch,
+  inProgressMatchIsCurrent,
   loadInProgressMatch,
   nextCareerSeed,
   readShellFlag,
@@ -94,5 +95,66 @@ describe('session store', () => {
     expect(await repo.listMatches(created.campaign.id)).toHaveLength(0);
     await clearInProgressMatch(repo);
     expect(await loadInProgressMatch(repo)).toBeNull();
+  });
+
+  it('treats a save as stale once that match is already recorded', async () => {
+    const repo = new CareerRepository();
+    await repo.init();
+    const { roster, identities } = bootstrapRoster(42);
+    const created = await repo.createCareer({
+      seed: 42,
+      roster,
+      identities,
+      targetMatches: 5,
+    });
+    const session = new MatchSession({
+      seed: 42,
+      engine: createFakeEnginePort(),
+      journal: { match: 1 },
+    });
+    await session.submitPlayerIntent({ from: 'e2', to: 'e4' });
+    const record = {
+      version: 1 as const,
+      careerId: created.career.id,
+      actId: created.act.id,
+      campaignId: created.campaign.id,
+      matchIndex: 1,
+      seed: 42,
+      opponentArchetype: created.act.opponentArchetype,
+      roster: created.roster,
+      initialLineup: created.roster.filter(
+        (piece) => piece.status === 'ACTIVE',
+      ),
+      identities,
+      matches: [],
+      rosterPreamble: [],
+      checkpoint: session.checkpoint(),
+    };
+    expect(
+      inProgressMatchIsCurrent(record, {
+        careerId: created.career.id,
+        actId: created.act.id,
+        campaignId: created.campaign.id,
+        matchCount: 0,
+      }),
+    ).toBe(true);
+    await repo.recordMatch({
+      campaignId: created.campaign.id,
+      actId: created.act.id,
+      matchIndex: 1,
+      seed: 42,
+      rosterSnapshot: created.roster,
+      rosterEnd: created.roster,
+      events: [],
+      result: 'DRAW',
+    });
+    expect(
+      inProgressMatchIsCurrent(record, {
+        careerId: created.career.id,
+        actId: created.act.id,
+        campaignId: created.campaign.id,
+        matchCount: 1,
+      }),
+    ).toBe(false);
   });
 });

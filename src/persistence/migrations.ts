@@ -101,6 +101,12 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       );
     },
   },
+  {
+    version: 5,
+    upgrade: async () => {
+      // v5 adds career-scoped piece archives. Live tables stay the active career.
+    },
+  },
 ];
 
 export async function assertSchemaVersion(
