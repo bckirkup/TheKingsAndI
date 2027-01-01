@@ -10,105 +10,147 @@
       "acts": {
         "1": {
           "headline": "The first role continues.",
-          "paragraphs": ["The record is still open. Every quarter is evidence the next Chair will read."]
+          "paragraphs": [
+            "The record is still open. Every quarter is evidence the next Chair will read."
+          ]
         },
         "2": {
           "headline": "The second role continues.",
-          "paragraphs": ["The org has heard the last review. The rest of the cycle decides what the team concludes."]
+          "paragraphs": [
+            "The org has heard the last review. The rest of the cycle decides what the team concludes."
+          ]
         },
         "3": {
           "headline": "The final role continues.",
-          "paragraphs": ["There is no fourth Chair. Whatever this role becomes is the ending."]
+          "paragraphs": [
+            "There is no fourth Chair. Whatever this role becomes is the ending."
+          ]
         }
       }
     },
     "checkmate": {
       "default": {
         "headline": "The quarter was lost. The team still showed up.",
-        "paragraphs": ["The team executed the assignments. The seats chosen would not hold. The colleagues are spent, not resigned: they followed the tickets into a miss."]
+        "paragraphs": [
+          "The team executed the assignments. The seats chosen would not hold. The colleagues are spent, not resigned: they followed the tickets into a miss."
+        ]
       },
       "acts": {
         "1": {
           "headline": "Missed in the first role.",
-          "paragraphs": ["They followed a losing assignment and stayed through the end. The failure was the plan, not the floor."]
+          "paragraphs": [
+            "They followed a losing assignment and stayed through the end. The failure was the plan, not the floor."
+          ]
         },
         "2": {
           "headline": "Missed in the second role.",
-          "paragraphs": ["A team that had read the last review followed anyway, and lost. That follow-through is a debt."]
+          "paragraphs": [
+            "A team that had read the last review followed anyway, and lost. That follow-through is a debt."
+          ]
         },
         "3": {
           "headline": "Missed at the last role.",
-          "paragraphs": ["The final Chair watched a team follow the tickets into checkmate. The career closes in an ordered miss."]
+          "paragraphs": [
+            "The final Chair watched a team follow the tickets into checkmate. The career closes in an ordered miss."
+          ]
         }
       }
     },
     "dismissal": {
       "default": {
         "headline": "Restructured.",
-        "paragraphs": ["The team still wants the delivery. It no longer wants it under this management. The Chair takes the floor. The annual review will show whether the team shipped better once the role was reassigned."]
+        "paragraphs": [
+          "The team still wants the delivery. It no longer wants it under this management. The Chair takes the floor. The annual review will show whether the team shipped better once the role was reassigned."
+        ]
       },
       "readings": {
         "lost_room": {
           "headline": "You lost the team's confidence.",
-          "paragraphs": ["Under the Chair, a shallower tactician with an unspent mandate, the team played better than it did under you. The tickets were worse and the results were better. Standing was the bottleneck."]
+          "paragraphs": [
+            "Under the Chair, a shallower tactician with an unspent mandate, the team played better than it did under you. The tickets were worse and the results were better. Standing was the bottleneck."
+          ]
         },
         "broke_roster": {
           "headline": "You hollowed the org.",
-          "paragraphs": ["The Chair took the floor and failed too. You did not merely lose the role. You left a team no one could manage. The vacancies are the record."]
+          "paragraphs": [
+            "The Chair took the floor and failed too. You did not merely lose the role. You left a team no one could manage. The vacancies are the record."
+          ]
         }
       },
       "acts": {
         "1": {
           "headline": "Reassigned from the first role.",
-          "paragraphs": ["Two Chairs remain who have not yet declined you. What this team files about you will be waiting in the next org."]
+          "paragraphs": [
+            "Two Chairs remain who have not yet declined you. What this team files about you will be waiting in the next org."
+          ]
         },
         "2": {
           "headline": "Reassigned from the second role.",
-          "paragraphs": ["One Chair remains. The next team will arrive already knowing how this quarter ended."]
+          "paragraphs": [
+            "One Chair remains. The next team will arrive already knowing how this quarter ended."
+          ]
         },
         "3": {
           "headline": "Reassigned at the last role.",
-          "paragraphs": ["No Chair will open a quarter with you again. The career ends because the team chose the Chair over the management."]
+          "paragraphs": [
+            "No Chair will open a quarter with you again. The career ends because the team chose the Chair over the management."
+          ]
         }
       }
     },
     "rout": {
       "default": {
         "headline": "Mass exodus.",
-        "paragraphs": ["Resignations cascaded until only the Chair remained. This is the worst ending: not merely missed, but abandoned mid-quarter."]
+        "paragraphs": [
+          "Resignations cascaded until only the Chair remained. This is the worst ending: not merely missed, but abandoned mid-quarter."
+        ]
       },
       "acts": {
         "1": {
           "headline": "Exodus in the first role.",
-          "paragraphs": ["They did not wait to learn what kind of manager you would be. The resignations were the review."]
+          "paragraphs": [
+            "They did not wait to learn what kind of manager you would be. The resignations were the review."
+          ]
         },
         "2": {
           "headline": "Exodus in the second role.",
-          "paragraphs": ["A team that had read the whole record decided the rumors were accurate. A cascade this fast is the accumulated file, priced."]
+          "paragraphs": [
+            "A team that had read the whole record decided the rumors were accurate. A cascade this fast is the accumulated file, priced."
+          ]
         },
         "3": {
           "headline": "Exodus at the last role.",
-          "paragraphs": ["The final team resigned. No Chair remains to seat you, and no colleague remains to follow. The career ends alone on a full floor."]
+          "paragraphs": [
+            "The final team resigned. No Chair remains to seat you, and no colleague remains to follow. The career ends alone on a full floor."
+          ]
         }
       }
     },
     "victory": {
       "default": {
         "headline": "The quarter delivered.",
-        "paragraphs": ["The team's play outran your own ceiling. The colleagues executed well enough that the positions themselves carried the cycle."]
+        "paragraphs": [
+          "The team's play outran your own ceiling. The colleagues executed well enough that the positions themselves carried the cycle."
+        ]
       },
       "acts": {
         "1": {
           "headline": "Delivery in the first role.",
-          "paragraphs": ["A new team outplayed the hand that managed it. The next Chair will hear of it, and will hold you to it."]
+          "paragraphs": [
+            "A new team outplayed the hand that managed it. The next Chair will hear of it, and will hold you to it."
+          ]
         },
         "2": {
           "headline": "Delivery in the second role.",
-          "paragraphs": ["Twice the team has outrun the tickets. The pattern is becoming a reputation the last org will already know."]
+          "paragraphs": [
+            "Twice the team has outrun the tickets. The pattern is becoming a reputation the last org will already know."
+          ]
         },
         "3": {
           "headline": "Delivery at the last role.",
-          "paragraphs": ["The career closes with a team that became more than the manager who held it. That is the only completion letter this game issues."]
+          "paragraphs": [
+            "The career closes with a team that became more than the manager who held it. That is the only completion letter this game issues."
+          ]
         }
       }
     }

@@ -12,62 +12,34 @@
     "name": "club",
     "member": "member",
     "memberPlural": "members",
-    "subordinateNouns": [
-      "under-footman",
-      "the table",
-      "the club"
-    ],
+    "subordinateNouns": ["under-footman", "the table", "the club"],
     "departure": "leaving the table",
     "collective": "the club"
   },
   "roles": {
     "Pawn": {
       "noun": "Under-Footman",
-      "epithets": [
-        "The Under-Footman",
-        "the lower table",
-        "the chips"
-      ]
+      "epithets": ["The Under-Footman", "the lower table", "the chips"]
     },
     "Knight": {
       "noun": "Gussie Finch-Hatton",
-      "epithets": [
-        "Gussie Finch-Hatton",
-        "the side table",
-        "the flanks"
-      ]
+      "epithets": ["Gussie Finch-Hatton", "the side table", "the flanks"]
     },
     "Bishop": {
       "noun": "Very Reverend Drift",
-      "epithets": [
-        "The Very Reverend Drift",
-        "the diagonals",
-        "the cloth"
-      ]
+      "epithets": ["The Very Reverend Drift", "the diagonals", "the cloth"]
     },
     "Rook": {
       "noun": "Brigadier Wall",
-      "epithets": [
-        "Brigadier Wall",
-        "the files",
-        "the far table"
-      ]
+      "epithets": ["Brigadier Wall", "the files", "the far table"]
     },
     "Queen": {
       "noun": "Aunt Honoria",
-      "epithets": [
-        "Aunt Honoria",
-        "the club",
-        "the strongest chair"
-      ]
+      "epithets": ["Aunt Honoria", "the club", "the strongest chair"]
     },
     "King": {
       "noun": "Lord Blacksquare",
-      "epithets": [
-        "Lord Blacksquare",
-        "the chair",
-        "the club book"
-      ]
+      "epithets": ["Lord Blacksquare", "the chair", "the club book"]
     }
   },
   "domain": {

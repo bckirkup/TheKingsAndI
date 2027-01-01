@@ -12,62 +12,34 @@
     "name": "set",
     "member": "piece",
     "memberPlural": "pieces",
-    "subordinateNouns": [
-      "pawn",
-      "the set",
-      "the board"
-    ],
+    "subordinateNouns": ["pawn", "the set", "the board"],
     "departure": "forfeit",
     "collective": "the set"
   },
   "roles": {
     "Pawn": {
       "noun": "Pawn",
-      "epithets": [
-        "The Pawn",
-        "the file",
-        "the rank"
-      ]
+      "epithets": ["The Pawn", "the file", "the rank"]
     },
     "Knight": {
       "noun": "Knight",
-      "epithets": [
-        "The Knight",
-        "the jump",
-        "the flanks"
-      ]
+      "epithets": ["The Knight", "the jump", "the flanks"]
     },
     "Bishop": {
       "noun": "Bishop",
-      "epithets": [
-        "The Bishop",
-        "the diagonal",
-        "the color"
-      ]
+      "epithets": ["The Bishop", "the diagonal", "the color"]
     },
     "Rook": {
       "noun": "Rook",
-      "epithets": [
-        "The Rook",
-        "the file",
-        "the rank"
-      ]
+      "epithets": ["The Rook", "the file", "the rank"]
     },
     "Queen": {
       "noun": "Queen",
-      "epithets": [
-        "The Queen",
-        "the board",
-        "the strongest piece"
-      ]
+      "epithets": ["The Queen", "the board", "the strongest piece"]
     },
     "King": {
       "noun": "King",
-      "epithets": [
-        "The King",
-        "the square",
-        "the seat"
-      ]
+      "epithets": ["The King", "the square", "the seat"]
     }
   },
   "domain": {

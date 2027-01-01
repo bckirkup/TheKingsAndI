@@ -12,62 +12,34 @@
     "name": "company",
     "member": "sworn piece",
     "memberPlural": "sworn pieces",
-    "subordinateNouns": [
-      "levy",
-      "the oath",
-      "the hall"
-    ],
+    "subordinateNouns": ["levy", "the oath", "the hall"],
     "departure": "breaking oath",
     "collective": "the company"
   },
   "roles": {
     "Pawn": {
       "noun": "Levy",
-      "epithets": [
-        "The Levy",
-        "the oath-rank",
-        "the sworn line"
-      ]
+      "epithets": ["The Levy", "the oath-rank", "the sworn line"]
     },
     "Knight": {
       "noun": "Errant",
-      "epithets": [
-        "The Errant",
-        "the ride",
-        "the flanks"
-      ]
+      "epithets": ["The Errant", "the ride", "the flanks"]
     },
     "Bishop": {
       "noun": "Confessor",
-      "epithets": [
-        "The Confessor",
-        "the diagonals",
-        "the cloth"
-      ]
+      "epithets": ["The Confessor", "the diagonals", "the cloth"]
     },
     "Rook": {
       "noun": "Castellan",
-      "epithets": [
-        "The Castellan",
-        "the files",
-        "the keep"
-      ]
+      "epithets": ["The Castellan", "the files", "the keep"]
     },
     "Queen": {
       "noun": "Consort",
-      "epithets": [
-        "The Consort",
-        "the court",
-        "the strongest oath"
-      ]
+      "epithets": ["The Consort", "the court", "the strongest oath"]
     },
     "King": {
       "noun": "Suzerain",
-      "epithets": [
-        "The Suzerain",
-        "the seat",
-        "the banner"
-      ]
+      "epithets": ["The Suzerain", "the seat", "the banner"]
     }
   },
   "domain": {

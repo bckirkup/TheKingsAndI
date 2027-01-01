@@ -12,62 +12,34 @@
     "name": "team",
     "member": "colleague",
     "memberPlural": "colleagues",
-    "subordinateNouns": [
-      "associate",
-      "the floor",
-      "the team"
-    ],
+    "subordinateNouns": ["associate", "the floor", "the team"],
     "departure": "resignation",
     "collective": "the team"
   },
   "roles": {
     "Pawn": {
       "noun": "Associate",
-      "epithets": [
-        "The Associate",
-        "the floor",
-        "the ticket queue"
-      ]
+      "epithets": ["The Associate", "the floor", "the ticket queue"]
     },
     "Knight": {
       "noun": "Courier",
-      "epithets": [
-        "The Courier",
-        "the handoff",
-        "the flanks"
-      ]
+      "epithets": ["The Courier", "the handoff", "the flanks"]
     },
     "Bishop": {
       "noun": "Counsel",
-      "epithets": [
-        "The Counsel",
-        "the diagonals",
-        "the brief"
-      ]
+      "epithets": ["The Counsel", "the diagonals", "the brief"]
     },
     "Rook": {
       "noun": "Facilities Lead",
-      "epithets": [
-        "The Facilities Lead",
-        "the files",
-        "the plant"
-      ]
+      "epithets": ["The Facilities Lead", "the files", "the plant"]
     },
     "Queen": {
       "noun": "Director",
-      "epithets": [
-        "The Director",
-        "the org chart",
-        "the strongest seat"
-      ]
+      "epithets": ["The Director", "the org chart", "the strongest seat"]
     },
     "King": {
       "noun": "Chair",
-      "epithets": [
-        "The Chair",
-        "the board",
-        "the mandate"
-      ]
+      "epithets": ["The Chair", "the board", "the mandate"]
     }
   },
   "domain": {
