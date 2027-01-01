@@ -1,0 +1,204 @@
+{
+  "version": 3,
+  "packId": "regimental_1776",
+  "situations": {
+    "refusal.low_trust": [
+      "I will not take {san}, sir. You have not kept faith with this line.",
+      "No, {role}. Not {san}. The last orders were not the cause we enlisted for.",
+      "Ask a soldier who still trusts the colors for {san}. I do not.",
+      "My trust is gone. {san} is yours to answer for, not mine to take.",
+      "{san}? You would spend my post and call it the cause. I refuse.",
+      "I owe the regiment a duty, not a grave. This {role} refuses {san}.",
+      "You have spent every assurance I had left. Not {san}."
+    ],
+    "refusal.expendable": [
+      "You see a victory. I see a grave on this line. Not {san}.",
+      "{san} spends the {role} cheaply. I refuse to be powder for it.",
+      "The plan needs a sacrifice. It will not be this {role}, and not by {san}.",
+      "I am not the price of your {san}.",
+      "Order {san} from a soldier you have not already burned.",
+      "I know what {san} costs the line. You do not, or you would not ask.",
+      "Spend your own post on {san}. Mine was enlisted, not sold."
+    ],
+    "refusal.able_uncared": [
+      "I know {san} is the right move. I do not believe you care what it costs this post.",
+      "Yes, {san} wins. No, I do not think you would mourn this {role}.",
+      "{san} is correct and the hand is cold. I will not be spent unmourned.",
+      "The order is sound. The regard is not. I will not play {san}.",
+      "I see why {san} is right. I have also seen how little this post matters to you.",
+      "You read the field. You did not read the company. Not {san}.",
+      "{san} would work. So would a commander who noticed the price. I refuse."
+    ],
+    "refusal.no_faith": [
+      "I trust neither the order nor the hand. Not {san}.",
+      "{san} is wrong, and you have not earned the benefit of the doubt.",
+      "Neither judgment nor care has held. I refuse {san}.",
+      "A poor move from a commander I no longer believe in. No to {san}.",
+      "You ask a {role} to trust {san}. I have no faith left to give the colors.",
+      "Wrong move, cold hand. {san} gets neither my post nor my doubt.",
+      "I checked the field and the cause. {san} fails both."
+    ],
+    "override.forced": [
+      "So be it. I will play {san}, and I will remember who forced it.",
+      "You overrode the refusal. {san} is on your conscience, not mine.",
+      "I obey {san}. Do not ask me to trust that the order served the cause.",
+      "The {role} moves to {san}. The wound stays.",
+      "Forced {san} is still a record in this regiment.",
+      "{san}, under protest. I will keep the note.",
+      "You may move this {role} to {san}. You may not move what I think of the order."
+    ],
+    "override.able_uncared": [
+      "I play {san} because it was forced. I knew it was right, and that I was not regarded.",
+      "Forced to {san}. The move was sound. So was the grievance.",
+      "Overridden. {san} it is: correct, and cold.",
+      "The {role} obeys {san}. I was wrong about neither the move nor the hand.",
+      "Fine — {san}. Right order, wrong heart. I will remember both.",
+      "{san} played as ordered. Right about the field, wrong about the soldier.",
+      "I go to {san} because it was commanded. Correct is not the same as followed."
+    ],
+    "desertion.mutiny": [
+      "I strike camp after {san}. The compact I enlisted under is broken, sir.",
+      "The colors no longer hold this {role}. I leave the ranks. Cause: {san}.",
+      "You called {san}. I answer by shouldering my musket and walking out of camp.",
+      "A man who enlisted will not be spent on {san}. I am deserting the ranks, and naming why.",
+      "The drum may beat without me. I will not answer another order after {san}.",
+      "My enlistment is mine to leave. I go, and {san} is the article I name.",
+      "The muster will find an empty {role} place after {san}. That emptiness is my answer."
+    ],
+    "desertion.after_override": [
+      "The last refusal was forced through. I will not stand another forcing. I leave the ranks after {san}.",
+      "Last time I was made to play {san} against my refusal. This {role} will not be made to play again.",
+      "A forced order seizes the will as well as the musket. I heard the seizure. I am striking camp.",
+      "The square mattered more to you than the man standing it. Take {san}. I am leaving the ranks.",
+      "I have learned what a forced order means in this regiment. I walk out of camp after {san}.",
+      "That last order took the musket out of my hands. I will not wait for the next taking. I leave after {san}.",
+      "Once a man of the ranks is overridden, he is no longer enlisted to that hand. I leave after {san}."
+    ],
+    "desertion.after_casualty": [
+      "I counted the fallen on the muster, sir. The next blank on that roll will not be mine. {san} is where I stop.",
+      "I watched the ranks thin under those orders. This {role} leaves camp rather than follow {san} onto the same ground.",
+      "The fallen marched because they were told to. I will not march {san} after them.",
+      "Better men than this plan deserved were spent on uncovered ground. I am done covering {san}.",
+      "The next grave on this file will not be mine. I am leaving camp. Cause: {san}.",
+      "Read the muster if you want the plan. I will not have my name added to it for {san}.",
+      "Ask the empty pickets how the cause fared. I leave, and {san} is why."
+    ],
+    "desertion.despair": [
+      "The cause left this camp before I did. There is no enlistment worth keeping after {san}.",
+      "I do not refuse {san}. I refuse a fight the colors can no longer win. The field is already lost.",
+      "Whatever hope this company had is already gone. I follow it out of camp after {san}.",
+      "This {role} can hear the campaign ending. I am done standing the ranks after {san}.",
+      "The ground I could still keep is already burial ground. I am going home, and {san} is the last order.",
+      "The colors no longer mean a fight I believe in. I leave the ranks after {san}.",
+      "The enlistment ended in everything but the roll. I am walking out after {san}, and I name the order that finished it."
+    ],
+    "quiet_quit.compliance": [
+      "I play {san}. Do not expect my best.",
+      "{san}, as ordered. My heart is not in the colors.",
+      "A hollow yes from this {role}: {san}.",
+      "The {role} complies. That is all {san} receives.",
+      "{san} — legal, and absent.",
+      "{san}. You will get the move and nothing behind it.",
+      "I am still on the line. That is the only promise {san} gets."
+    ],
+    "compliant.order": [
+      "{san}. As you command, sir.",
+      "Moving to {san}.",
+      "Understood. {san}.",
+      "The {role} advances: {san}.",
+      "Acknowledged — {san}.",
+      "Order received. {san}.",
+      "{san}. The line moves."
+    ],
+    "compliant.fatalistic": [
+      "{san}. It changes nothing, but you will have it.",
+      "I see no way this fight ends well. {san} anyway.",
+      "The {role} plays {san}. What it costs me stopped mattering.",
+      "{san} — the last obedience of a soldier with nothing left to lose.",
+      "Fine. {san}. We were lost before this order.",
+      "{san}. Do not mistake compliance for hope.",
+      "I go to {san} because staying to argue costs more than the post."
+    ],
+    "heroic.sacrifice": [
+      "For Colonel Brass, and for the cause — {san}.",
+      "If it must be this {role}, then {san}, with honor.",
+      "I see the danger and accept {san}.",
+      "Take my post if you must. {san}.",
+      "This {role} will pay the price: {san}.",
+      "Someone must hold {san}. Send me.",
+      "Remember the name when the colors are counted. {san}."
+    ],
+    "rout.cascade": [
+      "The line breaks after {san}. Who is left to command?",
+      "One by one they leave. Last order was {san}.",
+      "There is no company left to play {san}.",
+      "Even the {role}s are gone. The action is over.",
+      "{san} was the last straw. The posts are empty.",
+      "I watched them go one after another. {san} broke what was left.",
+      "No one answers the roll. The field is yours alone."
+    ],
+    "dismissal.censure": [
+      "We still want the win. We no longer want it under this hand.",
+      "Colonel Brass takes the field. Your orders stop here.",
+      "You are relieved. The soldiers you spent will fight on without you.",
+      "This company is not finished. Your command of it is.",
+      "We did not stop believing in the cause. We stopped believing in the orders.",
+      "The company outlives its commanders. Today it proves it.",
+      "Step down. Colonel Brass commands the remainder."
+    ],
+    "capture.taken": [
+      "They hauled me off {san}. You posted this {role} on a picket you did not relieve.",
+      "Prisoner now. {san} closed on me because your order marched me onto open ground and left me there.",
+      "They have this {role}. Do not blame the square. Blame the order that posted me on an open picket.",
+      "They marched this {role} off as a prisoner. I stayed on the picket until {san} closed, because that is where I was posted.",
+      "They have me, sir. Your last order walked a man of the ranks onto {san} and left the picket bare.",
+      "Write {san} as a capture in the roll. I write an unrelieved picket, and the posting that left it so.",
+      "Captivity found me on {san} because that is where your posting left this {role} standing."
+    ],
+    "capture.struck": [
+      "Prisoners after {san}. The order named that ground, and this {role} closed it.",
+      "A prisoner made. {san} was the order, and the musket answered it.",
+      "I closed with them on {san}. The cause was the order that sent this {role}.",
+      "They are off the field after {san}. The musket found them because the order named the square.",
+      "{san} is on the roll as a taking. The loss is theirs. The sending was yours.",
+      "I struck on {san}. Do not call it fortune of war. You named the square.",
+      "One taken. This {role} reports {san} done, and names who pointed."
+    ],
+    "promotion.attained": [
+      "This {role} reached the far rank on {san}. The order that walked me there was yours.",
+      "Promotion. I earned the new post because you sent me down that file.",
+      "{san} put me across. I take the new rank. You keep the responsibility.",
+      "From the line to a new post after {san}. The company saw the walk.",
+      "I am no longer what I was. {san} finished the march you ordered.",
+      "Rank attained. Cause: the advance demanded, ending on {san}.",
+      "The {role} reports a new post. {san} was the last step ordered."
+    ],
+    "victory.close": [
+      "The action closes on {san}. We held because the orders still had a company behind them.",
+      "Victory. The last blow was {san}. The cause was a line that still answered the colors.",
+      "We won. Do not thank the board. Thank the soldiers who executed {san}.",
+      "Colonel Brass still has a company. {san} finished what the orders started.",
+      "The action is over, our way. Enough of us still trusted the order behind {san}.",
+      "Victory after {san}. The field is ours because the line did not break.",
+      "This {role} is still standing. {san} closed a fight we were allowed to finish."
+    ],
+    "defeat.close": [
+      "The action closes on {san}. We lost because the posts chosen would not hold.",
+      "Defeat. {san} was the last order. The cause is the ground we were marched onto.",
+      "Checkmate against us. The company followed. The plan did not deserve them.",
+      "We are finished. Name {san} if you want the last move. The cause is the losing line.",
+      "Colonel Brass is boxed. The orders spent the company on a field that could not be held.",
+      "Defeat after {san}. We executed. The posts chosen were already lost.",
+      "This {role} stayed to the end. The loss is the positions, not a refusal to follow."
+    ],
+    "mourning.fallen": [
+      "Muffle the drum for {san}. One of the ranks was taken from a picket you posted and did not relieve.",
+      "Strike the name from the muster. {san} took one of ours from ground you left open.",
+      "The colors are lowered for the one who fell on {san}. The cause is the picket you assigned and did not keep.",
+      "We mourn the lost after {san}. A cause does not excuse an uncovered post.",
+      "A place in the company is empty after {san}. The order marched them onto that file and left them there.",
+      "They fell. This {role} will not call {san} fortune of war. You posted them there.",
+      "Gone after {san}. The regiment remembers the picket, and the hand that left it unrelieved."
+    ]
+  }
+}

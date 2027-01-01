@@ -262,6 +262,24 @@ describe('projectMatchLog', () => {
 
     expect(projected).toEqual([
       {
+        type: 'mutiny',
+        pieceId: 'w-knight',
+        phase: 'shiver',
+        cause: 'the piece refused the order',
+      },
+      {
+        type: 'mutiny',
+        pieceId: 'w-knight',
+        phase: 'back_turn',
+        cause: 'the piece refused the order',
+      },
+      {
+        type: 'mutiny',
+        pieceId: 'w-knight',
+        phase: 'refuse',
+        cause: 'the piece refused the order',
+      },
+      {
         type: 'mood',
         pieceId: 'w-knight',
         mood: 'defiant',
@@ -318,6 +336,31 @@ describe('projectMatchLog', () => {
     expect(panic('king_danger', 2)[0]).toMatchObject({
       cause: 'the king is in danger',
     });
+  });
+
+  it('names mourning without the grief load', () => {
+    const projected = projectMatchLog(
+      [
+        {
+          t: 'GRIEF_MOURNING',
+          ply: 8,
+          pieceId: 'w-pawn',
+          mournedId: 'w-knight',
+          cause: 'captured',
+          weekOrMatch: 4242,
+        },
+      ],
+      roomSeed(),
+    );
+    expect(projected).toEqual([
+      {
+        type: 'mourn',
+        pieceId: 'w-pawn',
+        mournedId: 'w-knight',
+        cause: 'a captured comrade is mourned',
+      },
+    ]);
+    expect(JSON.stringify(projected)).not.toContain('4242');
   });
 
   it('leaves the king on the board when the king deserts', () => {
@@ -492,6 +535,11 @@ describe('projectMatchLog', () => {
         type: 'mood',
         pieceId: 'w-pawn',
         mood: 'smug',
+        cause: 'the pawn reached the last rank',
+      },
+      {
+        type: 'promote',
+        pieceId: 'w-pawn',
         cause: 'the pawn reached the last rank',
       },
       {

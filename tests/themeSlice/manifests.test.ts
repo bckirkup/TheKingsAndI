@@ -113,6 +113,40 @@ describe('presentation skins', () => {
     }
   });
 
+  it('names a clip library on every theme manifest', () => {
+    for (const pack of LOADED) {
+      const clips = pack.manifest.clips;
+      expect(clips).toBeDefined();
+      expect(clips?.fps).toBe(8);
+      expect(clips?.frame_count).toBe(4);
+      if (pack.setId === 'classic_purist') {
+        expect(clips?.ids).toEqual([
+          'enter',
+          'place',
+          'slide',
+          'refuse',
+          'tip',
+          'promote',
+          'desert',
+          'victory',
+          'mourn',
+        ]);
+      } else {
+        expect(clips?.ids).toEqual([
+          'enter',
+          'walk',
+          'refuse',
+          'capture_victor',
+          'capture_victim',
+          'promote',
+          'desert',
+          'victory',
+          'mourn',
+        ]);
+      }
+    }
+  });
+
   it('points every mood at a processed pack image for both sides', () => {
     for (const pack of LOADED) {
       for (const piece of pack.manifest.pieces) {

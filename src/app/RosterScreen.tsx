@@ -22,6 +22,9 @@ import {
   rosterPieceLabel,
   trustChangeWord,
 } from '../ui/qualitativeLabels';
+import { loadCareerPack } from './worldPreference';
+import { roleNoun } from './worldChrome';
+import { WorldChrome } from './WorldChrome';
 
 export interface RosterScreenProps {
   readonly roster: readonly StoredPieceState[];
@@ -50,16 +53,29 @@ export function RosterScreen({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [launderingWarning, setLaunderingWarning] = useState(false);
   const selected = draft.find((piece) => piece.id === selectedId);
+  let pack;
+  try {
+    pack = loadCareerPack();
+  } catch (cause) {
+    return (
+      <section className="roster-screen" role="alert">
+        <h1>World pack unavailable</h1>
+        <p>{cause instanceof Error ? cause.message : 'World pack failed.'}</p>
+      </section>
+    );
+  }
   const identityById = new Map(
     identities.map((identity) => [identity.id, identity]),
   );
   const nameFor = (piece: StoredPieceState): string =>
-    identityById.get(piece.id)?.name ?? `${piece.role} conscript`;
+    identityById.get(piece.id)?.name ??
+    `${roleNoun(pack, piece.role)} conscript`;
   const roleFor = (piece: StoredPieceState): string => {
     const originRole = identityById.get(piece.id)?.originRole;
+    const noun = roleNoun(pack, piece.role);
     return originRole !== undefined && originRole !== piece.role
-      ? `${piece.role} (promoted from ${originRole.toLowerCase()})`
-      : piece.role;
+      ? `${noun} (promoted from ${roleNoun(pack, originRole)})`
+      : noun;
   };
   const serviceLines = (record: PieceServiceRecord): readonly string[] => {
     const lines: string[] = [];
@@ -112,7 +128,11 @@ export function RosterScreen({
   return (
     <section className="roster-screen">
       <h1>Roster management</h1>
-      <p>Bench, fire, or recruit free agents before the match.</p>
+      <WorldChrome pack={pack} />
+      <p>
+        Bench, fire, or recruit free agents before the match. The{' '}
+        {pack.nounMap.roster.name} is {pack.nounMap.roster.collective}.
+      </p>
 
       {freeAgents.length > 0 ? (
         <div className="roster-screen__free-agents">
@@ -239,7 +259,7 @@ export function RosterScreen({
                       setPreambleEvents([...preambleEvents, result.event]);
                     }}
                   >
-                    Bench
+                    Bench {roleNoun(pack, selected.role)}
                   </button>
                   <button
                     type="button"
@@ -250,7 +270,7 @@ export function RosterScreen({
                       setPreambleEvents([...preambleEvents, result.event]);
                     }}
                   >
-                    Fire
+                    Fire {roleNoun(pack, selected.role)}
                   </button>
                 </div>
               </>

@@ -239,6 +239,7 @@ def knight(b, pal, mood_name="idle"):
         b.ellipsoid("Pauldron", (s * 0.23, 0.01, 1.44), (0.09, 0.09, 0.07), pal.plate)
     _longsword(b, pal, grip, axis, 0.85)
     _shield(b, "Shield", (0.36, -0.12, 1.18), Matrix.Rotation(1.2, 3, "Z"), 0.5, 0.62, pal.royal, pal.gilt)
+    kit.since(b, start, g.Posture(mood).warp)
     kit.transform(b, start, T)
     pal.straw, keep = pal.mail, pal.black
     pal.black = pal.plate
@@ -257,7 +258,9 @@ def knight(b, pal, mood_name="idle"):
         kit.feather(b, "Crest", (0, 0.0, 0.2), (0, 0.5, 1), 0.22, pal.royal, (0, 0.12, -0.08))
 
     lk = w.look("crop", hat, skin="#b8846a", moustache=0.6, beard=0.8)
-    _head(b, pal, mood, lk, M @ T)
+    # Head follows the same crouch and lean as the rider. Mounted knights
+    # otherwise leave the head at the rest height while the torso drops.
+    _head(b, pal, mood, lk, M @ T @ g.Posture(mood).full)
 
 
 def pawn(b, pal, mood_name="idle"):

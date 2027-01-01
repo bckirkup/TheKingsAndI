@@ -7,7 +7,9 @@
  */
 import type { LivingBoard, Role, Side } from '../chess';
 import type { ObservationPiece } from '../orchestration/observation';
+import type { DialogueCue } from '../orchestration/matchSession';
 import type { MatchEvent } from '../psychology';
+import { cueWinsOverQuips } from './arenaMatch';
 import {
   applyPresentation,
   EMPTY_STUDIO,
@@ -54,12 +56,14 @@ export function studioFromMatch(input: {
   readonly board: LivingBoard;
   readonly observation: readonly ObservationPiece[];
   readonly playerSide: 'w' | 'b';
+  readonly dialogueCue?: DialogueCue | null;
 }): StudioBoardState {
   let state = applyPresentation(EMPTY_STUDIO, openingSnapshot(input));
   const projected = presentationFromMatch(
     input.events,
     input.seed,
     input.playerSide,
+    input.dialogueCue,
   );
   for (const event of projected) {
     state = applyPresentation(state, event);
@@ -72,8 +76,14 @@ export function presentationFromMatch(
   events: readonly MatchEvent[],
   seed: MatchStudioSeed,
   playerSide: 'w' | 'b',
+  dialogueCue?: DialogueCue | null,
 ): readonly PresentationEvent[] {
-  return withSpeech(projectMatchLog(events, seed), playerSide, seed);
+  return withSpeech(
+    projectMatchLog(events, seed),
+    playerSide,
+    seed,
+    dialogueCue,
+  );
 }
 
 function openingSnapshot(input: {
@@ -98,14 +108,32 @@ function withSpeech(
   events: readonly PresentationEvent[],
   playerSide: 'w' | 'b',
   seed: MatchStudioSeed,
+  dialogueCue?: DialogueCue | null,
 ): readonly PresentationEvent[] {
   const sideById = new Map(
     seed.pieces.map((piece) => [piece.pieceId, piece.side]),
   );
   const spoken: PresentationEvent[] = [];
+  let latestPly = 0;
+  let lastOwnPly = 0;
+  for (const event of events) {
+    if (event.type === 'move' || event.type === 'capture') {
+      latestPly = event.ply;
+      const speaker = event.type === 'move' ? event.pieceId : event.attackerId;
+      if (sideById.get(speaker) === playerSide) lastOwnPly = event.ply;
+    }
+  }
+  let ply = 0;
+  const suppressLatest = cueWinsOverQuips(dialogueCue);
   for (const event of events) {
     if (privateEnemyBeat(event, playerSide, sideById)) continue;
+    if (event.type === 'move' || event.type === 'capture') {
+      ply = event.ply;
+    }
     spoken.push(event);
+    if (suppressLatest && (ply === latestPly || ply === lastOwnPly)) {
+      continue;
+    }
     spoken.push(...quipsFor(event, playerSide, sideById));
   }
   return spoken;
@@ -134,7 +162,10 @@ function quipsFor(
     if (
       event.type !== 'move' &&
       event.type !== 'capture' &&
-      event.type !== 'mutiny'
+      event.type !== 'mutiny' &&
+      event.type !== 'promote' &&
+      event.type !== 'mourn' &&
+      event.type !== 'terminal'
     ) {
       return [];
     }
@@ -187,6 +218,9 @@ function quipsFor(
     case 'snapshot':
     case 'debrief':
     case 'quip':
+    case 'promote':
+    case 'mourn':
+    case 'terminal':
       return [];
     default: {
       const unexpected: never = event;
@@ -203,6 +237,9 @@ function speakerOf(event: PresentationEvent): string | null {
     case 'loyalty':
     case 'mutiny':
     case 'quip':
+    case 'promote':
+    case 'mourn':
+    case 'terminal':
       return event.pieceId;
     case 'capture':
       return event.attackerId;
@@ -255,4 +292,47 @@ function loyaltyById(
   observation: readonly ObservationPiece[],
 ): ReadonlyMap<string, LoyaltyBand> {
   return new Map(observation.map((piece) => [piece.id, piece.trust]));
+}
+
+/** Match-end is a session phase, not a log event. Remaining pieces play the vignette. */
+export function terminalPresentation(input: {
+  readonly phase: string;
+  readonly winScore: number;
+  readonly dismissed: boolean;
+  readonly pieces: readonly PresentationPiece[];
+  readonly playerSide: 'w' | 'b';
+}): readonly PresentationEvent[] {
+  if (
+    input.phase !== 'game_over' &&
+    input.phase !== 'rout' &&
+    input.phase !== 'succession_spectate'
+  ) {
+    return [];
+  }
+  const playerWon =
+    !input.dismissed && input.phase !== 'rout' && input.winScore > 50;
+  const draw =
+    !input.dismissed && input.phase !== 'rout' && input.winScore === 50;
+  const cause =
+    input.phase === 'rout'
+      ? 'the army broke'
+      : input.dismissed
+        ? 'the commander was dismissed'
+        : 'the match is over';
+  return input.pieces
+    .filter((piece) => piece.onBoard)
+    .map((piece) => {
+      const own = piece.side === input.playerSide;
+      const outcome: 'victory' | 'mourn' = draw
+        ? 'mourn'
+        : own === playerWon
+          ? 'victory'
+          : 'mourn';
+      return {
+        type: 'terminal' as const,
+        pieceId: piece.id,
+        outcome,
+        cause,
+      };
+    });
 }

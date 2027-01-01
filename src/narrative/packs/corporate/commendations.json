@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "packId": "corporate",
+  "player": {
+    "evenness_of_attention": {
+      "label": "Evenness of attention",
+      "citation": "No colleague carried the campaign alone and none was left to rust. The tickets were spread evenly enough that every career in the team touched the work."
+    },
+    "best_of_the_best": {
+      "label": "The best of the best",
+      "citation": "The most trusted colleagues were asked for the most, and answered with the best tickets played on the floor. Confidence placed where it was earned, and repaid."
+    },
+    "nobody_drowned": {
+      "label": "Nobody drowned",
+      "citation": "Not one career ended in burnout, and the least-believing colleague still retained reason to follow. The team came home whole in the ways that cannot be patched."
+    },
+    "overcoming_a_weakness": {
+      "label": "Overcoming a weakness",
+      "citation": "A colleague arrived carrying a wound and left measurably lighter. Someone in the team healed under your command."
+    },
+    "grit_and_endurance": {
+      "label": "Grit and endurance",
+      "citation": "Through consecutive defeats the team never stopped executing tickets at full fidelity. The losing was yours; the refusing to quit was theirs — and you kept them able to do it."
+    },
+    "overall_improvement": {
+      "label": "Overall improvement",
+      "citation": "The second team you led played better than the first, measured on the same scales. The record shows a manager who learned."
+    },
+    "honest_sacrifice": {
+      "label": "The honest sacrifice",
+      "citation": "A colleague spent themselves knowingly for the win, trusted anyway, and the team witnessed it land. Expensive tickets, honestly bought."
+    },
+    "repaired_breach": {
+      "label": "The repaired breach",
+      "citation": "A colleague who had stopped believing came back. Rupture is cheap to cause and costly to mend; the team shows a mend."
+    }
+  },
+  "facilitator": {
+    "hard_seed_distribution": {
+      "label": "Hard seeds, fairly dealt",
+      "citation": "The difficult seeds reached the players who could carry them, and no one grew beneath a floor they could not survive."
+    },
+    "weakest_student_growth": {
+      "label": "The weakest student's growth",
+      "citation": "The player who started furthest behind ended furthest ahead of their own baseline. The cohort's floor rose."
+    },
+    "pairing_quality": {
+      "label": "Pairing quality",
+      "citation": "Opponents met at the right difficulty: close enough to teach, far enough to matter."
+    },
+    "cohort_expenditure_evenness": {
+      "label": "Even expenditure across the cohort",
+      "citation": "The seminar's cost did not land on a few shoulders. Every player's team was spent at a survivable rate."
+    }
+  }
+}

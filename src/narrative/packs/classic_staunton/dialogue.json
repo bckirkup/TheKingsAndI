@@ -1,0 +1,204 @@
+{
+  "version": 3,
+  "packId": "classic_staunton",
+  "situations": {
+    "refusal.low_trust": [
+      "I shall not play {san}. The courtesy of this table has not been kept.",
+      "No, sir. Not {san}. The last calls were not the manners of a club.",
+      "Ask a member who still trusts the chair for {san}. I shall not.",
+      "My regard is spent. {san} is not a call I will honour.",
+      "{san}? That spends my chair and calls it form. I decline.",
+      "I owe the club a game, not a slight. This {role} declines {san}.",
+      "You have used every courtesy I had left. Not {san}."
+    ],
+    "refusal.expendable": [
+      "You see a win. I see a member given away. I shall not play {san}.",
+      "{san} spends the {role} as if a chair were cheap. I refuse the forfeit.",
+      "The plan needs a sacrifice. It shall not be this {role}, and not by {san}.",
+      "I am not the price of your {san}.",
+      "Call {san} from a member you have not already spent this evening.",
+      "I know what {san} costs the table. A careful player would not ask it.",
+      "Spend your own chair on {san}. Mine is not for that."
+    ],
+    "refusal.able_uncared": [
+      "I know {san} is the right move. I do not believe the cost to me was considered.",
+      "Yes, {san} wins. No, I do not think this {role} would be missed after.",
+      "{san} is correct, and the hand is cold. I shall not be spent unnoticed.",
+      "The call is sound. The regard is not. I shall not play {san}.",
+      "I see why {san} is right. I have also seen how little I matter at this table.",
+      "You read the board. You did not read the club. Not {san}.",
+      "{san} would work. So would a player who noticed the price. I decline."
+    ],
+    "refusal.no_faith": [
+      "I trust neither the call nor the hand. Not {san}.",
+      "{san} is wrong, and you have not earned the benefit of the doubt.",
+      "Neither judgment nor care has held. I decline {san}.",
+      "A poor move from a player I no longer believe in. No to {san}.",
+      "You ask a {role} to trust {san}. I have no faith left to give.",
+      "Wrong move, cold hand. {san} gets neither my chair nor my doubt.",
+      "I weighed the board and the table. {san} fails both."
+    ],
+    "override.forced": [
+      "Very well. I shall play {san}, and I shall remember that it was forced.",
+      "You overrode the refusal. {san} is on your account, not mine.",
+      "I obey {san}. Pray do not ask me to call the order wise.",
+      "The {role} moves to {san}. The slight remains.",
+      "A forced {san} is still a record at this club.",
+      "{san}, under protest. I shall keep the note.",
+      "You may move this {role} to {san}. You may not move what I think of the call."
+    ],
+    "override.able_uncared": [
+      "I play {san} because it was forced. I knew it was right, and that I was not regarded.",
+      "Forced to {san}. The move was sound. So was the grievance.",
+      "Overridden. {san} it is: correct, and cold.",
+      "The {role} obeys {san}. I was wrong about neither the move nor the hand.",
+      "Very well — {san}. Right call, wrong regard. I shall remember both.",
+      "{san} played as called. Right about the board, wrong about the member.",
+      "I go to {san} because it was commanded. Correct is not the same as kept."
+    ],
+    "desertion.mutiny": [
+      "I leave the table. Play {san} yourself.",
+      "This club no longer deserves my chair after {san}. I take my leave.",
+      "You called {san}. I answer by walking out.",
+      "A {role} who will not be spent leaves the room. Cause: {san}.",
+      "No more calls. Especially not {san}. Good evening.",
+      "My chair, my leave. {san} is the cause.",
+      "You have your answer: an empty {role} chair, after {san}."
+    ],
+    "desertion.after_override": [
+      "You forced one call. You shall not force another. I leave after {san}.",
+      "I played {san} under protest last time. This {role} does not protest twice.",
+      "An override is a call and a confession. I heard both. I take my leave.",
+      "You needed the chair more than the consent. Keep {san}. Lose the {role}.",
+      "I know what a forced move means at this table. I am leaving after {san}.",
+      "The last call was a seizure, not a request. I resign the chair. Cause: {san}.",
+      "Once a member is overridden, the club is no longer kept. I leave after {san}."
+    ],
+    "desertion.after_casualty": [
+      "Members were spent like spare pieces. I watched the cost come due. I shall not be next after {san}.",
+      "The {role} saw what the calls did to the others. I leave before {san}.",
+      "They fell carrying those calls. {san} is where I stop carrying them.",
+      "Better members than this evening deserved were spent. I am done covering {san}.",
+      "One more chair for one more tempo. Not mine. I leave after {san}.",
+      "The empty chairs are the real plan. I refuse to join them after {san}.",
+      "Ask the vacant seats how the evening went. I leave, and {san} is the cause."
+    ],
+    "desertion.despair": [
+      "There is nothing left to stay for. The club died before {san}.",
+      "I do not refuse {san} so much as the evening it rests on. We are already lost.",
+      "Hope left this room before I did. I am only following, after {san}.",
+      "A {role} can tell when the evening is over. I close my book after {san}.",
+      "Every chair I could reach is already empty. I am going home. Cause: {san}.",
+      "You cannot keep a club that no longer believes in the game. {san} is the last call.",
+      "This stopped being a club. I am the first to say so, after {san}."
+    ],
+    "quiet_quit.compliance": [
+      "I play {san}. Pray do not expect my best form.",
+      "{san}, as called. My heart is not in the evening.",
+      "A hollow yes from this {role}: {san}.",
+      "The {role} complies. That is all {san} receives.",
+      "{san} — legal, and absent.",
+      "{san}. You shall have the move and nothing behind it.",
+      "I am still seated. That is the only promise {san} gets."
+    ],
+    "compliant.order": [
+      "{san}. As you wish.",
+      "Moving to {san}.",
+      "Understood. {san}.",
+      "The {role} advances: {san}.",
+      "Acknowledged — {san}.",
+      "Call received. {san}.",
+      "{san}. Played."
+    ],
+    "compliant.fatalistic": [
+      "{san}. It changes nothing, but you shall have it.",
+      "I see no way this evening ends well. {san} anyway.",
+      "The {role} plays {san}. What it costs me stopped mattering.",
+      "{san} — the last courtesy of a member with nothing left to keep.",
+      "Very well. {san}. We were lost before this call.",
+      "{san}. Do not mistake compliance for hope.",
+      "I go to {san} because staying to argue costs more than the chair."
+    ],
+    "heroic.sacrifice": [
+      "For Lord Blacksquare — {san}.",
+      "If it must be this {role}, then {san}, with form.",
+      "I see the danger and accept {san}.",
+      "Take my chair if you must. {san}.",
+      "This {role} will pay the price: {san}.",
+      "Someone must hold {san}. Send me.",
+      "Remember the name when the book is closed. {san}."
+    ],
+    "rout.cascade": [
+      "The table breaks after {san}. Who is left to call?",
+      "One by one they leave. Last call was {san}.",
+      "There is no club left to play {san}.",
+      "Even the {role}s are gone. The evening is over.",
+      "{san} was the last straw. The chairs are empty.",
+      "I watched them go one after another. {san} finished the club.",
+      "No one answers the bell. The board is yours alone."
+    ],
+    "dismissal.censure": [
+      "We still want the win. We no longer want it under this hand.",
+      "Lord Blacksquare takes the board. Your calls stop here.",
+      "You are asked to leave the seat. The members you spent will play on.",
+      "This club is not finished. Your keeping of it is.",
+      "We did not stop believing in the game. We stopped believing in the calls.",
+      "The club outlives its callers. Today it proves it.",
+      "Please leave the chair. Lord Blacksquare keeps the remainder."
+    ],
+    "capture.taken": [
+      "They took me on {san}. You left this {role} in a chair you did not keep.",
+      "I am off the board after {san}. The call that seated me there was yours.",
+      "Taken. Name the square if you like. The cause is the call that spent the chair.",
+      "This {role} is taken. I held the chair until {san} landed.",
+      "They have me. Your last call walked me into {san}.",
+      "Taken after {san}. Write it as a capture. I write it as an unkept chair.",
+      "I go into captivity because {san} found me where your call left me."
+    ],
+    "capture.struck": [
+      "{san}. I took them because you called this {role} onto that square.",
+      "Taken. {san} was the call, and I carried it.",
+      "I struck on {san}. Remember who sent the chair.",
+      "The opposing piece is off the board after {san}. This {role} did the work.",
+      "{san} — capture as called. The cost is theirs. The call was yours.",
+      "I closed on {san}. Do not call it luck. You pointed.",
+      "One taken. The {role} reports {san} complete."
+    ],
+    "promotion.attained": [
+      "This {role} reached the far rank on {san}. The call that walked me there was yours.",
+      "A raising of standing. I earned the new chair because you sent me down that file.",
+      "{san} put me across. I take the new standing. You keep the responsibility.",
+      "From the foot of the table to a new chair after {san}. The club saw the walk.",
+      "I am no longer what I was. {san} finished the walk you called.",
+      "Standing attained. Cause: the advance demanded, ending on {san}.",
+      "The {role} reports a new chair. {san} was the last step asked."
+    ],
+    "victory.close": [
+      "The evening closes on {san}. We held because the calls still had a club behind them.",
+      "Win. The last blow was {san}. The cause was a table that still answered.",
+      "We won. Do not thank the board. Thank the members who played {san}.",
+      "Lord Blacksquare still has a club. {san} finished what the calls started.",
+      "The game is over, our way. Enough of us still trusted the call behind {san}.",
+      "Win after {san}. The board is ours because the table did not empty.",
+      "This {role} is still seated. {san} closed a game we were allowed to finish."
+    ],
+    "defeat.close": [
+      "The evening closes on {san}. We lost because the chairs chosen would not hold.",
+      "Loss. {san} was the last call. The cause is the ground we were sent onto.",
+      "Checkmate against us. The club followed. The plan did not deserve them.",
+      "We are finished. Name {san} if you want the last move. The cause is the losing line.",
+      "Lord Blacksquare is boxed. The calls spent the club on a board that could not be held.",
+      "Loss after {san}. We played. The chairs chosen were already lost.",
+      "This {role} stayed to the end. The loss is the positions, not a refusal to follow."
+    ],
+    "mourning.fallen": [
+      "We mourn the member taken on {san}. That chair was left unkept.",
+      "A place at the table is empty after {san}. The cause is the call that spent them.",
+      "They fell. This {role} will not pretend the square was safe.",
+      "The club book will say it plainly: {san} took one of ours from a chair you assigned.",
+      "The table is shorter because {san} found someone you seated in its path.",
+      "We stand for the fallen. Do not call {san} fog. You called them onto that file.",
+      "Gone after {san}. The club remembers the chair, and who sent them there."
+    ]
+  }
+}

@@ -13,6 +13,7 @@ import type {
   ThemeManifest,
   ThemeSetId,
 } from '../ui/themeSlice/contract';
+import { DEFAULT_WORLD_ID } from '../narrative/packLoader';
 import {
   arenaDecision,
   arenaNotice,
@@ -22,7 +23,11 @@ import {
   cueTone,
   withPendingMood,
 } from './arenaMatch';
-import { presentationFromMatch, type MatchStudioSeed } from './liveMatchStudio';
+import {
+  presentationFromMatch,
+  terminalPresentation,
+  type MatchStudioSeed,
+} from './liveMatchStudio';
 
 export interface LiveArenaProps {
   readonly snapshot: MatchSessionSnapshot;
@@ -37,6 +42,10 @@ export interface LiveArenaProps {
   readonly subtitle: string;
   readonly interactive: boolean;
   readonly themeId: ThemeSetId;
+  readonly worldId?: string;
+  readonly opener?: string;
+  readonly manifestError?: string | null;
+  readonly themeChoices?: readonly ThemeSetId[];
   readonly manifest: ThemeManifest | null;
   readonly onTheme: (id: ThemeSetId) => void;
   readonly reducedMotion: boolean;
@@ -58,10 +67,33 @@ export function LiveArena(props: LiveArenaProps): JSX.Element {
     () => new Map(identities.map((i) => [i.id, i.name])),
     [identities],
   );
-  const events = useMemo(
-    () => presentationFromMatch(snapshot.events, seed, playerSide),
-    [snapshot.events, seed, playerSide],
-  );
+  const events = useMemo(() => {
+    const projected = presentationFromMatch(
+      snapshot.events,
+      seed,
+      playerSide,
+      dialogueCue,
+    );
+    return [
+      ...projected,
+      ...terminalPresentation({
+        phase: snapshot.phase,
+        winScore: snapshot.winScore,
+        dismissed: snapshot.dismissed,
+        pieces: props.studio.pieces,
+        playerSide,
+      }),
+    ];
+  }, [
+    snapshot.events,
+    snapshot.phase,
+    snapshot.winScore,
+    snapshot.dismissed,
+    seed,
+    playerSide,
+    dialogueCue,
+    props.studio.pieces,
+  ]);
   const fen = board.fen();
   const canOrder = props.interactive && !busy;
   const orders = useMemo(
@@ -81,6 +113,7 @@ export function LiveArena(props: LiveArenaProps): JSX.Element {
   };
   const nameOf = (id: string, role: string): string => names.get(id) ?? role;
   const check = checkedKing(board);
+  const worldId = props.worldId ?? DEFAULT_WORLD_ID;
   const spoken =
     dialogueCue === null || props.dialogue === null
       ? null
@@ -121,35 +154,59 @@ export function LiveArena(props: LiveArenaProps): JSX.Element {
         pending === null ? inFlight : [pending.intent.from, pending.intent.to]
       }
       checkSquare={check}
-      decision={arenaDecision(snapshot, nameOf, props.dialogue, {
-        override: () => {
-          run(() => session.confirmOverride());
+      {...(props.themeChoices === undefined
+        ? {}
+        : { themeChoices: props.themeChoices })}
+      decision={arenaDecision(
+        snapshot,
+        nameOf,
+        props.dialogue,
+        {
+          override: () => {
+            run(() => session.confirmOverride());
+          },
+          replan: () => {
+            session.replanAfterRefusal();
+            refresh();
+          },
+          acknowledge: () => {
+            run(() => session.acknowledgeDesertion());
+          },
+          step: () => {
+            run(() => session.stepSuccession());
+          },
+          fastForward: () => {
+            run(() => session.fastForwardSuccession());
+          },
+          ...(props.onExit === undefined ? {} : { exit: props.onExit }),
         },
-        replan: () => {
-          session.replanAfterRefusal();
-          refresh();
-        },
-        acknowledge: () => {
-          run(() => session.acknowledgeDesertion());
-        },
-        step: () => {
-          run(() => session.stepSuccession());
-        },
-        fastForward: () => {
-          run(() => session.fastForwardSuccession());
-        },
-        ...(props.onExit === undefined ? {} : { exit: props.onExit }),
-      })}
+        worldId,
+      )}
       notice={
         busy
           ? null
-          : arenaNotice(
-              snapshot,
-              props.roster,
-              nameOf,
-              props.dialogue,
-              check !== null && canOrder,
-            )
+          : (props.manifestError ?? null) !== null
+            ? {
+                id: 'theme-manifest',
+                tone: 'bad',
+                kicker: 'World art',
+                title: 'Theme pack failed to load',
+                body: props.manifestError ?? '',
+                quote: null,
+                pieceId: null,
+                facts: [],
+                optional: false,
+                actions: [],
+              }
+            : arenaNotice(
+                snapshot,
+                props.roster,
+                nameOf,
+                props.dialogue,
+                check !== null && canOrder,
+                worldId,
+                props.opener,
+              )
       }
       spoken={spoken}
       reducedMotion={props.reducedMotion}

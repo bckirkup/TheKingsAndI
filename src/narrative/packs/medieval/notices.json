@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "packId": "medieval",
+  "notices": {
+    "dismissal": {
+      "title": "Release from service",
+      "body": "The Suzerain unseats you. The company keeps the field of honor under that seat; you remain to watch the oath you no longer command."
+    },
+    "suspension": {
+      "title": "Suspended",
+      "body": "You remain unseated after release from service. The Suzerain holds the hall until the company's faith returns."
+    },
+    "reinstatement.offer": {
+      "title": "Restoration offered",
+      "body": "The Suzerain offers to seat you again. Faith has recovered enough to set your keeping beside the Suzerain's."
+    },
+    "reinstatement.accepted": {
+      "title": "Restored",
+      "body": "You return to the commission under a Suzerain who has seen the alternative. The company now holds both keepings. Use the comparison."
+    },
+    "careerEnd": {
+      "title": "Career over",
+      "body": "No Suzerain will open a trial of arms with you. Three halls heard the oath, and none will seat you again."
+    },
+    "retirement": {
+      "title": "Release from the roll",
+      "body": "{name} has carried the vow as far as it will go. The {role} leaves the roll for good."
+    },
+    "grace": {
+      "title": "Unlooked-for mercy",
+      "body": "Mercy finds {name} unearned. Some of the {role}'s burden lifts. It is not your gift, and not to your credit."
+    },
+    "freeAgentDecline": {
+      "title": "Sworn refusal",
+      "body": "{name} will not take your banner. A free sworn piece reads the same tally the company reads."
+    },
+    "successionCoda": {
+      "title": "The hall without you",
+      "body": "Released from service. The Suzerain holds the remainder. You watch, and you do not command."
+    },
+    "rout": {
+      "title": "The company scatters",
+      "body": "The company has broken faith and scattered. Only the Suzerain remains. The trial cannot continue as sworn."
+    },
+    "quietQuit": {
+      "title": "Hollow service",
+      "body": "The command went through. The vow did not. The sworn piece moved, and withheld the keeping."
+    },
+    "promotionAttained": {
+      "title": "Raising of rank",
+      "body": "{name} was raised to {role}. The walk down the file is the cause."
+    },
+    "firstRefusal.explainer": {
+      "title": "Why a sworn piece refuses",
+      "body": "A sworn piece judges from a limited sight, not from the true score. The shortfall is sight, not a broken oath."
+    },
+    "certificate.citation": {
+      "title": "The sealed tally",
+      "body": "This seals that career {careerId} closed under seed {seed}, with a tally that can be replayed. The field of honor remembers the oath."
+    },
+    "audit.empty": {
+      "title": "Quiet tally",
+      "body": "Nothing worth swearing to happened in this trial of arms. That silence is itself a finding."
+    }
+  }
+}
