@@ -1,5 +1,9 @@
 {
   "set_id": "medieval",
+  "tile": {
+    "width": 256,
+    "height": 320
+  },
   "display_name": "Medieval",
   "tagline": "A sworn company that treats every order as an oath and every leaving as a broken one.",
   "voice": "Grave court speech in which pieces cite the oath, the capture, or the leaving and do not jest.",

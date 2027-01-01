@@ -7,7 +7,7 @@
  *
  * Raws go in assets-src/<pack>/ (gitignored). Each image is cut out with rembg
  * (u2net), trimmed to its alpha bounding box, and fit into the tile box under
- * public/assets/packs/<pack>/. The pack gets a manifest.json (names, sizes,
+ * public/assets/packs/<pack>/ at the 256×320 ship tile. The pack gets a manifest.json (names, sizes,
  * sha256 of every sprite) and a labelled contact-sheet.png for review.
  * --check re-verifies every manifest entry against the file on disk.
  *
@@ -31,14 +31,17 @@ import { promisify } from 'node:util';
 
 import {
   missingThemeSprites,
+  SHIP_TILE_HEIGHT,
+  SHIP_TILE_WIDTH,
   themeRequiredSpriteFiles,
+  themeShipTile,
 } from './spritePackGuard';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 const SOURCE_EXTS = new Set(['.png', '.webp', '.jpg', '.jpeg']);
-const DEFAULT_SIZE = '128x160';
+const DEFAULT_SIZE = `${SHIP_TILE_WIDTH}x${SHIP_TILE_HEIGHT}`;
 const FONT_CANDIDATES = [
   'DejaVu-Sans',
   'Arial',
@@ -264,6 +267,12 @@ async function assertShippedPackCoverage(
       `refusing to replace pack ${opts.set}: staged build is missing ${missing.join(', ')}`,
     );
   }
+  const tile = themeShipTile(theme);
+  if (opts.width !== tile.width || opts.height !== tile.height) {
+    throw new Error(
+      `refusing to replace pack ${opts.set}: staged tile ${opts.width}x${opts.height} != theme ${tile.width}x${tile.height}`,
+    );
+  }
 }
 
 async function build(opts: Options, tools: Tools): Promise<void> {
@@ -434,6 +443,15 @@ async function check(opts: Options, tools: Tools): Promise<void> {
   }
   const theme = await readThemeManifest(opts.set);
   if (theme !== undefined) {
+    const tile = themeShipTile(theme);
+    if (
+      manifest.tile.width !== tile.width ||
+      manifest.tile.height !== tile.height
+    ) {
+      findings.push(
+        `pack tile ${manifest.tile.width}x${manifest.tile.height} != theme ${tile.width}x${tile.height}`,
+      );
+    }
     const onDisk = await readdir(outDir);
     for (const file of missingThemeSprites(
       themeRequiredSpriteFiles(theme, opts.set),

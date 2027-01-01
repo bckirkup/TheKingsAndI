@@ -1,5 +1,9 @@
 {
   "set_id": "military",
+  "tile": {
+    "width": 256,
+    "height": 320
+  },
   "display_name": "Military",
   "tagline": "A field army that reports the order, the capture, and the leaving.",
   "voice": "Terse soldierly speech that names the order or the departure and does not decorate either.",
