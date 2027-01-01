@@ -7,7 +7,9 @@
  */
 import type { LivingBoard, Role, Side } from '../chess';
 import type { ObservationPiece } from '../orchestration/observation';
+import type { DialogueCue } from '../orchestration/matchSession';
 import type { MatchEvent } from '../psychology';
+import { cueWinsOverQuips } from './arenaMatch';
 import {
   applyPresentation,
   EMPTY_STUDIO,
@@ -54,12 +56,14 @@ export function studioFromMatch(input: {
   readonly board: LivingBoard;
   readonly observation: readonly ObservationPiece[];
   readonly playerSide: 'w' | 'b';
+  readonly dialogueCue?: DialogueCue | null;
 }): StudioBoardState {
   let state = applyPresentation(EMPTY_STUDIO, openingSnapshot(input));
   const projected = presentationFromMatch(
     input.events,
     input.seed,
     input.playerSide,
+    input.dialogueCue,
   );
   for (const event of projected) {
     state = applyPresentation(state, event);
@@ -72,8 +76,14 @@ export function presentationFromMatch(
   events: readonly MatchEvent[],
   seed: MatchStudioSeed,
   playerSide: 'w' | 'b',
+  dialogueCue?: DialogueCue | null,
 ): readonly PresentationEvent[] {
-  return withSpeech(projectMatchLog(events, seed), playerSide, seed);
+  return withSpeech(
+    projectMatchLog(events, seed),
+    playerSide,
+    seed,
+    dialogueCue,
+  );
 }
 
 function openingSnapshot(input: {
@@ -98,14 +108,32 @@ function withSpeech(
   events: readonly PresentationEvent[],
   playerSide: 'w' | 'b',
   seed: MatchStudioSeed,
+  dialogueCue?: DialogueCue | null,
 ): readonly PresentationEvent[] {
   const sideById = new Map(
     seed.pieces.map((piece) => [piece.pieceId, piece.side]),
   );
   const spoken: PresentationEvent[] = [];
+  let latestPly = 0;
+  let lastOwnPly = 0;
+  for (const event of events) {
+    if (event.type === 'move' || event.type === 'capture') {
+      latestPly = event.ply;
+      const speaker = event.type === 'move' ? event.pieceId : event.attackerId;
+      if (sideById.get(speaker) === playerSide) lastOwnPly = event.ply;
+    }
+  }
+  let ply = 0;
+  const suppressLatest = cueWinsOverQuips(dialogueCue);
   for (const event of events) {
     if (privateEnemyBeat(event, playerSide, sideById)) continue;
+    if (event.type === 'move' || event.type === 'capture') {
+      ply = event.ply;
+    }
     spoken.push(event);
+    if (suppressLatest && (ply === latestPly || ply === lastOwnPly)) {
+      continue;
+    }
     spoken.push(...quipsFor(event, playerSide, sideById));
   }
   return spoken;

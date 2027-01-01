@@ -30,6 +30,8 @@ export interface AuditProse {
 export type DebriefProse = AuditProse;
 
 export interface MatchProseInput {
+  /** Pack world; omitted → military, so old callers keep the previous voice. */
+  readonly worldId?: string;
   readonly result: NarratedOutcome;
   /** Mean cp quality of the orders issued (ADR 0022 §5). */
   readonly boardQuality: number;
@@ -56,15 +58,6 @@ export const AUDIT_PROSE_CONFIG: AuditProseConfig = {
   gapThresholdCp: 20,
 };
 
-const ROLE_NOUN: Readonly<Record<PieceRole, string>> = {
-  Pawn: 'pawn',
-  Knight: 'knight',
-  Bishop: 'bishop',
-  Rook: 'rook',
-  Queen: 'queen',
-  King: 'king',
-};
-
 const OUTCOME_HEADLINE: Readonly<Record<NarratedOutcome, string>> = {
   WIN: 'A win — and how it was won.',
   LOSS: 'Checkmate. Outplayed, and the roster spent.',
@@ -83,8 +76,24 @@ const OUTCOME_CLAUSE: Readonly<Record<NarratedOutcome, string>> = {
   ABANDONED: 'an abandoned match',
 };
 
-function noun(role: PieceRole | undefined): string {
-  return role === undefined ? 'piece' : ROLE_NOUN[role];
+/** Old callers with no world id keep the chess role names the goldens pin. */
+const CHESS_ROLE_NOUN: Readonly<Record<PieceRole, string>> = {
+  Pawn: 'pawn',
+  Knight: 'knight',
+  Bishop: 'bishop',
+  Rook: 'rook',
+  Queen: 'queen',
+  King: 'king',
+};
+
+function noun(role: PieceRole | undefined, worldId?: string): string {
+  if (worldId === undefined) {
+    return role === undefined ? 'piece' : CHESS_ROLE_NOUN[role];
+  }
+  if (role === undefined) {
+    return loadNarrativePack(worldId).nounMap.roster.member;
+  }
+  return loadNarrativePack(worldId).nounMap.roles[role].noun;
 }
 
 function eventPly(event: MatchEvent): number | null {
@@ -124,6 +133,7 @@ function triggerClause(
   events: readonly MatchEvent[],
   roleOf: MatchProseInput['roleOf'],
   window: number,
+  worldId: string | undefined,
 ): string {
   const forced = events.some(
     (event) =>
@@ -141,7 +151,7 @@ function triggerClause(
     .filter((event) => event.ply <= head.ply && head.ply - event.ply <= window)
     .sort((a, b) => b.ply - a.ply)[0];
   if (capture !== undefined) {
-    return ` after the ${noun(roleOf[capture.victim])} was taken`;
+    return ` after the ${noun(roleOf[capture.victim], worldId)} was taken`;
   }
   return '';
 }
@@ -165,13 +175,15 @@ function cascadeFindings(
       runEnd += 1;
     }
     const followers = runEnd - index;
+    const worldId = input.worldId;
     const trigger = triggerClause(
       head,
       input.events,
       input.roleOf,
       config.cascadeWindowPlies,
+      worldId,
     );
-    let sentence = `The ${noun(input.roleOf[head.pieceId])} walked at move ${head.ply}${trigger}.`;
+    let sentence = `The ${noun(input.roleOf[head.pieceId], worldId)} walked at move ${head.ply}${trigger}.`;
     if (followers > 0) {
       const last = ordered[runEnd];
       const span = (last?.ply ?? head.ply) - head.ply;
@@ -191,8 +203,10 @@ function sacrificeFinding(input: MatchProseInput): string | null {
       event.t === 'SACRIFICE_WITNESSED',
   );
   if (sacrifice === undefined) return null;
-  return `The ${noun(input.roleOf[sacrifice.hero])} spent itself to cover the ${noun(
+  const worldId = input.worldId;
+  return `The ${noun(input.roleOf[sacrifice.hero], worldId)} spent itself to cover the ${noun(
     input.roleOf[sacrifice.beneficiary],
+    worldId,
   )}; the room saw it.`;
 }
 

@@ -6,8 +6,10 @@ import {
 import {
   DIALOGUE_LINES,
   allSituationKeys,
+  dialogueLinesFor,
   type SituationKey,
 } from './dialogueTree';
+import { DEFAULT_WORLD_ID } from './packLoader';
 import type { PieceRole } from '../psychology';
 
 /**
@@ -27,15 +29,20 @@ export interface CoverageReport {
 }
 
 /** Every reachable situation key has enough non-empty leaves (6.3). */
-export function validateNarrationCoverage(): CoverageReport {
+export function validateNarrationCoverage(
+  worldId: string = DEFAULT_WORLD_ID,
+): CoverageReport {
   const issues: string[] = [];
-  const keys = allSituationKeys();
+  const keys = allSituationKeys(worldId);
+  const linesByKey =
+    worldId === DEFAULT_WORLD_ID ? DIALOGUE_LINES : dialogueLinesFor(worldId);
   for (const key of keys) {
-    const lines = DIALOGUE_LINES[key];
-    if (lines.length < MINIMUM_VARIANTS_PER_SITUATION) {
+    const lines = linesByKey[key];
+    if (lines === undefined || lines.length < MINIMUM_VARIANTS_PER_SITUATION) {
       issues.push(
-        `${key}: ${lines.length} variants (< ${MINIMUM_VARIANTS_PER_SITUATION})`,
+        `${key}: ${lines?.length ?? 0} variants (< ${MINIMUM_VARIANTS_PER_SITUATION})`,
       );
+      continue;
     }
     if (lines.some((line) => line.trim().length === 0)) {
       issues.push(`${key}: has an empty leaf`);
@@ -45,8 +52,10 @@ export function validateNarrationCoverage(): CoverageReport {
 }
 
 /** All situation keys the game can voice; the bound coverage is checked against. */
-export function reachableSituationKeys(): readonly SituationKey[] {
-  return allSituationKeys();
+export function reachableSituationKeys(
+  worldId: string = DEFAULT_WORLD_ID,
+): readonly SituationKey[] {
+  return allSituationKeys(worldId);
 }
 
 /**

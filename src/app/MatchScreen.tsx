@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Side } from '../chess';
 import { createLozzaWorkerPort } from '../engine/workerLozza';
-import { lineFor } from '../narrative';
+import { lineFor, narratorIntro, renderNotice } from '../narrative';
+import type { NarrativePack } from '../narrative/packLoader';
 import type {
   MatchResult,
   MatchRecord,
@@ -24,14 +25,15 @@ import { PieceOverlay } from '../ui/overlays/PieceOverlay';
 import {
   parseThemeManifest,
   speechClearMs,
-  THEME_SET_IDS,
-  themeDisplayName,
   themeManifestUrl,
   visibleSpeech,
   type StudioBoardState,
   type ThemeManifest,
   type ThemeSetId,
 } from '../ui/themeSlice/contract';
+import { loadCareerPack } from './worldPreference';
+import { roleNoun, themeIdForWorld } from './worldChrome';
+import { WorldChrome } from './WorldChrome';
 import { JuiceBoard } from '../ui/themeSlice/JuiceBoard';
 import '../ui/themeSlice/themeSlice.css';
 import {
@@ -117,6 +119,8 @@ export interface MatchScreenProps {
   readonly rosterPreamble?: readonly MatchEvent[];
   readonly identities?: readonly PieceIdentityRecord[];
   readonly matches?: readonly MatchRecord[];
+  readonly appointmentIndex?: number;
+  readonly kingTauAbil?: number;
   /** Present for an exhibition match, which opens in the arena. */
   readonly onExit?: () => void;
   readonly onMatchFinished?: (input: {
@@ -140,9 +144,23 @@ export function MatchScreen({
   rosterPreamble = [],
   identities = [],
   matches = [],
+  appointmentIndex = 1,
+  kingTauAbil = 50,
   onExit,
   onMatchFinished,
 }: MatchScreenProps): JSX.Element {
+  const packLoad = useMemo(() => {
+    try {
+      return { pack: loadCareerPack(), error: null };
+    } catch (cause) {
+      return {
+        pack: null,
+        error: cause instanceof Error ? cause.message : 'World pack failed.',
+      };
+    }
+  }, []);
+  const pack: NarrativePack | null = packLoad.pack;
+  const worldId = pack?.worldId ?? 'military';
   const rosterForMatch = initialRoster ?? [];
   const { snapshot, session, refresh } = useMatchSession(
     seed,
@@ -162,8 +180,18 @@ export function MatchScreen({
     setView(next);
     if (onExit === undefined) saveMatchView(next);
   };
-  const [themeId, setThemeId] = useState<ThemeSetId>('regimental_1776');
+  const themeId: ThemeSetId =
+    pack === null ? 'military' : themeIdForWorld(pack.worldId);
   const [manifest, setManifest] = useState<ThemeManifest | null>(null);
+  const [manifestError, setManifestError] = useState<string | null>(null);
+  const opener =
+    pack === null
+      ? ''
+      : narratorIntro({
+          act: appointmentIndex,
+          mandate: kingTauAbil,
+          worldId: pack.worldId,
+        });
   const studioSeed = useRef<MatchStudioSeed | null>(null);
   studioSeed.current ??= seedFromBoard(board);
   const reducedMotion = usePrefersReducedMotion();
@@ -176,19 +204,42 @@ export function MatchScreen({
     return name === undefined ? {} : { name };
   };
 
-  const dialogueLine = useMemo(() => {
+  const dialogueSpeaker = useMemo(() => {
     if (dialogueCue === null) return null;
     const piece = roster.find((p) => p.id === dialogueCue.pieceId);
-    if (piece === undefined) return null;
-    return lineFor({
-      cue: dialogueCue,
-      pieceRole: piece.role,
-      trust: piece.T_i,
-      credence: piece.credence,
-      ply: snapshot.ply,
-      seed,
-    });
-  }, [dialogueCue, roster, seed, snapshot.ply]);
+    if (piece !== undefined) {
+      return {
+        role: piece.role,
+        trust: piece.T_i,
+        credence: piece.credence,
+      };
+    }
+    const identity = identities.find((item) => item.id === dialogueCue.pieceId);
+    if (identity !== undefined) {
+      return {
+        role: identity.attainedRole ?? identity.originRole,
+        trust: 0,
+      };
+    }
+    return null;
+  }, [dialogueCue, identities, roster]);
+
+  const dialogueLine = useMemo(() => {
+    if (dialogueCue === null || dialogueSpeaker === null) return null;
+    return lineFor(
+      {
+        cue: dialogueCue,
+        pieceRole: dialogueSpeaker.role,
+        trust: dialogueSpeaker.trust,
+        ...(dialogueSpeaker.credence === undefined
+          ? {}
+          : { credence: dialogueSpeaker.credence }),
+        ply: snapshot.ply,
+        seed,
+      },
+      worldId,
+    );
+  }, [dialogueCue, dialogueSpeaker, seed, snapshot.ply, worldId]);
 
   const interactive =
     phase === 'playing' && board.turn() === playerSide && !board.isGameOver();
@@ -217,8 +268,9 @@ export function MatchScreen({
       board,
       observation: observedRoster,
       playerSide,
+      dialogueCue,
     });
-  }, [board, observedRoster, playerSide, snapshot.events]);
+  }, [board, dialogueCue, observedRoster, playerSide, snapshot.events]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -228,11 +280,29 @@ export function MatchScreen({
         const response = await fetch(themeManifestUrl(themeId), {
           signal: controller.signal,
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (!cancelled) {
+            setManifest(null);
+            setManifestError(
+              `Theme manifest for ${themeId} failed to load (${String(response.status)}).`,
+            );
+          }
+          return;
+        }
         const parsed = parseThemeManifest(await response.json());
-        if (!cancelled) setManifest(parsed);
-      } catch {
-        if (!cancelled) setManifest(null);
+        if (!cancelled) {
+          setManifest(parsed);
+          setManifestError(null);
+        }
+      } catch (cause) {
+        if (!cancelled) {
+          setManifest(null);
+          setManifestError(
+            cause instanceof Error
+              ? cause.message
+              : `Theme manifest for ${themeId} failed to load.`,
+          );
+        }
       }
     })();
     return () => {
@@ -311,6 +381,14 @@ export function MatchScreen({
   ]);
 
   const exhibition = onExit === undefined ? {} : { onExit };
+  if (pack === null) {
+    return (
+      <section className="match-screen" role="alert">
+        <h1>World pack unavailable</h1>
+        <p>{packLoad.error}</p>
+      </section>
+    );
+  }
   if (view === 'arena' && studio !== null) {
     return (
       <LiveArena
@@ -328,8 +406,12 @@ export function MatchScreen({
         }
         interactive={interactive}
         themeId={themeId}
+        worldId={pack.worldId}
+        opener={opener}
+        manifestError={manifestError}
+        themeChoices={[themeId]}
         manifest={manifest}
-        onTheme={setThemeId}
+        onTheme={() => undefined}
         reducedMotion={reducedMotion}
         onClassic={() => {
           switchView('classic');
@@ -345,10 +427,19 @@ export function MatchScreen({
     <div className="match-screen">
       <header className="match-screen__header">
         <h1>The Kings and I</h1>
+        <WorldChrome pack={pack} />
         <p className="match-screen__status">
           Ply {snapshot.ply} ·{' '}
           {phaseLabel(phase, playerSide, () => board.turn())}
         </p>
+        {snapshot.ply <= 1 ? (
+          <p className="match-screen__opener">{opener}</p>
+        ) : null}
+        {manifestError !== null ? (
+          <p className="match-screen__notice" role="alert">
+            {manifestError}
+          </p>
+        ) : null}
         <div className="match-screen__themes">
           <button
             type="button"
@@ -364,17 +455,7 @@ export function MatchScreen({
               Leave
             </button>
           )}
-          {THEME_SET_IDS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={id === themeId ? 'btn btn--primary' : 'btn'}
-              aria-pressed={id === themeId}
-              onClick={() => setThemeId(id)}
-            >
-              {themeDisplayName(id)}
-            </button>
-          ))}
+          <span className="match-screen__world">{themeId}</span>
         </div>
       </header>
 
@@ -449,10 +530,7 @@ export function MatchScreen({
 
           {dialogueLine !== null && dialogueCue !== null ? (
             <DialogueBubble
-              speaker={
-                roster.find((p) => p.id === dialogueCue.pieceId)?.role ??
-                'Piece'
-              }
+              speaker={roleNoun(pack, dialogueSpeaker?.role ?? 'Pawn')}
               line={dialogueLine}
             />
           ) : null}
@@ -503,11 +581,8 @@ export function MatchScreen({
 
           {phase === 'succession_spectate' ? (
             <div className="verdict-panel verdict-panel--succession">
-              <h2>Succession coda</h2>
-              <p>
-                Dismissed. The King commands the remainder — you spectate with
-                no authority (ADR 0022).
-              </p>
+              <h2>{renderNotice('successionCoda', {}, pack.worldId).title}</h2>
+              <p>{renderNotice('successionCoda', {}, pack.worldId).body}</p>
               <div className="roster-screen__actions">
                 <button
                   type="button"
@@ -537,11 +612,8 @@ export function MatchScreen({
 
           {phase === 'rout' ? (
             <div className="verdict-panel verdict-panel--rout">
-              <h2>Rout</h2>
-              <p>
-                Your army has collapsed. Only the King remains — the match
-                cannot continue as fought.
-              </p>
+              <h2>{renderNotice('rout', {}, pack.worldId).title}</h2>
+              <p>{renderNotice('rout', {}, pack.worldId).body}</p>
             </div>
           ) : null}
         </aside>

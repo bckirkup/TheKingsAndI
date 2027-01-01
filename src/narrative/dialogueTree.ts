@@ -4,6 +4,7 @@ import {
   DEFAULT_WORLD_ID,
   loadNarrativePack,
   type DialoguePackFile,
+  type NounMapPackFile,
 } from './packLoader';
 
 export type SituationKey = keyof DialoguePackFile['situations'];
@@ -17,11 +18,21 @@ const ROLES: readonly PieceRole[] = [
   'King',
 ];
 
-function expandForRoles(stems: readonly string[]): readonly string[] {
+function spokenRole(role: PieceRole, nounMap: NounMapPackFile): string {
+  const noun = nounMap.roles[role].noun;
+  if (noun.length === 0) return role;
+  return noun.charAt(0).toUpperCase() + noun.slice(1);
+}
+
+function expandForRoles(
+  stems: readonly string[],
+  nounMap: NounMapPackFile,
+): readonly string[] {
   const lines: string[] = [];
   for (const role of ROLES) {
+    const label = spokenRole(role, nounMap);
     for (const stem of stems) {
-      lines.push(stem.replaceAll('{role}', role));
+      lines.push(stem.replaceAll('{role}', label));
     }
   }
   return lines;
@@ -29,10 +40,11 @@ function expandForRoles(stems: readonly string[]): readonly string[] {
 
 function expandSituations(
   situations: DialoguePackFile['situations'],
+  nounMap: NounMapPackFile,
 ): Record<SituationKey, readonly string[]> {
   const expanded = {} as Record<SituationKey, readonly string[]>;
   for (const key of Object.keys(situations) as SituationKey[]) {
-    expanded[key] = expandForRoles(situations[key]);
+    expanded[key] = expandForRoles(situations[key], nounMap);
   }
   return expanded;
 }
@@ -49,7 +61,7 @@ export function dialogueLinesFor(
   const cached = expandedByWorld.get(worldId);
   if (cached !== undefined) return cached;
   const pack = loadNarrativePack(worldId);
-  const expanded = expandSituations(pack.dialogue.situations);
+  const expanded = expandSituations(pack.dialogue.situations, pack.nounMap);
   expandedByWorld.set(worldId, expanded);
   return expanded;
 }

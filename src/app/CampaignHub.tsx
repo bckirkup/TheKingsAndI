@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
 
 import { bootstrapRoster } from './careerBootstrap';
+import {
+  loadCareerPack,
+  pickerWorldIds,
+  saveWorldChoice,
+} from './worldPreference';
+import { worldSetName } from './worldChrome';
+import { WorldChrome } from './WorldChrome';
 import { CAMPAIGN_CONFIG } from '../orchestration/campaignConfig';
 import {
   evaluateReinstatement,
   leaderAbilityTrustFromMatches,
 } from '../orchestration/campaignPolicy';
+import { narratorIntro, renderNotice } from '../narrative';
+import type { NarrativePack, NarrativeWorldId } from '../narrative/packLoader';
 import { CareerRepository } from '../persistence';
 import type {
   ActRecord,
@@ -30,6 +39,17 @@ export interface CampaignHubProps {
   readonly onOpenArena: () => void;
 }
 
+function readPack(): { pack: NarrativePack | null; error: string | null } {
+  try {
+    return { pack: loadCareerPack(), error: null };
+  } catch (cause) {
+    return {
+      pack: null,
+      error: cause instanceof Error ? cause.message : 'World pack failed.',
+    };
+  }
+}
+
 export function CampaignHub({
   onStartMatch,
   onViewDebrief,
@@ -47,6 +67,14 @@ export function CampaignHub({
     CAMPAIGN_CONFIG.MIN_CAMPAIGN_MATCHES,
   );
   const [reinstatementOffered, setReinstatementOffered] = useState(false);
+  const [packState, setPackState] = useState(readPack);
+  const pack = packState.pack;
+  const packError = packState.error;
+
+  const chooseWorld = (worldId: NarrativeWorldId): void => {
+    saveWorldChoice(worldId);
+    setPackState(readPack());
+  };
 
   useEffect(() => {
     const repo = new CareerRepository();
@@ -73,7 +101,12 @@ export function CampaignHub({
         return;
       }
 
-      const { roster: freshRoster, identities } = bootstrapRoster(42);
+      const worldId = pack?.worldId ?? 'military';
+      const { roster: freshRoster, identities } = bootstrapRoster(
+        42,
+        undefined,
+        worldId,
+      );
       const created = await repo.createCareer({
         seed: 42,
         roster: freshRoster,
@@ -88,6 +121,19 @@ export function CampaignHub({
       setLoading(false);
     })();
   }, []);
+
+  if (packError !== null || pack === null) {
+    return (
+      <section className="campaign-hub" role="alert">
+        <div className="campaign-hub__hero">
+          <div className="campaign-hub__hero-inner">
+            <p className="campaign-hub__brand">The Kings and I</p>
+            <p className="campaign-hub__tagline">{packError}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (loading || career === null || campaign === null || act === null) {
     return (
@@ -104,23 +150,62 @@ export function CampaignHub({
 
   const campaignComplete = matchCount >= campaign.targetMatches;
   const matchesPromise = new CareerRepository();
+  const intro = narratorIntro({
+    act: act.appointmentIndex,
+    mandate: act.kingTauAbil,
+    worldId: pack.worldId,
+  });
+  const firstMatchNotice =
+    matchCount === 0
+      ? renderNotice('firstRefusal.explainer', {}, pack.worldId)
+      : null;
+  const suspensionNotice = act.playerSuspended
+    ? renderNotice('suspension', {}, pack.worldId)
+    : null;
+  const reinstatementNotice = reinstatementOffered
+    ? renderNotice('reinstatement.offer', {}, pack.worldId)
+    : null;
 
   return (
     <section className="campaign-hub">
       <div className="campaign-hub__hero">
         <div className="campaign-hub__hero-inner">
           <h1 className="campaign-hub__brand">The Kings and I</h1>
-          <p className="campaign-hub__tagline">
-            Sacrifice and command — pieces that remember, refuse, and walk away.
-          </p>
+          <WorldChrome pack={pack} />
+          <p className="campaign-hub__tagline">{intro}</p>
           <p className="campaign-hub__meta">
-            Act 1 · Kings remaining {act.kingsRemaining} · Match {matchCount}/
-            {campaign.targetMatches}
+            Act {act.appointmentIndex} · Kings remaining {act.kingsRemaining} ·
+            Match {matchCount}/{campaign.targetMatches}
           </p>
           <p className="campaign-hub__note">
             Opponent: {act.opponentArchetype} commander. Career seed{' '}
             {career.seed}.
           </p>
+
+          <label className="campaign-hub__world">
+            World{' '}
+            <select
+              aria-label="World"
+              value={pack.worldId}
+              onChange={(event) => {
+                const next = pickerWorldIds().find(
+                  (id) => id === event.target.value,
+                );
+                if (next === undefined) {
+                  throw new Error(
+                    `Unknown narrative world id "${event.target.value}".`,
+                  );
+                }
+                chooseWorld(next);
+              }}
+            >
+              {pickerWorldIds().map((id) => (
+                <option key={id} value={id}>
+                  {worldSetName(id)}
+                </option>
+              ))}
+            </select>
+          </label>
 
           {matchCount === 0 ? (
             <label className="campaign-hub__length">
@@ -155,11 +240,20 @@ export function CampaignHub({
             </label>
           ) : null}
 
-          {reinstatementOffered ? (
+          {firstMatchNotice !== null ? (
+            <div className="campaign-hub__notice">
+              <p>
+                <strong>{firstMatchNotice.title}.</strong>{' '}
+                {firstMatchNotice.body}
+              </p>
+            </div>
+          ) : null}
+
+          {reinstatementNotice !== null ? (
             <div className="campaign-hub__reinstatement">
               <p>
-                The King offers reinstatement. Trust has recovered enough to
-                compare your command against his.
+                <strong>{reinstatementNotice.title}.</strong>{' '}
+                {reinstatementNotice.body}
               </p>
               <button
                 type="button"
@@ -179,10 +273,9 @@ export function CampaignHub({
             </div>
           ) : null}
 
-          {act.playerSuspended && !reinstatementOffered ? (
+          {suspensionNotice !== null && !reinstatementOffered ? (
             <p className="campaign-hub__suspended">
-              You remain suspended after dismissal. The King commands until
-              reinstatement is earned.
+              {suspensionNotice.title}. {suspensionNotice.body}
             </p>
           ) : null}
 
@@ -222,16 +315,21 @@ export function CampaignHub({
                 View campaign debrief
               </button>
             )}
-            <button type="button" className="btn" onClick={onOpenArena}>
-              Arena exhibition
-            </button>
-            <button type="button" className="btn" onClick={onOpenStudio}>
-              Piece studio
-            </button>
-            <button type="button" className="btn" onClick={onOpenTable}>
-              Table mock
-            </button>
           </div>
+          <details className="campaign-hub__workshop">
+            <summary>Workshop</summary>
+            <div className="campaign-hub__actions">
+              <button type="button" className="btn" onClick={onOpenArena}>
+                Arena exhibition
+              </button>
+              <button type="button" className="btn" onClick={onOpenStudio}>
+                Piece studio
+              </button>
+              <button type="button" className="btn" onClick={onOpenTable}>
+                Table mock
+              </button>
+            </div>
+          </details>
         </div>
       </div>
     </section>

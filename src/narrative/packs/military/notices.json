@@ -4,23 +4,23 @@
   "notices": {
     "dismissal": {
       "title": "Dismissed",
-      "body": "The King relieves you of command. The roster takes the field under his orders; you remain to watch."
+      "body": "The Colonel relieves you of command. The company takes the field under his orders; you remain to watch."
     },
     "suspension": {
       "title": "Suspended",
-      "body": "You remain suspended after dismissal. The King commands until reinstatement is earned."
+      "body": "You remain suspended after dismissal. The Colonel commands until reinstatement is earned."
     },
     "reinstatement.offer": {
       "title": "Reinstatement offered",
-      "body": "The King offers reinstatement. Trust has recovered enough to compare your command against his."
+      "body": "The Colonel offers reinstatement. Trust has recovered enough to compare your command against his."
     },
     "reinstatement.accepted": {
       "title": "Reinstated",
-      "body": "You return to command under a King who has seen the alternative. The roster holds a comparison now — use it."
+      "body": "You return to command under a Colonel who has seen the alternative. The company holds a comparison now — use it."
     },
     "careerEnd": {
       "title": "Career over",
-      "body": "No King will start a match with you. The record stands: three courts heard you, and none will seat you again."
+      "body": "No Colonel will start an action with you. The record stands: three posts heard you, and none will seat you again."
     },
     "retirement": {
       "title": "Retirement",
@@ -32,19 +32,19 @@
     },
     "freeAgentDecline": {
       "title": "Declined",
-      "body": "{name} will not sign with you. Free agents read the same record the roster does."
+      "body": "{name} will not sign with you. Free agents read the same record the company does."
     },
     "successionCoda": {
       "title": "Succession coda",
-      "body": "Dismissed. The King commands the remainder — you spectate with no authority."
+      "body": "Dismissed. The Colonel commands the remainder — you spectate with no authority."
     },
     "rout": {
       "title": "Rout",
-      "body": "Your army has collapsed. Only the King remains — the match cannot continue as fought."
+      "body": "Your company has collapsed. Only the Colonel remains — the action cannot continue as fought."
     },
     "quietQuit": {
       "title": "Quiet compliance",
-      "body": "The order went through — the army did not. The piece complied while withholding effort."
+      "body": "The order went through — the company did not. The soldier complied while withholding effort."
     },
     "promotionAttained": {
       "title": "Promotion",
@@ -52,15 +52,15 @@
     },
     "firstRefusal.explainer": {
       "title": "Why orders are refused",
-      "body": "Pieces reason from a limited view rather than the true score. The shortfall is sight, not disloyalty."
+      "body": "Soldiers reason from a limited view rather than the true score. The shortfall is sight, not disloyalty."
     },
     "certificate.citation": {
       "title": "Certificate of completion",
-      "body": "This certifies that career {careerId} concluded under seed {seed} with a replay-verifiable record. The board remembers everything."
+      "body": "This certifies that career {careerId} concluded under seed {seed} with a replay-verifiable record. The field remembers everything."
     },
     "audit.empty": {
       "title": "Quiet ledger",
-      "body": "Nothing worth testifying happened this match — which is itself a finding."
+      "body": "Nothing worth testifying happened this action — which is itself a finding."
     }
   }
 }

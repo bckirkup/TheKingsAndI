@@ -1,6 +1,10 @@
 import {
   DEFAULT_WORLD_ID,
   isNarrativeWorldId,
+  loadNarrativePack,
+  packExists,
+  shippedPackWorldIds,
+  type NarrativePack,
   type NarrativeWorldId,
 } from '../narrative/packLoader';
 
@@ -10,13 +14,33 @@ export const WORLD_PREFERENCE_KEY = 'kings.world.id';
 export function loadWorldChoice(): NarrativeWorldId {
   try {
     const stored = window.localStorage.getItem(WORLD_PREFERENCE_KEY);
-    if (stored !== null && isNarrativeWorldId(stored)) {
-      return stored;
+    if (stored === null) return DEFAULT_WORLD_ID;
+    if (!isNarrativeWorldId(stored)) {
+      throw new Error(`Unknown narrative world id "${stored}".`);
+    }
+    return stored;
+  } catch (cause) {
+    if (
+      cause instanceof Error &&
+      cause.message.startsWith('Unknown narrative world id')
+    ) {
+      throw cause;
     }
     return DEFAULT_WORLD_ID;
-  } catch {
-    return DEFAULT_WORLD_ID;
   }
+}
+
+/** Career screens load the saved world pack; unshipped ids fail loudly. */
+export function loadCareerPack(): NarrativePack {
+  return loadNarrativePack(loadWorldChoice());
+}
+
+export function pickerWorldIds(): readonly NarrativeWorldId[] {
+  return shippedPackWorldIds();
+}
+
+export function worldPackLoads(worldId: string): boolean {
+  return packExists(worldId);
 }
 
 export function saveWorldChoice(worldId: string): void {

@@ -4,47 +4,47 @@
   "leader": {
     "title": "Commander",
     "titleShort": "CDR",
-    "superior": "the King",
-    "institution": "the court",
+    "superior": "the Colonel",
+    "institution": "the regiment",
     "appointments": 3
   },
   "roster": {
-    "name": "roster",
-    "member": "piece",
-    "memberPlural": "pieces",
-    "subordinateNouns": ["soldier", "rank", "rank-and-file"],
+    "name": "company",
+    "member": "soldier",
+    "memberPlural": "soldiers",
+    "subordinateNouns": ["rifleman", "rank", "the line"],
     "departure": "desertion",
-    "collective": "the army"
+    "collective": "the company"
   },
   "roles": {
     "Pawn": {
-      "noun": "pawn",
-      "epithets": ["rank-and-file", "the line", "the front"]
+      "noun": "Rifleman",
+      "epithets": ["The Rifleman", "the line", "the front"]
     },
     "Knight": {
-      "noun": "knight",
-      "epithets": ["the riders", "the flanks"]
+      "noun": "Paratrooper",
+      "epithets": ["The Paratrooper", "the drop", "the flanks"]
     },
     "Bishop": {
-      "noun": "bishop",
-      "epithets": ["the diagonals", "the clergy"]
+      "noun": "Chaplain",
+      "epithets": ["The Chaplain", "the diagonals", "the cloth"]
     },
     "Rook": {
-      "noun": "rook",
-      "epithets": ["the files", "the towers"]
+      "noun": "Gunner",
+      "epithets": ["The Gunner", "the files", "the battery"]
     },
     "Queen": {
-      "noun": "queen",
-      "epithets": ["the strongest arm", "the marshal"]
+      "noun": "Tanker",
+      "epithets": ["The Tanker", "the armor", "the strongest arm"]
     },
     "King": {
-      "noun": "king",
-      "epithets": ["the crown", "the seat"]
+      "noun": "Colonel",
+      "epithets": ["The Colonel", "the post", "the standard"]
     }
   },
   "domain": {
-    "board": "the board",
-    "match": "the match",
+    "board": "the field",
+    "match": "the action",
     "campaign": "the campaign",
     "career": "the career",
     "order": "order",

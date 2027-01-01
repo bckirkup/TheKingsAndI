@@ -171,6 +171,8 @@ export function App(): JSX.Element {
           rosterPreamble={screen.rosterPreamble}
           identities={screen.identities}
           matches={screen.matches}
+          appointmentIndex={screen.act.appointmentIndex}
+          kingTauAbil={screen.act.kingTauAbil}
           onMatchFinished={(result) => {
             void (async () => {
               await repo.init();

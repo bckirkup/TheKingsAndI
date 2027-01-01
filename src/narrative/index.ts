@@ -5,6 +5,7 @@ export {
   sanitizePieceLabel,
   situationFor,
   situationKeyFor,
+  type CaptureBeat,
   type CredenceReading,
   type DesertionGrievance,
   type DialogueCue,
