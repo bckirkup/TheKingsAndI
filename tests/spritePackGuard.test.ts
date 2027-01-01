@@ -6,7 +6,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   missingThemeSprites,
+  SHIP_TILE_HEIGHT,
+  SHIP_TILE_WIDTH,
   themeRequiredSpriteFiles,
+  themeShipTile,
 } from '../scripts/spritePackGuard';
 import { THEME_SET_IDS } from '../src/ui/themeSlice/contract';
 
@@ -111,5 +114,33 @@ describe('theme sprite coverage', () => {
       );
       expect(missingThemeSprites(required, onDisk)).toEqual([]);
     }
+  });
+
+  it('reads the 256x320 ship tile from every theme', () => {
+    expect(SHIP_TILE_WIDTH).toBe(256);
+    expect(SHIP_TILE_HEIGHT).toBe(320);
+    expect(SHIP_TILE_HEIGHT).toBeGreaterThan(SHIP_TILE_WIDTH);
+    for (const setId of THEME_SET_IDS) {
+      const theme = JSON.parse(
+        readFileSync(
+          join(ROOT, 'public', 'assets', 'themes', setId, 'manifest.json'),
+          'utf8',
+        ),
+      ) as unknown;
+      expect(themeShipTile(theme)).toEqual({
+        width: SHIP_TILE_WIDTH,
+        height: SHIP_TILE_HEIGHT,
+      });
+    }
+  });
+
+  it('rejects a theme tile that is not the ship size', () => {
+    expect(() => themeShipTile({ tile: { width: 128, height: 160 } })).toThrow(
+      /256x320/,
+    );
+    expect(() => themeShipTile({ tile: { width: 256, height: 256 } })).toThrow(
+      /256x320/,
+    );
+    expect(() => themeShipTile({})).toThrow(/no tile/);
   });
 });

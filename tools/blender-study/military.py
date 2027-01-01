@@ -310,7 +310,8 @@ def knight(b, pal, mood_name="idle"):
     def ground(b, pal):
         # An open canopy above and behind him, tilted back.
         gores = 16
-        M = Matrix.Translation((0, 0.3, 1.98)) @ Matrix.Rotation(-0.3, 4, "X")
+        # Keep the open canopy inside the locked board-camera frame.
+        M = Matrix.Translation((0, 0.3, 1.60)) @ Matrix.Rotation(-0.3, 4, "X")
 
         def p(u, v):
             a = u * TAU

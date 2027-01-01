@@ -134,7 +134,10 @@ function quipsFor(
     if (
       event.type !== 'move' &&
       event.type !== 'capture' &&
-      event.type !== 'mutiny'
+      event.type !== 'mutiny' &&
+      event.type !== 'promote' &&
+      event.type !== 'mourn' &&
+      event.type !== 'terminal'
     ) {
       return [];
     }
@@ -187,6 +190,9 @@ function quipsFor(
     case 'snapshot':
     case 'debrief':
     case 'quip':
+    case 'promote':
+    case 'mourn':
+    case 'terminal':
       return [];
     default: {
       const unexpected: never = event;
@@ -203,6 +209,9 @@ function speakerOf(event: PresentationEvent): string | null {
     case 'loyalty':
     case 'mutiny':
     case 'quip':
+    case 'promote':
+    case 'mourn':
+    case 'terminal':
       return event.pieceId;
     case 'capture':
       return event.attackerId;
@@ -255,4 +264,47 @@ function loyaltyById(
   observation: readonly ObservationPiece[],
 ): ReadonlyMap<string, LoyaltyBand> {
   return new Map(observation.map((piece) => [piece.id, piece.trust]));
+}
+
+/** Match-end is a session phase, not a log event. Remaining pieces play the vignette. */
+export function terminalPresentation(input: {
+  readonly phase: string;
+  readonly winScore: number;
+  readonly dismissed: boolean;
+  readonly pieces: readonly PresentationPiece[];
+  readonly playerSide: 'w' | 'b';
+}): readonly PresentationEvent[] {
+  if (
+    input.phase !== 'game_over' &&
+    input.phase !== 'rout' &&
+    input.phase !== 'succession_spectate'
+  ) {
+    return [];
+  }
+  const playerWon =
+    !input.dismissed && input.phase !== 'rout' && input.winScore > 50;
+  const draw =
+    !input.dismissed && input.phase !== 'rout' && input.winScore === 50;
+  const cause =
+    input.phase === 'rout'
+      ? 'the army broke'
+      : input.dismissed
+        ? 'the commander was dismissed'
+        : 'the match is over';
+  return input.pieces
+    .filter((piece) => piece.onBoard)
+    .map((piece) => {
+      const own = piece.side === input.playerSide;
+      const outcome: 'victory' | 'mourn' = draw
+        ? 'mourn'
+        : own === playerWon
+          ? 'victory'
+          : 'mourn';
+      return {
+        type: 'terminal' as const,
+        pieceId: piece.id,
+        outcome,
+        cause,
+      };
+    });
 }

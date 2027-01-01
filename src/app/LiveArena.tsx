@@ -22,7 +22,11 @@ import {
   cueTone,
   withPendingMood,
 } from './arenaMatch';
-import { presentationFromMatch, type MatchStudioSeed } from './liveMatchStudio';
+import {
+  presentationFromMatch,
+  terminalPresentation,
+  type MatchStudioSeed,
+} from './liveMatchStudio';
 
 export interface LiveArenaProps {
   readonly snapshot: MatchSessionSnapshot;
@@ -58,10 +62,27 @@ export function LiveArena(props: LiveArenaProps): JSX.Element {
     () => new Map(identities.map((i) => [i.id, i.name])),
     [identities],
   );
-  const events = useMemo(
-    () => presentationFromMatch(snapshot.events, seed, playerSide),
-    [snapshot.events, seed, playerSide],
-  );
+  const events = useMemo(() => {
+    const projected = presentationFromMatch(snapshot.events, seed, playerSide);
+    return [
+      ...projected,
+      ...terminalPresentation({
+        phase: snapshot.phase,
+        winScore: snapshot.winScore,
+        dismissed: snapshot.dismissed,
+        pieces: props.studio.pieces,
+        playerSide,
+      }),
+    ];
+  }, [
+    snapshot.events,
+    snapshot.phase,
+    snapshot.winScore,
+    snapshot.dismissed,
+    seed,
+    playerSide,
+    props.studio.pieces,
+  ]);
   const fen = board.fen();
   const canOrder = props.interactive && !busy;
   const orders = useMemo(

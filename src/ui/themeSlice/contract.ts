@@ -30,6 +30,8 @@ export const PIECE_ROLES = [
 ] as const;
 export type PieceRoleName = (typeof PIECE_ROLES)[number];
 
+export const THEME_TILE = { width: 256, height: 320 } as const;
+
 export const PIECE_MOODS = [
   'idle',
   'smug',
@@ -38,6 +40,55 @@ export const PIECE_MOODS = [
   'mutinous',
 ] as const;
 export type PieceMood = (typeof PIECE_MOODS)[number];
+
+/** Shared arena clip ids. Mood stills remain the idle board contract. */
+export const CHARACTER_CLIP_IDS = [
+  'enter',
+  'walk',
+  'refuse',
+  'capture_victor',
+  'capture_victim',
+  'promote',
+  'desert',
+  'victory',
+  'mourn',
+] as const;
+
+/** Classic Purist has no limbs: place, slide, and tip replace walk and capture. */
+export const PURIST_CLIP_IDS = [
+  'enter',
+  'place',
+  'slide',
+  'refuse',
+  'tip',
+  'promote',
+  'desert',
+  'victory',
+  'mourn',
+] as const;
+
+export const CLIP_IDS = [
+  'enter',
+  'walk',
+  'place',
+  'slide',
+  'refuse',
+  'capture_victor',
+  'capture_victim',
+  'tip',
+  'promote',
+  'desert',
+  'victory',
+  'mourn',
+] as const;
+export type ClipId = (typeof CLIP_IDS)[number];
+
+export function clipIdsForSet(setId: string): readonly ClipId[] {
+  return setId === 'classic_purist' ? PURIST_CLIP_IDS : CHARACTER_CLIP_IDS;
+}
+
+export const CLIP_FPS = 8;
+export const CLIP_FRAME_COUNT = 4;
 
 export const LOYALTY_BANDS = ['loyal', 'wary', 'hostile'] as const;
 export type LoyaltyBand = (typeof LOYALTY_BANDS)[number];
@@ -155,8 +206,20 @@ export interface StagePalette {
   readonly bubbleInk: string;
 }
 
+export interface ThemeTile {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface ThemeClipLibrary {
+  readonly fps: number;
+  readonly frame_count: number;
+  readonly ids: readonly ClipId[];
+}
+
 export interface ThemeManifest {
   readonly set_id: string;
+  readonly tile: ThemeTile;
   readonly display_name: string;
   readonly tagline: string;
   readonly voice: string;
@@ -164,6 +227,8 @@ export interface ThemeManifest {
   readonly pieces: readonly PieceTheme[];
   readonly animation_presets: AnimationPresets;
   readonly speech: SpeechBudget;
+  /** Extra frames loaded when a beat needs them. Absent on packs without clips. */
+  readonly clips?: ThemeClipLibrary;
 }
 
 export interface PresentationPiece {
@@ -242,6 +307,23 @@ export type PresentationEvent =
       readonly type: 'quip';
       readonly pieceId: string;
       readonly quipId: string;
+    }
+  | {
+      readonly type: 'promote';
+      readonly pieceId: string;
+      readonly cause: string;
+    }
+  | {
+      readonly type: 'mourn';
+      readonly pieceId: string;
+      readonly mournedId: string;
+      readonly cause: string;
+    }
+  | {
+      readonly type: 'terminal';
+      readonly pieceId: string;
+      readonly outcome: 'victory' | 'mourn';
+      readonly cause: string;
     };
 
 export interface PresentationEnvelope {
@@ -329,6 +411,29 @@ export function resolveThemeAssetUrl(
   return `/assets/themes/${setId}/${sided}`;
 }
 
+export function clipFrameFile(
+  side: 'w' | 'b',
+  role: PieceRoleName,
+  clip: ClipId,
+  frame: number,
+): string {
+  const sided = side === 'w' ? 'white' : 'black';
+  const ff = String(frame).padStart(2, '0');
+  // The sprite pipeline kebab-cases source names, so capture_victor ships as capture-victor.
+  const fileClip = clip.replaceAll('_', '-');
+  return `${sided}-${role.toLowerCase()}-${fileClip}-${ff}.png`;
+}
+
+export function resolveClipFrameUrl(
+  setId: string,
+  side: 'w' | 'b',
+  role: PieceRoleName,
+  clip: ClipId,
+  frame: number,
+): string {
+  return `/assets/packs/${setId}/${clipFrameFile(side, role, clip, frame)}`;
+}
+
 export function themeDisplayName(setId: ThemeSetId): string {
   switch (setId) {
     case 'regimental_1776':
@@ -403,8 +508,9 @@ export function isShivering(phase: MutinyPhase | undefined): boolean {
 export function parseThemeManifest(input: unknown): ThemeManifest {
   const record = asRecord(input);
   if (record === null) fail('manifest', 'expected an object');
-  requireKeys(record, [
+  const required = [
     'set_id',
+    'tile',
     'display_name',
     'tagline',
     'voice',
@@ -412,12 +518,17 @@ export function parseThemeManifest(input: unknown): ThemeManifest {
     'pieces',
     'animation_presets',
     'speech',
-  ]);
+  ];
+  requireKeys(
+    record,
+    record['clips'] === undefined ? required : [...required, 'clips'],
+  );
 
   const setId = parseBoundedString(record['set_id'], 1, 40, 'set_id');
   if (!SET_ID.test(setId))
     fail('set_id', 'use lowercase letters, digits, underscore');
 
+  const tile = parseTile(record['tile']);
   const stage = parseStage(record['stage']);
   const pieces = parsePieces(record['pieces']);
   const animation = parsePresets(record['animation_presets']);
@@ -425,6 +536,7 @@ export function parseThemeManifest(input: unknown): ThemeManifest {
 
   return {
     set_id: setId,
+    tile,
     display_name: parseBoundedString(
       record['display_name'],
       1,
@@ -437,6 +549,9 @@ export function parseThemeManifest(input: unknown): ThemeManifest {
     pieces,
     animation_presets: animation,
     speech,
+    ...(record['clips'] === undefined
+      ? {}
+      : { clips: parseClipLibrary(record['clips'], setId) }),
   };
 }
 
@@ -504,6 +619,14 @@ export function applyPresentation(
       return applyCapture(state, event);
     case 'quip':
       return appendSpeech(state, event.pieceId, event.quipId);
+    case 'promote':
+      return mapOrSame(state, event.pieceId, (piece) => ({
+        ...piece,
+        mood: 'smug',
+      }));
+    case 'mourn':
+    case 'terminal':
+      return state;
     case 'debrief':
       return event.lines.reduce<StudioBoardState>(
         (next, line) => appendSpeech(next, line.pieceId, line.quipId),
@@ -756,6 +879,21 @@ function parseSpeech(input: unknown): SpeechBudget {
   return { maxVisible, holdMs, gapMs };
 }
 
+function parseTile(input: unknown): ThemeTile {
+  const record = asRecord(input);
+  if (record === null) fail('tile', 'expected an object');
+  requireKeys(record, ['width', 'height']);
+  const width = parseInteger(record['width'], 1, 1024);
+  const height = parseInteger(record['height'], 1, 1024);
+  if (width !== THEME_TILE.width || height !== THEME_TILE.height) {
+    fail(
+      'tile',
+      `expected ${THEME_TILE.width}x${THEME_TILE.height}, got ${String(record['width'])}x${String(record['height'])}`,
+    );
+  }
+  return { width: THEME_TILE.width, height: THEME_TILE.height };
+}
+
 function parseStage(input: unknown): StagePalette {
   const record = asRecord(input);
   if (record === null) fail('stage', 'expected an object');
@@ -802,6 +940,12 @@ function parsePresentationEvent(input: unknown): PresentationEvent | null {
       return parseDebrief(record);
     case 'quip':
       return parseQuipEvent(record);
+    case 'promote':
+      return parsePromoteEvent(record);
+    case 'mourn':
+      return parseMournEvent(record);
+    case 'terminal':
+      return parseTerminalEvent(record);
     default:
       return null;
   }
@@ -1018,6 +1162,71 @@ function parseQuipEvent(
     type: 'quip',
     pieceId: record['pieceId'],
     quipId: record['quipId'],
+  };
+}
+
+function parseClipLibrary(input: unknown, setId: string): ThemeClipLibrary {
+  const record = asRecord(input);
+  if (record === null) fail('clips', 'expected an object');
+  requireKeys(record, ['fps', 'frame_count', 'ids']);
+  const fps = parseInteger(record['fps'], 1, 24);
+  const frameCount = parseInteger(record['frame_count'], 1, 16);
+  if (fps === null) fail('clips.fps', 'expected an integer 1..24');
+  if (frameCount === null)
+    fail('clips.frame_count', 'expected an integer 1..16');
+  if (!Array.isArray(record['ids'])) fail('clips.ids', 'expected an array');
+  const ids = record['ids'].map((id, index) =>
+    parseEnum(id, CLIP_IDS, `clips.ids[${String(index)}]`),
+  );
+  if (new Set(ids).size !== ids.length) fail('clips.ids', 'duplicate clip id');
+  for (const clip of clipIdsForSet(setId)) {
+    if (!ids.includes(clip)) fail('clips.ids', `missing ${clip}`);
+  }
+  return { fps, frame_count: frameCount, ids };
+}
+
+function parsePromoteEvent(
+  record: Record<string, unknown>,
+): PresentationEvent | null {
+  if (!hasOnly(record, ['type', 'pieceId', 'cause'])) return null;
+  if (!isShortId(record['pieceId']) || !isCause(record['cause'])) return null;
+  return {
+    type: 'promote',
+    pieceId: record['pieceId'],
+    cause: record['cause'],
+  };
+}
+
+function parseMournEvent(
+  record: Record<string, unknown>,
+): PresentationEvent | null {
+  if (!hasOnly(record, ['type', 'pieceId', 'mournedId', 'cause'])) return null;
+  if (!isShortId(record['pieceId']) || !isShortId(record['mournedId'])) {
+    return null;
+  }
+  if (!isCause(record['cause'])) return null;
+  return {
+    type: 'mourn',
+    pieceId: record['pieceId'],
+    mournedId: record['mournedId'],
+    cause: record['cause'],
+  };
+}
+
+function parseTerminalEvent(
+  record: Record<string, unknown>,
+): PresentationEvent | null {
+  if (!hasOnly(record, ['type', 'pieceId', 'outcome', 'cause'])) return null;
+  if (!isShortId(record['pieceId'])) return null;
+  if (record['outcome'] !== 'victory' && record['outcome'] !== 'mourn') {
+    return null;
+  }
+  if (!isCause(record['cause'])) return null;
+  return {
+    type: 'terminal',
+    pieceId: record['pieceId'],
+    outcome: record['outcome'],
+    cause: record['cause'],
   };
 }
 

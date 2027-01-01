@@ -1,5 +1,9 @@
 {
   "set_id": "classic_staunton",
+  "tile": {
+    "width": 256,
+    "height": 320
+  },
   "display_name": "Classic Staunton",
   "tagline": "A green-baize club whose members understate the order, the capture, and the resignation.",
   "voice": "Dry aristocratic understatement, in which club members cite the order or the departure and do not raise their voices to do it.",
@@ -499,5 +503,20 @@
     "maxVisible": 2,
     "holdMs": 2600,
     "gapMs": 480
+  },
+  "clips": {
+    "fps": 8,
+    "frame_count": 4,
+    "ids": [
+      "enter",
+      "walk",
+      "refuse",
+      "capture_victor",
+      "capture_victim",
+      "promote",
+      "desert",
+      "victory",
+      "mourn"
+    ]
   }
 }

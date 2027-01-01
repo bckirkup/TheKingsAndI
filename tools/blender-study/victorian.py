@@ -8,8 +8,34 @@ import bases
 import grenadier as g
 import kit
 import wardrobe as w
-from meshkit import TAU, V, lerp, profile
+from mathutils import Quaternion
+from meshkit import TAU, V, lerp, profile, smooth
 from wardrobe import hoop, lathe, rod
+
+# Crinoline hem sits on the chip stack. Pose the gown from this ring up so
+# a refuse lean cannot swing the hoop off the base.
+_SKIRT_HEM = 0.02
+_SKIRT_WAIST = 1.00
+
+
+def _seat_skirt(obj, mood):
+    """Crouch and lean the gown while the hem stays planted on the chips."""
+    post = g.Posture(mood)
+    q = post.lean.to_quaternion()
+    crouch = float(mood.crouch)
+    for v in obj.data.vertices:
+        rest = v.co.copy()
+        if rest.z <= _SKIRT_HEM + 0.04:
+            v.co.z = max(rest.z, _SKIRT_HEM)
+            continue
+        k = smooth(0.12, _SKIRT_WAIST, rest.z)
+        seated = V(rest.x, rest.y, rest.z - crouch * k)
+        hip = V(0.0, 0.0, g.HIP.z - crouch * k)
+        R = Quaternion().slerp(q, k)
+        v.co = hip + R @ (seated - hip)
+        if v.co.z < _SKIRT_HEM:
+            v.co.z = _SKIRT_HEM
+    obj.data.update()
 
 
 def _side(pal, hair="#4a3424"):
@@ -58,6 +84,7 @@ def queen(b, pal, mood_name="idle"):
         b.ellipsoid("Brooch", g.torso(0, 1.47, 0.03), (0.025, 0.01, 0.03), pal.gold)
 
     def skirt(b, pal):
+        start = len(b.objects)
         keys = [(0.02, 0.56), (0.2, 0.55), (0.5, 0.47), (0.8, 0.33), (1.0, 0.19), (1.12, 0.13)]
         w.turned(b, "Crinoline", keys, silk, n=160, m=60, mod=lambda a, z: 1 + 0.03 * math.sin(a * 20) * (1 - z))
         trim = w.cloth(pal, "#2e1638", "Flounce")
@@ -68,6 +95,10 @@ def queen(b, pal, mood_name="idle"):
                 r = profile(keys, zz)[0] * (1 + 0.03 * math.sin(a * 20) * (1 - zz)) + lerp(0.035, 0.004, v) + 0.008 * (1 - v) * math.sin(a * 40)
                 return V(r * math.cos(a), r * math.sin(a), zz)
             b.grid("Flounce", fl, 240, 6, trim, closed=True, solid=0.006)
+        # The crinoline is built as legs, so the figure posture never
+        # reaches it. Seat the hem on the chips and let the waist follow
+        # the bodice crouch and lean.
+        kit.since(b, start, lambda o: _seat_skirt(o, mood))
 
     def props(b, pal):
         M = kit.frame_along(at, ax, 20)

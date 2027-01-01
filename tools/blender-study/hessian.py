@@ -228,7 +228,7 @@ def king(b, pal, mood_name="idle"):
 
     hat = lambda b, pal: kit.tricorn(b, pal, pal.felt, pal.gold, plume=pal.belt, cockade=pal.red, size=1.15, lace=0.018)  # noqa: E731
     look = Look(skin="#b47c62", moustache=0, beard=0.3, nose=1.15, brow=1.2, jaw=1.1, age=1.0, hat=hat)
-    _figure(b, pal, mood, look, lambda b, pal: kit.booted_legs(b, pal, mood.stance), body,
+    _figure(b, pal, mood, look, lambda b, pal: kit.booted_legs(b, pal, mood.stance, mood.crouch), body,
             lambda b, pal: kit.sword(b, pal, grip, axis, 0.72, roll=60), gloves=pal.glove, shape=stout)
 
 
@@ -389,12 +389,14 @@ def knight(b, pal, mood_name="idle"):
         b.tube(nm, pts, 0.025, fur, n=10, m=30, up=(0, 0, 1) if nm in ("PelTop", "PelBot") else (1, 0, 0), shape=lambda a, t: 1 + 0.15 * math.sin(t * 80 + a * 3))
     _arms(b, pal, mood, pal.glove)
     kit.sword(b, pal, grip, axis, 0.8, curve=0.16, roll=10)
+    kit.since(b, start, g.Posture(mood).warp)
     kit.transform(b, start, T)
 
     M = _mount(b, pal, first, T, bit)
     hat = lambda b, pal: kit.mirliton(b, pal, pal.felt, pal.red, pal.gold, pal.belt)  # noqa: E731
     look = Look(skin="#b07a5e", moustache=0.8, beard=0.6, hat=hat)
-    _head(b, pal, mood, look, M @ T)
+    # Head follows the same crouch and lean as the rider.
+    _head(b, pal, mood, look, M @ T @ g.Posture(mood).full)
 
 
 CAST = {"king": king, "queen": queen, "rook": rook, "bishop": g.build_grenadier, "knight": knight, "pawn": pawn}

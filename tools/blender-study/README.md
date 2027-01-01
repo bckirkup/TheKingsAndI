@@ -2,7 +2,8 @@
 
 Procedural Blender models for more realistic versions of the six piece sets.
 These scripts are a study and are separate from the frozen prototype in
-`tools/blender/`. They do not feed the shipped sprite packs.
+`tools/blender/`. Game sprites come from `render_pack.py`; `pnpm assets:render`
+stays on the prototype.
 
 ## Regimental 1776
 
@@ -61,7 +62,19 @@ Requires Blender 5.3. Output goes to `assets-src/study/` unless `--out` is set.
 ```bash
 blender -b --python tools/blender-study/render_study.py -- --side continental --pieces all --views lineup,head --out assets-src/study/continental-cast
 blender -b --python tools/blender-study/render_study.py -- --moods all --views lineup,face
+blender -b --python tools/blender-study/render_pack.py -- --set military --anchor-only
+python3 tools/blender-study/render_pack.py --list --set victorian
+pnpm assets -- --set military --skip-cutout --preview --size 256x320
+blender -b --python tools/blender-study/render_pack.py -- --set military --clips
+pnpm assets -- --set military --input assets-src/military-clips --skip-cutout --preview --size 256x320 --out assets-src/military-clips-preview
 ```
+
+The pack renderer uses the locked study `board` camera and writes
+`{white|black}-{role}-{mood}.png` into gitignored `assets-src/<set>/`.
+`--clips` writes `{white|black}-{role}-{clip}-{ff}.png` into
+`assets-src/<set>-clips/`. Classic Purist uses `place`, `slide`, and `tip`
+instead of `walk`, `capture_victor`, and `capture_victim`.
+`--set victorian` maps to `classic_staunton`.
 
 `--side` accepts `hessian`, `continental`, `military`, `medieval`,
 `corporate`, `victorian` (Classic Staunton), and `purist`. Add `--save-blend`
@@ -70,6 +83,9 @@ to keep the generated `.blend` scene.
 ## Layout
 
 - `render_study.py`: command line, camera, and lighting.
+- `render_pack.py`: locked board-camera pack renderer for game filenames.
+- `pack_pose.py`: mood overlay (face and body from `moods.py`; authored arms stay on the role's props) and black-side palettes for pack renders.
+- `clip_pose.py`: arena clip body overlays on the authored idle pose.
 - `hessian.py`, `continental.py`: the cast for each Regimental 1776 side.
 - `military.py`, `medieval.py`, `corporate.py`, `victorian.py`, `purist.py`:
   the casts for the other sets.

@@ -9,6 +9,7 @@ Detail 3: sculpted face, lace, buttons, embossed mitre plate, cloth folds, textu
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from mathutils import Euler, Matrix, Quaternion
 
@@ -148,7 +149,9 @@ class Posture:
 
 def build_grenadier(b, pal, mood_name="idle", look=None):
     d = b.detail
-    mood = MOODS[mood_name] if isinstance(mood_name, str) else mood_name
+    # Copy so the pack Mood hook can overlay clips. A bare MOODS lookup
+    # reuses the singleton and never runs Mood.__init__.
+    mood = replace(MOODS[mood_name]) if isinstance(mood_name, str) else mood_name
     pose = Posture(mood)
     b.group("Base")
     _base(b, pal)

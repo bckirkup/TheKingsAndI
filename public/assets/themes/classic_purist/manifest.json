@@ -1,5 +1,9 @@
 {
   "set_id": "classic_purist",
+  "tile": {
+    "width": 256,
+    "height": 320
+  },
   "display_name": "Classic Purist",
   "tagline": "A bare board whose pieces still refuse, and who cite the move rather than the mood.",
   "voice": "Compressed notation speech in which pieces name the order or the leaving and add nothing spare.",
@@ -499,5 +503,20 @@
     "maxVisible": 2,
     "holdMs": 2600,
     "gapMs": 480
+  },
+  "clips": {
+    "fps": 8,
+    "frame_count": 4,
+    "ids": [
+      "enter",
+      "place",
+      "slide",
+      "refuse",
+      "tip",
+      "promote",
+      "desert",
+      "victory",
+      "mourn"
+    ]
   }
 }
