@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "packId": "corporate",
+  "leader": {
+    "title": "Manager",
+    "titleShort": "MGR",
+    "superior": "the Chair",
+    "institution": "the org",
+    "appointments": 3
+  },
+  "roster": {
+    "name": "team",
+    "member": "colleague",
+    "memberPlural": "colleagues",
+    "subordinateNouns": [
+      "associate",
+      "the floor",
+      "the team"
+    ],
+    "departure": "resignation",
+    "collective": "the team"
+  },
+  "roles": {
+    "Pawn": {
+      "noun": "Associate",
+      "epithets": [
+        "The Associate",
+        "the floor",
+        "the ticket queue"
+      ]
+    },
+    "Knight": {
+      "noun": "Courier",
+      "epithets": [
+        "The Courier",
+        "the handoff",
+        "the flanks"
+      ]
+    },
+    "Bishop": {
+      "noun": "Counsel",
+      "epithets": [
+        "The Counsel",
+        "the diagonals",
+        "the brief"
+      ]
+    },
+    "Rook": {
+      "noun": "Facilities Lead",
+      "epithets": [
+        "The Facilities Lead",
+        "the files",
+        "the plant"
+      ]
+    },
+    "Queen": {
+      "noun": "Director",
+      "epithets": [
+        "The Director",
+        "the org chart",
+        "the strongest seat"
+      ]
+    },
+    "King": {
+      "noun": "Chair",
+      "epithets": [
+        "The Chair",
+        "the board",
+        "the mandate"
+      ]
+    }
+  },
+  "domain": {
+    "board": "the floor",
+    "match": "the quarter",
+    "campaign": "the review cycle",
+    "career": "the roles",
+    "order": "ticket",
+    "ordersGiven": "tickets assigned",
+    "field": "the floor",
+    "enemy": "the competing org",
+    "square": "seat",
+    "file": "lane",
+    "rank": "level"
+  },
+  "events": {
+    "refusal": "declined ticket",
+    "override": "directed outcome",
+    "desertion": "resignation",
+    "quietQuit": "quiet quitting",
+    "sacrifice": "owned cost",
+    "capture": "attrition",
+    "rout": "mass exodus",
+    "dismissal": "restructure",
+    "reinstatement": "reinstatement",
+    "suspension": "suspension",
+    "retirement": "role ended",
+    "grace": "unexpected severance relief",
+    "promotion": "promotion",
+    "resignation": "resignation"
+  },
+  "verdicts": {
+    "win": "delivery",
+    "loss": "miss",
+    "draw": "stalemate",
+    "rout": "mass exodus",
+    "dismissed": "restructure",
+    "abandoned": "abandoned"
+  },
+  "stages": {
+    "judgementSeat": "the annual review",
+    "debrief": "the annual review",
+    "audit": "the record",
+    "certificate": "the completion letter",
+    "commendation": "recognition"
+  }
+}

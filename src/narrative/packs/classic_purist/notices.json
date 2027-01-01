@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "packId": "classic_purist",
+  "notices": {
+    "dismissal": {
+      "title": "Forfeiture",
+      "body": "The King ends your seat. The set continues under that hand. You watch."
+    },
+    "suspension": {
+      "title": "Suspended",
+      "body": "The seat stays forfeit. The King plays until the set will follow again."
+    },
+    "reinstatement.offer": {
+      "title": "Seat offered",
+      "body": "The King offers the seat again. Trust has recovered enough to compare the two hands."
+    },
+    "reinstatement.accepted": {
+      "title": "Seat restored",
+      "body": "You return to the seat. The set now holds both records."
+    },
+    "careerEnd": {
+      "title": "No further seat",
+      "body": "No King will open another game with you. Three seats heard the sheet. None remain."
+    },
+    "retirement": {
+      "title": "Retirement",
+      "body": "{name} has carried enough. The {role} leaves the set for good."
+    },
+    "grace": {
+      "title": "A draw offered by fortune",
+      "body": "Relief finds {name} unearned. Some of the {role}'s burden lifts. It is not your gift."
+    },
+    "freeAgentDecline": {
+      "title": "Declined invitation",
+      "body": "{name} passes. A free piece reads the same sheet the set reads."
+    },
+    "successionCoda": {
+      "title": "Forfeiture coda",
+      "body": "Forfeit. The King plays the remainder. You watch."
+    },
+    "rout": {
+      "title": "Resignation en masse",
+      "body": "The set has left. Only the King remains. The game cannot continue."
+    },
+    "quietQuit": {
+      "title": "Hollow move",
+      "body": "The order was played. The effort was not."
+    },
+    "promotionAttained": {
+      "title": "Promotion",
+      "body": "{name} became {role}. The ordered file is the cause."
+    },
+    "firstRefusal.explainer": {
+      "title": "Why an order is refused",
+      "body": "A piece judges from a limited view, not from the true score. The shortfall is sight."
+    },
+    "certificate.citation": {
+      "title": "Certificate",
+      "body": "Career {careerId} closed under seed {seed}. The sheet can be replayed."
+    },
+    "audit.empty": {
+      "title": "Quiet sheet",
+      "body": "Nothing worth recording happened this game. That is itself a finding."
+    }
+  }
+}

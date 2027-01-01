@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "packId": "classic_staunton",
+  "leader": {
+    "title": "Player",
+    "titleShort": "PLR",
+    "superior": "Lord Blacksquare",
+    "institution": "the club",
+    "appointments": 3
+  },
+  "roster": {
+    "name": "club",
+    "member": "member",
+    "memberPlural": "members",
+    "subordinateNouns": [
+      "under-footman",
+      "the table",
+      "the club"
+    ],
+    "departure": "leaving the table",
+    "collective": "the club"
+  },
+  "roles": {
+    "Pawn": {
+      "noun": "Under-Footman",
+      "epithets": [
+        "The Under-Footman",
+        "the lower table",
+        "the chips"
+      ]
+    },
+    "Knight": {
+      "noun": "Gussie Finch-Hatton",
+      "epithets": [
+        "Gussie Finch-Hatton",
+        "the side table",
+        "the flanks"
+      ]
+    },
+    "Bishop": {
+      "noun": "Very Reverend Drift",
+      "epithets": [
+        "The Very Reverend Drift",
+        "the diagonals",
+        "the cloth"
+      ]
+    },
+    "Rook": {
+      "noun": "Brigadier Wall",
+      "epithets": [
+        "Brigadier Wall",
+        "the files",
+        "the far table"
+      ]
+    },
+    "Queen": {
+      "noun": "Aunt Honoria",
+      "epithets": [
+        "Aunt Honoria",
+        "the club",
+        "the strongest chair"
+      ]
+    },
+    "King": {
+      "noun": "Lord Blacksquare",
+      "epithets": [
+        "Lord Blacksquare",
+        "the chair",
+        "the club book"
+      ]
+    }
+  },
+  "domain": {
+    "board": "the club table",
+    "match": "the evening",
+    "campaign": "the season",
+    "career": "the seasons",
+    "order": "call",
+    "ordersGiven": "calls made",
+    "field": "the club table",
+    "enemy": "the opposing table",
+    "square": "square",
+    "file": "file",
+    "rank": "rank"
+  },
+  "events": {
+    "refusal": "declined call",
+    "override": "forced move",
+    "desertion": "leaving the table",
+    "quietQuit": "hollow play",
+    "sacrifice": "sacrifice",
+    "capture": "capture",
+    "rout": "empty table",
+    "dismissal": "asked to leave the seat",
+    "reinstatement": "readmission",
+    "suspension": "suspension",
+    "retirement": "retirement from the club",
+    "grace": "unlooked-for fortune",
+    "promotion": "raising of standing",
+    "resignation": "resignation"
+  },
+  "verdicts": {
+    "win": "win",
+    "loss": "loss",
+    "draw": "draw",
+    "rout": "empty table",
+    "dismissed": "asked to leave the seat",
+    "abandoned": "abandoned"
+  },
+  "stages": {
+    "judgementSeat": "the club book",
+    "debrief": "the club book",
+    "audit": "the evening record",
+    "certificate": "the certificate",
+    "commendation": "mention"
+  }
+}

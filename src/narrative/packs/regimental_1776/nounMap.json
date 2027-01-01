@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "packId": "regimental_1776",
+  "leader": {
+    "title": "Commander",
+    "titleShort": "CDR",
+    "superior": "Colonel Brass",
+    "institution": "the regiment",
+    "appointments": 3
+  },
+  "roster": {
+    "name": "company",
+    "member": "soldier",
+    "memberPlural": "soldiers",
+    "subordinateNouns": [
+      "private",
+      "the line",
+      "the company"
+    ],
+    "departure": "desertion",
+    "collective": "the company"
+  },
+  "roles": {
+    "Pawn": {
+      "noun": "Private Still",
+      "epithets": [
+        "Private Still",
+        "the line",
+        "the front"
+      ]
+    },
+    "Knight": {
+      "noun": "Cornet Quick",
+      "epithets": [
+        "Cornet Quick",
+        "the ride",
+        "the flanks"
+      ]
+    },
+    "Bishop": {
+      "noun": "Chaplain Smite",
+      "epithets": [
+        "Chaplain Smite",
+        "the diagonals",
+        "the cloth"
+      ]
+    },
+    "Rook": {
+      "noun": "Sergeant Flint",
+      "epithets": [
+        "Sergeant Flint",
+        "the files",
+        "the battery"
+      ]
+    },
+    "Queen": {
+      "noun": "Major Mercy",
+      "epithets": [
+        "Major Mercy",
+        "the field",
+        "the strongest arm"
+      ]
+    },
+    "King": {
+      "noun": "Colonel Brass",
+      "epithets": [
+        "Colonel Brass",
+        "the post",
+        "the colors"
+      ]
+    }
+  },
+  "domain": {
+    "board": "the field",
+    "match": "the action",
+    "campaign": "the campaign",
+    "career": "the career",
+    "order": "order",
+    "ordersGiven": "orders given",
+    "field": "the field",
+    "enemy": "the enemy",
+    "square": "square",
+    "file": "file",
+    "rank": "rank"
+  },
+  "events": {
+    "refusal": "refusal",
+    "override": "override",
+    "desertion": "desertion",
+    "quietQuit": "quiet quitting",
+    "sacrifice": "sacrifice",
+    "capture": "capture",
+    "rout": "rout",
+    "dismissal": "dismissal",
+    "reinstatement": "reinstatement",
+    "suspension": "suspension",
+    "retirement": "retirement",
+    "grace": "grace",
+    "promotion": "promotion",
+    "resignation": "resignation"
+  },
+  "verdicts": {
+    "win": "victory",
+    "loss": "defeat",
+    "draw": "stalemate",
+    "rout": "rout",
+    "dismissed": "dismissal",
+    "abandoned": "abandoned"
+  },
+  "stages": {
+    "judgementSeat": "the Judgement Seat",
+    "debrief": "the debrief",
+    "audit": "the audit",
+    "certificate": "the certificate",
+    "commendation": "commendation"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "packId": "regimental_1776",
+  "notices": {
+    "dismissal": {
+      "title": "Relieved",
+      "body": "Colonel Brass relieves you of the command. The company keeps the field under the colors; you remain to watch."
+    },
+    "suspension": {
+      "title": "Suspended",
+      "body": "You remain relieved after dismissal. Colonel Brass holds the line until the company will follow you again."
+    },
+    "reinstatement.offer": {
+      "title": "Command offered again",
+      "body": "Colonel Brass offers the command again. Trust has recovered enough to set your orders beside the colonel's."
+    },
+    "reinstatement.accepted": {
+      "title": "Restored to command",
+      "body": "You return to command. The company now holds both records. Use the comparison."
+    },
+    "careerEnd": {
+      "title": "Career over",
+      "body": "No colonel will open another action with you. Three commands heard the roll, and none will seat you again."
+    },
+    "retirement": {
+      "title": "Retirement",
+      "body": "{name} has carried the line as far as it will go. The {role} leaves the regiment for good."
+    },
+    "grace": {
+      "title": "Grace",
+      "body": "Relief finds {name} unearned. Some of the {role}'s burden lifts. It is not your gift, and not to your credit."
+    },
+    "freeAgentDecline": {
+      "title": "Declined",
+      "body": "{name} will not enlist under you. A free soldier reads the same roll the company reads."
+    },
+    "successionCoda": {
+      "title": "Succession coda",
+      "body": "Relieved. Colonel Brass commands the remainder. You watch, and you do not order."
+    },
+    "rout": {
+      "title": "Rout",
+      "body": "The company has broken. Only Colonel Brass remains. The action cannot continue as fought."
+    },
+    "quietQuit": {
+      "title": "Quiet compliance",
+      "body": "The order went through. The heart did not. The soldier complied and withheld the rest."
+    },
+    "promotionAttained": {
+      "title": "Promotion",
+      "body": "{name} was raised to {role}. The march down that file is the cause."
+    },
+    "firstRefusal.explainer": {
+      "title": "Why an order is refused",
+      "body": "Soldiers judge from a limited view, not from the true score. The shortfall is sight, not desertion of the cause."
+    },
+    "certificate.citation": {
+      "title": "Certificate",
+      "body": "This certifies that career {careerId} closed under seed {seed}, with a roll that can be replayed. The field remembers the orders."
+    },
+    "audit.empty": {
+      "title": "Quiet roll",
+      "body": "Nothing worth entering happened this action. That quiet is itself a finding."
+    }
+  }
+}

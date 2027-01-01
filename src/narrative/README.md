@@ -2,7 +2,10 @@
 
 Authored, deterministic text (ADR 0004). No runtime LLM.
 
-## The pack corpus (`packs/military/`)
+## The pack corpus (`packs/<worldId>/`)
+
+Shipped worlds: `military`, `medieval`, `corporate`, `classic_purist`,
+`regimental_1776`, `classic_staunton`.
 
 ADR 0023 pack-as-data: every authored string the game needs lives in the
 active pack as role-abstract JSON. Situation keys name relationships and
@@ -26,8 +29,8 @@ pnpm dialogue:check     # fail CI-style if generated file is stale
 pnpm trait-leakage:check # scan every pack JSON for banned disposition phrasing
 ```
 
-Edit stems in `packs/military/dialogue.json`, run distill. `dialogueTree.ts`
-expands the pack at module load — the JSON is the single source of truth.
+Edit stems in `packs/<worldId>/dialogue.json`, run distill. `dialogueTree.ts`
+expands the active pack at load — the JSON is the single source of truth.
 Review is human; the script only expands roles, it does not invent lines.
 
 ## Situation keys (ADR 0023)

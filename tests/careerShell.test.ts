@@ -49,16 +49,18 @@ describe('career shell world latch', () => {
     stubStorage();
     expect(pickerWorldIds()).toEqual(shippedPackWorldIds());
     expect(pickerWorldIds()).toContain('military');
-    expect(pickerWorldIds()).not.toContain('medieval');
+    expect(pickerWorldIds()).toContain('medieval');
+    expect(pickerWorldIds()).toContain('corporate');
+    expect(pickerWorldIds()).toContain('classic_purist');
+    expect(pickerWorldIds()).toContain('regimental_1776');
+    expect(pickerWorldIds()).toContain('classic_staunton');
   });
 
-  it('loads the saved world pack and fails loudly when that pack is unshipped', () => {
+  it('loads the saved world pack', () => {
     stubStorage({ [WORLD_PREFERENCE_KEY]: 'military' });
     expect(loadCareerPack().worldId).toBe('military');
     stubStorage({ [WORLD_PREFERENCE_KEY]: 'medieval' });
-    expect(() => loadCareerPack()).toThrow(
-      /Narrative pack is not shipped for world "medieval"/,
-    );
+    expect(loadCareerPack().worldId).toBe('medieval');
   });
 
   it('speaks the active pack for an existing cue kind', () => {

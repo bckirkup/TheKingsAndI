@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "packId": "classic_staunton",
+  "terminals": {
+    "ongoing": {
+      "default": {
+        "headline": "The season continues.",
+        "paragraphs": ["The calls still have a club behind them — for now."]
+      },
+      "acts": {
+        "1": {
+          "headline": "The first season continues.",
+          "paragraphs": ["The club book is still open. Every evening is evidence the next chair will read."]
+        },
+        "2": {
+          "headline": "The second season continues.",
+          "paragraphs": ["The club has heard of you. The rest of the season decides what the table concludes."]
+        },
+        "3": {
+          "headline": "The final season continues.",
+          "paragraphs": ["There is no fourth chair. Whatever this evening becomes is the ending."]
+        }
+      }
+    },
+    "checkmate": {
+      "default": {
+        "headline": "The evening was lost. The club still sat.",
+        "paragraphs": ["The club played the calls. The chairs chosen would not hold. The members are spent, not departed: they kept the table into a loss."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Lost in the first season.",
+          "paragraphs": ["They kept the table into a losing chair and stayed to the end. The failure was the position."]
+        },
+        "2": {
+          "headline": "Lost in the second season.",
+          "paragraphs": ["A club that knew the book sat anyway, and lost. That courtesy is a debt."]
+        },
+        "3": {
+          "headline": "Lost at the last season.",
+          "paragraphs": ["Lord Blacksquare watched the club keep the table into checkmate. The career closes in an ordered loss."]
+        }
+      }
+    },
+    "dismissal": {
+      "default": {
+        "headline": "Asked to leave the seat.",
+        "paragraphs": ["The club still wants the win. It no longer wants it under this hand. Lord Blacksquare takes the table. The book will show whether the club played better once the chair changed."]
+      },
+      "readings": {
+        "lost_room": {
+          "headline": "You lost the club's regard.",
+          "paragraphs": ["Under Lord Blacksquare, a shallower player with an unspent chair, the club played better than it did under you. The calls were worse and the evening was better."]
+        },
+        "broke_roster": {
+          "headline": "You emptied the club.",
+          "paragraphs": ["Lord Blacksquare took the table and failed too. You left a club no chair could keep. The vacant seats are the book."]
+        }
+      },
+      "acts": {
+        "1": {
+          "headline": "Asked to leave in the first season.",
+          "paragraphs": ["Two chairs remain. What this club enters of you will be waiting at the next table."]
+        },
+        "2": {
+          "headline": "Asked to leave in the second season.",
+          "paragraphs": ["One chair remains. The next club will arrive already knowing how this evening ended."]
+        },
+        "3": {
+          "headline": "Asked to leave at the last season.",
+          "paragraphs": ["No chair will open an evening with you again. The club chose Lord Blacksquare over the hand."]
+        }
+      }
+    },
+    "rout": {
+      "default": {
+        "headline": "The table emptied.",
+        "paragraphs": ["Members left until only Lord Blacksquare remained. The club abandoned the evening."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Emptied in the first season.",
+          "paragraphs": ["They did not wait. The empty chairs were the book."]
+        },
+        "2": {
+          "headline": "Emptied in the second season.",
+          "paragraphs": ["A club that knew the book left. The cascade is the accumulated evening, priced."]
+        },
+        "3": {
+          "headline": "Emptied at the last season.",
+          "paragraphs": ["The final club left the table. No chair remains to seat you, and no member remains to follow."]
+        }
+      }
+    },
+    "victory": {
+      "default": {
+        "headline": "The evening was won.",
+        "paragraphs": ["The club's play outran your own ceiling. The members kept the table well enough that the board itself carried the season."]
+      },
+      "acts": {
+        "1": {
+          "headline": "Won in the first season.",
+          "paragraphs": ["A new club outplayed the hand that called it. The next chair will hold you to it."]
+        },
+        "2": {
+          "headline": "Won in the second season.",
+          "paragraphs": ["Twice the club has outrun the calls. The pattern is becoming a reputation the last table will already know."]
+        },
+        "3": {
+          "headline": "Won at the last season.",
+          "paragraphs": ["The career closes with a club that became more than the hand that kept it."]
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ import {
   dialogueLinesFor,
   type SituationKey,
 } from './dialogueTree';
-import { DEFAULT_WORLD_ID } from './packLoader';
+import { DEFAULT_WORLD_ID, shippedPackWorldIds } from './packLoader';
 import type { PieceRole } from '../psychology';
 
 /**
@@ -28,10 +28,10 @@ export interface CoverageReport {
   readonly issues: readonly string[];
 }
 
-/** Every reachable situation key has enough non-empty leaves (6.3). */
-export function validateNarrationCoverage(
-  worldId: string = DEFAULT_WORLD_ID,
-): CoverageReport {
+function coverageIssuesFor(worldId: string): {
+  readonly keys: readonly SituationKey[];
+  readonly issues: readonly string[];
+} {
   const issues: string[] = [];
   const keys = allSituationKeys(worldId);
   const linesByKey =
@@ -40,15 +40,35 @@ export function validateNarrationCoverage(
     const lines = linesByKey[key];
     if (lines === undefined || lines.length < MINIMUM_VARIANTS_PER_SITUATION) {
       issues.push(
-        `${key}: ${lines?.length ?? 0} variants (< ${MINIMUM_VARIANTS_PER_SITUATION})`,
+        `${worldId} ${key}: ${lines?.length ?? 0} variants (< ${MINIMUM_VARIANTS_PER_SITUATION})`,
       );
       continue;
     }
     if (lines.some((line) => line.trim().length === 0)) {
-      issues.push(`${key}: has an empty leaf`);
+      issues.push(`${worldId} ${key}: has an empty leaf`);
     }
   }
-  return { ok: issues.length === 0, situationCount: keys.length, issues };
+  return { keys, issues };
+}
+
+/** Every reachable situation key has enough non-empty leaves (6.3). */
+export function validateNarrationCoverage(worldId?: string): CoverageReport {
+  if (worldId !== undefined) {
+    const report = coverageIssuesFor(worldId);
+    return {
+      ok: report.issues.length === 0,
+      situationCount: report.keys.length,
+      issues: report.issues,
+    };
+  }
+  const issues: string[] = [];
+  let situationCount = 0;
+  for (const shipped of shippedPackWorldIds()) {
+    const report = coverageIssuesFor(shipped);
+    situationCount = report.keys.length;
+    issues.push(...report.issues);
+  }
+  return { ok: issues.length === 0, situationCount, issues };
 }
 
 /** All situation keys the game can voice; the bound coverage is checked against. */
