@@ -1,5 +1,9 @@
 {
   "set_id": "corporate",
+  "tile": {
+    "width": 256,
+    "height": 320
+  },
   "display_name": "Corporate",
   "tagline": "An org that files every order, every capture, and every resignation in careful language.",
   "voice": "Polished office speech that names the order or the leaving and never raises its voice to do it.",

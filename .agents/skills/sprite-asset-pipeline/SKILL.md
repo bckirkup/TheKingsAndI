@@ -38,12 +38,13 @@ locked camera and lighting rig in `tools/blender/rig.py`.
 - `--preview` — write the processed pack under `assets-src/<world>-preview/`
   instead of `public/assets/packs/<world>/`.
 - `--out <dir>` — write the processed pack to an explicit directory.
-- `--size <WxH>` — tile box (default 128x160, pieces are taller than wide).
+- `--size <WxH>` — tile box (default 256x320, pieces are taller than wide).
 - `--skip-cutout` — required for Blender frames, which already have alpha.
 
 ## Toolchain
 
-- Blender 5.3: `pnpm assets:render -- --world <world> --stage e1|e2`
+- Blender 5.3 prototype (frozen): `pnpm assets:render -- --world <world> --stage e1|e2`
+- Study pack renderer: `blender -b --python tools/blender-study/render_pack.py -- --set <set>`
 - ImageMagick 7 `magick` on PATH. On Windows, do not use `convert.exe`.
 - rembg is only needed for opaque source images.
 

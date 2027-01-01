@@ -1,5 +1,9 @@
 {
   "set_id": "regimental_1776",
+  "tile": {
+    "width": 256,
+    "height": 320
+  },
   "display_name": "Regimental 1776",
   "tagline": "Hessian and Continental camp talk, where every order is argued and every leaving is counted.",
   "voice": "Dry mustard camp talk, in which the pieces argue an order, a capture, or a leaving, and never joke without naming which.",
