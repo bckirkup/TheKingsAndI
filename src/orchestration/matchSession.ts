@@ -140,11 +140,17 @@ export interface DialogueCue {
     | 'compliant'
     | 'heroic'
     | 'rout'
-    | 'dismissal';
+    | 'dismissal'
+    | 'capture'
+    | 'promotion'
+    | 'victory'
+    | 'defeat'
+    | 'mourning';
   readonly pieceId: string;
   readonly san: string;
   readonly verdict?: MoveResponseVerdict;
   readonly grievance?: 'after_override' | 'after_casualty' | 'despair';
+  readonly captureBeat?: 'taken' | 'struck';
 }
 
 export interface MatchSessionSnapshot {
@@ -1039,6 +1045,23 @@ export class MatchSession {
     this.events.push(...hope.events);
     this.roster = syncRoster(this.board, this.roster, this.playerSide);
     this.ply += 1;
+    if (applied.promotion !== undefined) {
+      this.dialogueCue = {
+        eventKind: 'promotion',
+        pieceId: applied.moverId,
+        san,
+      };
+    } else if (applied.capture !== undefined) {
+      this.dialogueCue = {
+        eventKind: 'capture',
+        pieceId: applied.moverId,
+        san,
+        captureBeat: 'struck',
+      };
+    }
+    if (this.board.isGameOver()) {
+      this.speakMatchClose(san);
+    }
     return true;
   }
 
@@ -1177,6 +1200,21 @@ export class MatchSession {
         san,
         verdict: outcome.verdict,
       };
+    } else if (applied.promotion !== undefined) {
+      this.dialogueCue = {
+        eventKind: 'promotion',
+        pieceId: actor.id,
+        san,
+        verdict: outcome.verdict,
+      };
+    } else if (applied.capture !== undefined) {
+      this.dialogueCue = {
+        eventKind: 'capture',
+        pieceId: actor.id,
+        san,
+        verdict: outcome.verdict,
+        captureBeat: 'struck',
+      };
     } else {
       this.dialogueCue = {
         eventKind: 'compliant',
@@ -1188,6 +1226,7 @@ export class MatchSession {
 
     if (this.board.isGameOver()) {
       this.phase = 'game_over';
+      this.speakMatchClose(san);
     } else if (this.phase === 'thinking') {
       this.phase = 'playing';
     }
@@ -1424,12 +1463,104 @@ export class MatchSession {
       }
     }
     this.roster = syncRoster(this.board, this.roster, this.playerSide);
+    const lostFriendly = [...beforeFriendly].find(
+      (id) => !afterFriendly.has(id),
+    );
+    const enemySan = this.lastSan();
     if (result.enemyRout) {
       this.phase = 'game_over';
+      this.speakMatchClose(enemySan);
       return;
     }
     if (this.board.isGameOver()) {
       this.phase = 'game_over';
+      this.speakMatchClose(enemySan);
+      return;
+    }
+    if (lostFriendly !== undefined) {
+      this.dialogueCue = {
+        eventKind: 'capture',
+        pieceId: lostFriendly,
+        san: enemySan,
+        captureBeat: 'taken',
+      };
+      this.speakFallenMourning(lostFriendly, enemySan);
+      return;
+    }
+    this.speakProjectedGrief(enemySan);
+  }
+
+  /**
+   * A fallen soldier is mourned. Walking off is desertion, which already has
+   * its own cue and must not be recast as mourning.
+   */
+  private speakFallenMourning(fallenId: string, san: string): void {
+    const mournerId = this.speakerId();
+    this.events.push({
+      t: 'GRIEF_MOURNING',
+      ply: Math.max(1, this.ply - 1),
+      pieceId: mournerId,
+      mournedId: fallenId,
+      cause: 'captured',
+      weekOrMatch: 0,
+    });
+    this.dialogueCue = {
+      eventKind: 'mourning',
+      pieceId: mournerId,
+      san,
+    };
+  }
+
+  private speakProjectedGrief(san: string): void {
+    const grief = [...this.events]
+      .reverse()
+      .find(
+        (event): event is Extract<MatchEvent, { t: 'GRIEF_MOURNING' }> =>
+          event.t === 'GRIEF_MOURNING' &&
+          event.cause === 'captured' &&
+          event.ply >= this.ply - 2 &&
+          this.roster.some((piece) => piece.id === event.pieceId),
+      );
+    if (grief === undefined) return;
+    this.dialogueCue = {
+      eventKind: 'mourning',
+      pieceId: grief.pieceId,
+      san,
+    };
+  }
+
+  private lastSan(): string {
+    for (let i = this.events.length - 1; i >= 0; i -= 1) {
+      const event = this.events[i];
+      if (event !== undefined && event.t === 'MOVE') return event.san;
+    }
+    return '—';
+  }
+
+  private speakerId(): string {
+    return (
+      this.roster.find((piece) => piece.role === 'King')?.id ??
+      this.roster[0]?.id ??
+      'w:K:e1'
+    );
+  }
+
+  private speakMatchClose(san: string): void {
+    const score = this.winScore();
+    if (score >= 100) {
+      this.dialogueCue = {
+        eventKind: 'victory',
+        pieceId: this.speakerId(),
+        san,
+      };
+      return;
+    }
+    if (score <= 0) {
+      this.dialogueCue = {
+        eventKind: 'defeat',
+        pieceId: this.speakerId(),
+        san,
+      };
     }
   }
 }

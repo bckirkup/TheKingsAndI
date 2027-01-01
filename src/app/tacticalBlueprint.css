@@ -519,6 +519,44 @@
   font-size: var(--font-size-caption);
 }
 
+.world-chrome {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-caption);
+  letter-spacing: 0.04em;
+}
+
+.campaign-hub__world {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+  max-width: 16rem;
+}
+
+.campaign-hub__world select,
+.campaign-hub__length select {
+  font: inherit;
+  font-family: var(--font-mono);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--grid-line);
+  padding: 0.45rem 0.6rem;
+}
+
+.campaign-hub__notice,
+.campaign-hub__workshop {
+  margin: 1.25rem 0 0;
+  max-width: 28rem;
+}
+
+.campaign-hub__workshop summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
 .campaign-hub__length {
   display: flex;
   flex-direction: column;

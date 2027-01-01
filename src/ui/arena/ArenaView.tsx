@@ -75,6 +75,7 @@ export interface ArenaViewProps {
   readonly roster: readonly ObservationPiece[];
   readonly names: ReadonlyMap<string, string>;
   readonly themeId: ThemeSetId;
+  readonly themeChoices?: readonly ThemeSetId[];
   readonly manifest: ThemeManifest | null;
   readonly onTheme: (id: ThemeSetId) => void;
   readonly orders: readonly OrderOption[];
@@ -520,7 +521,7 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
                 if (id !== undefined) props.onTheme(id);
               }}
             >
-              {THEME_SET_IDS.map((id) => (
+              {(props.themeChoices ?? THEME_SET_IDS).map((id) => (
                 <option key={id} value={id}>
                   {themeDisplayName(id)}
                 </option>

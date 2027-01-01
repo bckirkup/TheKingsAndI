@@ -14,6 +14,8 @@ import type { PresentationPiece } from '../ui/themeSlice/contract';
 import type { ObservationPiece } from '../orchestration/observation';
 import { ENGINE_CONFIG } from '../psychology/config';
 import { calculateEngineSearchDepth } from '../psychology/depth';
+import { loadNarrativePack } from '../narrative/packLoader';
+import { renderNotice } from '../narrative/notices';
 import type { ArenaPrompt, OrderOption, Tone } from '../ui/arena/model';
 import {
   judgementGapWord,
@@ -92,6 +94,7 @@ export function arenaDecision(
   nameOf: (id: string, role: string) => string,
   line: string | null,
   act: ArenaActions,
+  worldId?: string,
 ): ArenaPrompt | null {
   const pending = s.pending;
   if (pending !== null) {
@@ -103,12 +106,15 @@ export function arenaDecision(
       quote: line,
     };
     if (pending.verdict === 'DESERTION_MUTINY') {
+      const pack = worldId === undefined ? null : loadNarrativePack(worldId);
       return {
         ...common,
         tone: 'bad',
-        kicker: 'Desertion',
+        kicker: pack?.nounMap.roster.departure ?? 'Desertion',
         title: `${who} is leaving`,
-        body: `${who} walks off the board rather than play ${pending.san}. The others will weigh what this means for them.`,
+        body:
+          line ??
+          `${who} walks off the board rather than play ${pending.san}. The others will weigh what this means for them.`,
         actions: [
           {
             id: 'ack',
@@ -123,12 +129,19 @@ export function arenaDecision(
       pending.actor.E_i,
       pending.actor.engagementFactor,
     );
+    const refusalNotice =
+      worldId === undefined
+        ? null
+        : renderNotice('firstRefusal.explainer', {}, worldId);
     return {
       ...common,
       tone: 'warn',
-      kicker: 'Order refused',
+      kicker: refusalNotice?.title ?? 'Order refused',
       title: `${who} refuses ${pending.san}`,
-      body: 'You can choose another order freely, or insist and pay for it in trust.',
+      body:
+        line ??
+        refusalNotice?.body ??
+        'You can choose another order freely, or insist and pay for it in trust.',
       facts: [
         {
           label: 'Objection',
@@ -165,13 +178,19 @@ export function arenaDecision(
     };
   }
   if (s.phase === 'succession_spectate') {
+    const succession =
+      worldId === undefined
+        ? null
+        : renderNotice('successionCoda', {}, worldId);
     return {
       ...BASE,
       id: 'succession',
       tone: 'bad',
-      kicker: 'Dismissed',
-      title: 'The King takes command',
-      body: 'You have lost the army. Watch the rest of the match from the sidelines.',
+      kicker: succession?.title ?? 'Dismissed',
+      title: succession?.title ?? 'The King takes command',
+      body:
+        succession?.body ??
+        'You have lost the army. Watch the rest of the match from the sidelines.',
       quote: s.dialogueCue?.eventKind === 'dismissal' ? line : null,
       actions: [
         { id: 'step', label: 'Next move', kind: 'primary', run: act.step },
@@ -185,13 +204,23 @@ export function arenaDecision(
     };
   }
   if (s.phase === 'game_over' || s.phase === 'rout') {
+    const ending =
+      worldId === undefined
+        ? null
+        : s.phase === 'rout'
+          ? renderNotice('rout', {}, worldId)
+          : s.dismissed
+            ? renderNotice('dismissal', {}, worldId)
+            : null;
     return {
       ...BASE,
       id: 'over',
       tone: s.winScore > 50 && !s.dismissed ? 'good' : 'neutral',
-      kicker: 'Match over',
-      title: outcomeTitle(s),
-      body: 'The field is quiet. Review the record in the chat windows.',
+      kicker: ending?.title ?? 'Match over',
+      title: ending?.title ?? outcomeTitle(s),
+      body:
+        ending?.body ??
+        'The field is quiet. Review the record in the chat windows.',
       actions:
         act.exit === undefined
           ? []
@@ -214,18 +243,25 @@ export function arenaNotice(
   nameOf: (id: string, role: string) => string,
   line: string | null,
   inCheck: boolean,
+  worldId?: string,
+  opener?: string,
 ): ArenaPrompt | null {
   const cue = s.dialogueCue;
   if (cue?.eventKind === 'quiet_quit') {
     const seen = roster.find((r) => r.id === cue.pieceId);
     const who = nameOf(cue.pieceId, seen?.role ?? 'A piece');
+    const quiet =
+      worldId === undefined ? null : renderNotice('quietQuit', {}, worldId);
     return {
       ...BASE,
       id: `quiet-${String(s.ply)}-${cue.san}`,
       tone: 'warn',
-      kicker: 'Quiet compliance',
-      title: `${who} obeyed without heart`,
-      body: `${cue.san} was played, but effort was held back.`,
+      kicker: quiet?.title ?? 'Quiet compliance',
+      title: quiet?.title ?? `${who} obeyed without heart`,
+      body:
+        line ??
+        quiet?.body ??
+        `${cue.san} was played, but effort was held back.`,
       quote: line,
       pieceId: cue.pieceId,
       facts: seen === undefined ? [] : [{ label: 'Trust', value: seen.trust }],
@@ -252,7 +288,9 @@ export function arenaNotice(
       tone: 'neutral',
       kicker: 'Take command',
       title: 'Give your first order',
-      body: 'Select one of your pieces, then a lit square. They may refuse.',
+      body:
+        opener ??
+        'Select one of your pieces, then a lit square. They may refuse.',
       actions: [],
       optional: true,
     };
@@ -286,14 +324,28 @@ export function cueFollowsMove(kind: DialogueCue['eventKind']): boolean {
     kind === 'compliant' ||
     kind === 'heroic' ||
     kind === 'quiet_quit' ||
-    kind === 'override'
+    kind === 'override' ||
+    kind === 'capture' ||
+    kind === 'promotion'
   );
 }
 
 export function cueTone(kind: DialogueCue['eventKind']): Tone {
   if (kind === 'compliant') return 'neutral';
-  if (kind === 'heroic') return 'good';
+  if (kind === 'heroic' || kind === 'promotion' || kind === 'victory') {
+    return 'good';
+  }
+  if (kind === 'capture') return 'warn';
   return kind === 'refusal' || kind === 'quiet_quit' ? 'warn' : 'bad';
+}
+
+/** Ordinary compliance leaves quips as flavor; distinctive pack lines win. */
+export function cueWinsOverQuips(cue: DialogueCue | null | undefined): boolean {
+  if (cue === null || cue === undefined) return false;
+  if (cue.eventKind === 'compliant') {
+    return cue.verdict === 'FATALISTIC_COMPLIANCE';
+  }
+  return true;
 }
 
 /** A refusal is logged only once answered, so show it on the piece now. */

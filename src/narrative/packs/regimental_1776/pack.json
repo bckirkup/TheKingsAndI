@@ -1,0 +1,15 @@
+{
+  "packId": "regimental_1776",
+  "version": 2,
+  "extends": "tactical-blueprint",
+  "description": "Regimental 1776 voice pack. Role names stay Colonel Brass, Major Mercy, Sergeant Flint, Chaplain Smite, Cornet Quick, Private Still. White is Continental; black is Hessian. Situation keys stay role-abstract; the pack re-skins nouns and lines only.",
+  "files": {
+    "nouns": "nounMap.json",
+    "names": "names.json",
+    "dialogue": "dialogue.json",
+    "intros": "intros.json",
+    "epilogues": "epilogues.json",
+    "notices": "notices.json",
+    "commendations": "commendations.json"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "packId": "classic_purist",
+  "version": 2,
+  "extends": "tactical-blueprint",
+  "description": "Classic Purist voice pack. Role nouns stay the chess names: King, Queen, Rook, Bishop, Knight, Pawn. Situation keys stay role-abstract; the pack re-skins nouns and lines only.",
+  "files": {
+    "nouns": "nounMap.json",
+    "names": "names.json",
+    "dialogue": "dialogue.json",
+    "intros": "intros.json",
+    "epilogues": "epilogues.json",
+    "notices": "notices.json",
+    "commendations": "commendations.json"
+  }
+}

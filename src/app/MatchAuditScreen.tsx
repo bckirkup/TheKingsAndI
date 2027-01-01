@@ -1,5 +1,11 @@
 import { canonicalJson } from '../core/canonicalJson';
-import { matchAuditProse, type NarratedOutcome } from '../narrative';
+import {
+  matchAuditProse,
+  renderNotice,
+  type NarratedOutcome,
+} from '../narrative';
+import { loadCareerPack } from './worldPreference';
+import { WorldChrome } from './WorldChromeBanner';
 import type { MatchRecord, MatchResult } from '../persistence';
 import type { PieceRole } from '../psychology';
 
@@ -21,11 +27,23 @@ export function MatchAuditScreen({
   match,
   onContinue,
 }: MatchAuditScreenProps): JSX.Element {
+  let pack;
+  try {
+    pack = loadCareerPack();
+  } catch (cause) {
+    return (
+      <section className="match-audit-screen" role="alert">
+        <h1>World pack unavailable</h1>
+        <p>{cause instanceof Error ? cause.message : 'World pack failed.'}</p>
+      </section>
+    );
+  }
   const gap = match.audit.boardQuality - match.audit.executionFidelity * 100;
 
   const roleOf: Record<string, PieceRole> = {};
   for (const piece of match.rosterSnapshot) roleOf[piece.id] = piece.role;
   const prose = matchAuditProse({
+    worldId: pack.worldId,
     result: OUTCOME_BY_RESULT[match.result],
     boardQuality: match.audit.boardQuality,
     executionFidelity: match.audit.executionFidelity,
@@ -40,7 +58,14 @@ export function MatchAuditScreen({
   return (
     <section className="match-audit-screen">
       <h1>Match {match.matchIndex} audit</h1>
+      <WorldChrome pack={pack} />
       <p className="match-audit-screen__result">Result: {match.result}</p>
+      {prose.findings.length === 0 ? (
+        <p>
+          {renderNotice('audit.empty', {}, pack.worldId).title}.{' '}
+          {renderNotice('audit.empty', {}, pack.worldId).body}
+        </p>
+      ) : null}
 
       <div className="narration-audit">
         <h2 className="narration-audit__headline">{prose.headline}</h2>

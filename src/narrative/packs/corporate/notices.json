@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "packId": "corporate",
+  "notices": {
+    "dismissal": {
+      "title": "Restructure",
+      "body": "The board is reassigning the role. The team will continue under the Chair. You will remain, without the tickets."
+    },
+    "suspension": {
+      "title": "Suspended",
+      "body": "You remain off the role after the restructure. The Chair holds the floor until the team's confidence recovers."
+    },
+    "reinstatement.offer": {
+      "title": "Role offered again",
+      "body": "The Chair is prepared to restore the role. Confidence has recovered enough to compare the two directions."
+    },
+    "reinstatement.accepted": {
+      "title": "Role restored",
+      "body": "You return to the role. The team now has both records. Please use the comparison."
+    },
+    "careerEnd": {
+      "title": "No further role",
+      "body": "No Chair will open another quarter with you. Three roles heard the record, and none will seat you again."
+    },
+    "retirement": {
+      "title": "Role ended",
+      "body": "{name} has carried the quarter as far as the role allows. The {role} leaves the org chart for good."
+    },
+    "grace": {
+      "title": "Unexpected severance relief",
+      "body": "Relief finds {name} unearned. Some of the {role}'s load lifts. It was not conferred by you, and it is not to your credit."
+    },
+    "freeAgentDecline": {
+      "title": "Offer declined",
+      "body": "{name} will not join. A free colleague reads the same record the team reads."
+    },
+    "successionCoda": {
+      "title": "Restructure coda",
+      "body": "Reassigned. The Chair directs the remainder. You observe, without the tickets."
+    },
+    "rout": {
+      "title": "Mass exodus",
+      "body": "The team has resigned in waves. Only the Chair remains. The quarter cannot continue as staffed."
+    },
+    "quietQuit": {
+      "title": "Quiet quitting",
+      "body": "The ticket closed. The engagement did not. The colleague complied and withheld the rest."
+    },
+    "promotionAttained": {
+      "title": "Promotion",
+      "body": "{name} was promoted to {role}. The directed path down that lane is the cause."
+    },
+    "firstRefusal.explainer": {
+      "title": "Why a ticket is declined",
+      "body": "Colleagues judge from a limited view, not from the true score. The shortfall is sight, not disloyalty."
+    },
+    "certificate.citation": {
+      "title": "Completion letter",
+      "body": "This confirms that career {careerId} closed under seed {seed}, with a record that can be replayed. The annual review remembers the tickets."
+    },
+    "audit.empty": {
+      "title": "Quiet record",
+      "body": "Nothing worth filing happened this quarter. That quiet is itself a finding."
+    }
+  }
+}

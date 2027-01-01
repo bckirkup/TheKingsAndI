@@ -22,6 +22,7 @@ import {
 import { TableMockScreen } from './TableMockScreen';
 import { ThemeProvider } from './ThemeProvider';
 import { ThemeSliceScreen } from './ThemeSliceScreen';
+import { loadCareerPack } from './worldPreference';
 import { finalizeCampaignIfComplete } from '../orchestration/campaignFinalize';
 import type { MatchSessionCheckpoint } from '../orchestration/matchSession';
 import { HELP_COPY, INTRO_SEQUENCE, SCENE_COPY } from '../narrative';
@@ -262,7 +263,8 @@ export function App(): JSX.Element {
       await repo.init();
       await clearInProgressMatch(repo);
       const seed = await nextCareerSeed(repo);
-      const { roster, identities } = bootstrapRoster(seed);
+      const worldId = loadCareerPack().worldId;
+      const { roster, identities } = bootstrapRoster(seed, undefined, worldId);
       await repo.createCareer({
         seed,
         roster,
@@ -477,6 +479,8 @@ export function App(): JSX.Element {
           rosterPreamble={screen.rosterPreamble}
           identities={screen.identities}
           matches={screen.matches}
+          appointmentIndex={screen.act.appointmentIndex}
+          kingTauAbil={screen.act.kingTauAbil}
           {...(screen.checkpoint === undefined
             ? {}
             : { checkpoint: screen.checkpoint })}

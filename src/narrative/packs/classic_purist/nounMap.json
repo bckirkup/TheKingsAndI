@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "packId": "classic_purist",
+  "leader": {
+    "title": "Player",
+    "titleShort": "PLR",
+    "superior": "the King",
+    "institution": "the board",
+    "appointments": 3
+  },
+  "roster": {
+    "name": "set",
+    "member": "piece",
+    "memberPlural": "pieces",
+    "subordinateNouns": ["pawn", "the set", "the board"],
+    "departure": "forfeit",
+    "collective": "the set"
+  },
+  "roles": {
+    "Pawn": {
+      "noun": "Pawn",
+      "epithets": ["The Pawn", "the file", "the rank"]
+    },
+    "Knight": {
+      "noun": "Knight",
+      "epithets": ["The Knight", "the jump", "the flanks"]
+    },
+    "Bishop": {
+      "noun": "Bishop",
+      "epithets": ["The Bishop", "the diagonal", "the color"]
+    },
+    "Rook": {
+      "noun": "Rook",
+      "epithets": ["The Rook", "the file", "the rank"]
+    },
+    "Queen": {
+      "noun": "Queen",
+      "epithets": ["The Queen", "the board", "the strongest piece"]
+    },
+    "King": {
+      "noun": "King",
+      "epithets": ["The King", "the square", "the seat"]
+    }
+  },
+  "domain": {
+    "board": "the board",
+    "match": "the game",
+    "campaign": "the score sheet",
+    "career": "the games",
+    "order": "order",
+    "ordersGiven": "orders given",
+    "field": "the board",
+    "enemy": "the opposing set",
+    "square": "square",
+    "file": "file",
+    "rank": "rank"
+  },
+  "events": {
+    "refusal": "refusal",
+    "override": "forced move",
+    "desertion": "forfeit",
+    "quietQuit": "hollow move",
+    "sacrifice": "sacrifice",
+    "capture": "capture",
+    "rout": "resignation en masse",
+    "dismissal": "forfeiture",
+    "reinstatement": "reinstatement",
+    "suspension": "suspension",
+    "retirement": "retirement",
+    "grace": "a draw offered by fortune",
+    "promotion": "promotion",
+    "resignation": "resignation"
+  },
+  "verdicts": {
+    "win": "win",
+    "loss": "loss",
+    "draw": "draw",
+    "rout": "resignation en masse",
+    "dismissed": "forfeiture",
+    "abandoned": "abandoned"
+  },
+  "stages": {
+    "judgementSeat": "the score sheet",
+    "debrief": "the score sheet",
+    "audit": "the record",
+    "certificate": "the certificate",
+    "commendation": "note"
+  }
+}

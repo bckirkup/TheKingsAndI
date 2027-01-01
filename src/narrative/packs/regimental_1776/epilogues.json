@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "packId": "regimental_1776",
+  "terminals": {
+    "ongoing": {
+      "default": {
+        "headline": "The campaign continues.",
+        "paragraphs": [
+          "The orders still have a company behind the colors — for now."
+        ]
+      },
+      "acts": {
+        "1": {
+          "headline": "The first command continues.",
+          "paragraphs": [
+            "The roll is still being written. Every action is evidence the next colonel will read."
+          ]
+        },
+        "2": {
+          "headline": "The second command continues.",
+          "paragraphs": [
+            "The regiment has heard of you. The rest of the campaign decides what the company concludes."
+          ]
+        },
+        "3": {
+          "headline": "The final command continues.",
+          "paragraphs": [
+            "There is no fourth colonel. Whatever this action becomes is the ending."
+          ]
+        }
+      }
+    },
+    "checkmate": {
+      "default": {
+        "headline": "The field was lost. The line still held.",
+        "paragraphs": [
+          "The company marched where you pointed. The posts you chose would not hold. The soldiers are spent, not deserted: they kept the line into defeat."
+        ]
+      },
+      "acts": {
+        "1": {
+          "headline": "Outplayed in the first command.",
+          "paragraphs": [
+            "They kept the line into a losing post and stayed to the end. The failure was the ground."
+          ]
+        },
+        "2": {
+          "headline": "Outplayed in the second command.",
+          "paragraphs": [
+            "A company that knew the roll followed anyway, and lost. That following is a debt."
+          ]
+        },
+        "3": {
+          "headline": "Outplayed at the last command.",
+          "paragraphs": [
+            "Colonel Brass watched the company follow into checkmate. The career closes in an ordered defeat."
+          ]
+        }
+      }
+    },
+    "dismissal": {
+      "default": {
+        "headline": "Relieved.",
+        "paragraphs": [
+          "The company still wants the win. It no longer wants it under this hand. Colonel Brass takes the field. The roll will show whether the company fought better once the command changed."
+        ]
+      },
+      "readings": {
+        "lost_room": {
+          "headline": "You lost the company's trust.",
+          "paragraphs": [
+            "Under Colonel Brass, a shallower tactician with an unspent commission, the company played better than it did under you. The orders were worse and the result was better."
+          ]
+        },
+        "broke_roster": {
+          "headline": "You broke the company.",
+          "paragraphs": [
+            "Colonel Brass took the field and failed too. You left a company no command could hold. The empty posts are the roll."
+          ]
+        }
+      },
+      "acts": {
+        "1": {
+          "headline": "Relieved from the first command.",
+          "paragraphs": [
+            "Two colonels remain. What this company enters of you will be waiting at the next post."
+          ]
+        },
+        "2": {
+          "headline": "Relieved from the second command.",
+          "paragraphs": [
+            "One colonel remains. The next company will arrive already knowing how this action ended."
+          ]
+        },
+        "3": {
+          "headline": "Relieved at the last command.",
+          "paragraphs": [
+            "No colonel will open an action with you again. The company chose Colonel Brass over the hand."
+          ]
+        }
+      }
+    },
+    "rout": {
+      "default": {
+        "headline": "Rout.",
+        "paragraphs": [
+          "Desertion cascaded until only Colonel Brass remained. The company abandoned the field."
+        ]
+      },
+      "acts": {
+        "1": {
+          "headline": "Rout in the first command.",
+          "paragraphs": ["They did not wait. The desertions were the roll."]
+        },
+        "2": {
+          "headline": "Rout in the second command.",
+          "paragraphs": [
+            "A company that knew the roll left. The cascade is the accumulated action, priced."
+          ]
+        },
+        "3": {
+          "headline": "Rout at the last command.",
+          "paragraphs": [
+            "The final company left the field. No colonel remains to seat you, and no soldier remains to follow."
+          ]
+        }
+      }
+    },
+    "victory": {
+      "default": {
+        "headline": "Victory.",
+        "paragraphs": [
+          "The company's play outran your own ceiling. The line held well enough that the field itself carried the campaign."
+        ]
+      },
+      "acts": {
+        "1": {
+          "headline": "Victory in the first command.",
+          "paragraphs": [
+            "A new company outplayed the hand that ordered it. The next colonel will hold you to it."
+          ]
+        },
+        "2": {
+          "headline": "Victory in the second command.",
+          "paragraphs": [
+            "Twice the company has outrun the orders. The pattern is becoming a reputation the last post will already know."
+          ]
+        },
+        "3": {
+          "headline": "Victory at the last command.",
+          "paragraphs": [
+            "The career closes with a company that became more than the hand that led it."
+          ]
+        }
+      }
+    }
+  }
+}

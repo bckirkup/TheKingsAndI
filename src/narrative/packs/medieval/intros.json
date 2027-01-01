@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "packId": "medieval",
+  "actLabel": {
+    "first": "This is your first commission.",
+    "numbered": "This is commission number {act}."
+  },
+  "byAct": {
+    "1": {
+      "low": [
+        "The company has already judged the oath you bring. Prove it, or do not.",
+        "They read your commission and were not convinced. The field of honor will decide.",
+        "No one here asked for you, my lord. Every square you take will have to argue otherwise."
+      ],
+      "mid": [
+        "They will follow. For now. The field is set.",
+        "Your appointment surprised no one and convinced no one. Command anyway.",
+        "The Levies, Errants, and Castellans are watching, undecided. First commands weigh more than first impressions."
+      ],
+      "high": [
+        "They would walk into fire for the oath you keep. Do not waste it.",
+        "Your name arrived before you did — all of it good, all of it fragile.",
+        "They already believe, my lord. Belief like that is a debt; spend it well."
+      ]
+    },
+    "2": {
+      "low": [
+        "They have heard how the last commission went. The second Suzerain asks harder questions.",
+        "Word travels faster than commands. This company knows exactly what you cost.",
+        "A new Suzerain, an old record. They will not be fooled twice."
+      ],
+      "mid": [
+        "The second commission begins. They have heard stories; they wait to see which are true.",
+        "Another Suzerain, another company of doubt. The tally walks in ahead of you.",
+        "They know your name here. Whether that helps is up to the next trial of arms."
+      ],
+      "high": [
+        "The last commission survivors speak well of you. This company expects the same.",
+        "They asked for you by name — the second Suzerain honors what you built.",
+        "Your reputation carried across halls. Do not let it carry you past the work."
+      ]
+    },
+    "3": {
+      "low": [
+        "The last Suzerain will sit for you — once. This company has read everything.",
+        "Third commission, final patience. They agreed to see whether the stories were unfair.",
+        "No more Suzerains after this one, my lord. The company knows that as well as you do."
+      ],
+      "mid": [
+        "The final commission. They will follow a while longer — the alternative is worse.",
+        "One Suzerain left willing to start a trial with you. Everything now is evidence.",
+        "The third and last company. They are tired of lords; be something else."
+      ],
+      "high": [
+        "Even the last Suzerain has heard you are worth the risk. Do not make a liar of the tally.",
+        "The final commission, and still they hope. That hope is the rarest thing you own.",
+        "They saved the most patient Suzerain for last, because they wanted to believe in you."
+      ]
+    }
+  }
+}

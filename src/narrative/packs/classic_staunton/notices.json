@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "packId": "classic_staunton",
+  "notices": {
+    "dismissal": {
+      "title": "Asked to leave the seat",
+      "body": "Lord Blacksquare asks you to leave the chair. The club continues under that keeping. You remain, and you do not call the evening."
+    },
+    "suspension": {
+      "title": "Suspended",
+      "body": "You remain out of the chair. Lord Blacksquare keeps the table until the club will sit with you again."
+    },
+    "reinstatement.offer": {
+      "title": "Readmission offered",
+      "body": "Lord Blacksquare offers the chair again. Regard has recovered enough to compare the two evenings."
+    },
+    "reinstatement.accepted": {
+      "title": "Readmitted",
+      "body": "You return to the chair. The club now holds both books. Use the comparison."
+    },
+    "careerEnd": {
+      "title": "No further season",
+      "body": "No chair will open another evening with you. Three seasons heard the book, and none will seat you again."
+    },
+    "retirement": {
+      "title": "Retirement from the club",
+      "body": "{name} has sat as long as the evening allows. The {role} leaves the club for good."
+    },
+    "grace": {
+      "title": "Unlooked-for fortune",
+      "body": "Fortune finds {name} unearned. Some of the {role}'s burden lifts. It is not your courtesy, and not to your credit."
+    },
+    "freeAgentDecline": {
+      "title": "Declined invitation",
+      "body": "{name} will not join the table. A free member reads the same book the club reads."
+    },
+    "successionCoda": {
+      "title": "The chair without you",
+      "body": "Asked to leave the seat. Lord Blacksquare keeps the remainder. You watch."
+    },
+    "rout": {
+      "title": "Empty table",
+      "body": "The club has left the table. Only Lord Blacksquare remains. The evening cannot continue."
+    },
+    "quietQuit": {
+      "title": "Hollow play",
+      "body": "The call was played. The form was not. The member complied and withheld the rest."
+    },
+    "promotionAttained": {
+      "title": "Raising of standing",
+      "body": "{name} was raised to {role}. The walk down that file is the cause."
+    },
+    "firstRefusal.explainer": {
+      "title": "Why a call is declined",
+      "body": "Members judge from a limited view, not from the true score. The shortfall is sight, not discourtesy alone."
+    },
+    "certificate.citation": {
+      "title": "Certificate",
+      "body": "This certifies that career {careerId} closed under seed {seed}, with a book that can be replayed. The club remembers the evening."
+    },
+    "audit.empty": {
+      "title": "Quiet book",
+      "body": "Nothing worth entering happened this evening. That quiet is itself a finding."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "packId": "classic_staunton",
+  "version": 2,
+  "extends": "tactical-blueprint",
+  "description": "Classic Staunton voice pack for the Victorian club cast: Lord Blacksquare, Aunt Honoria, Brigadier Wall, Very Reverend Drift, Gussie Finch-Hatton, Under-Footman. Situation keys stay role-abstract; the pack re-skins nouns and lines only.",
+  "files": {
+    "nouns": "nounMap.json",
+    "names": "names.json",
+    "dialogue": "dialogue.json",
+    "intros": "intros.json",
+    "epilogues": "epilogues.json",
+    "notices": "notices.json",
+    "commendations": "commendations.json"
+  }
+}

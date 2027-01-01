@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "packId": "classic_staunton",
+  "actLabel": {
+    "first": "This is your first season at the club.",
+    "numbered": "This is season number {act}."
+  },
+  "byAct": {
+    "1": {
+      "low": [
+        "The club has already made up its mind. Prove it wrong, or do not.",
+        "They reviewed your book and were not impressed. The table will decide.",
+        "No member asked for you. Every chair you spend will have to argue otherwise."
+      ],
+      "mid": [
+        "They will follow. For now. The table is set.",
+        "Your arrival surprised no one and convinced no one. Call the evening anyway.",
+        "The Under-Footmen, Knights, and Brigadiers are watching. First calls weigh more than first impressions."
+      ],
+      "high": [
+        "They would sit a losing evening for you. Do not waste it.",
+        "Your name arrived before you did — all of it good, all of it fragile.",
+        "They already believe. Belief like that is a debt; spend it well."
+      ]
+    },
+    "2": {
+      "low": [
+        "They have heard how the last season went. Lord Blacksquare asks harder questions.",
+        "Club talk travels faster than calls. This table knows what you cost.",
+        "A new chair, an old record. They will not be fooled twice."
+      ],
+      "mid": [
+        "The second season begins. They have heard stories; they wait to see which are true.",
+        "Another chair, another club of doubt. The book walks in ahead of you.",
+        "They know your name here. Whether that helps is up to the next evening."
+      ],
+      "high": [
+        "The last season survivors speak well of you. This club expects the same.",
+        "They asked for you by name — the club honors what you built.",
+        "Your reputation carried across tables. Do not let it carry you past the work."
+      ]
+    },
+    "3": {
+      "low": [
+        "The last chair will seat you — once. This club has read everything.",
+        "Third season, final patience. They agreed to see whether the stories were unfair.",
+        "No more chairs after this one. The club knows that as well as you do."
+      ],
+      "mid": [
+        "The final season. They will follow a while longer — the alternative is worse.",
+        "One chair left willing to start an evening with you. Everything now is evidence.",
+        "The third and last club. They are tired of callers; be something else."
+      ],
+      "high": [
+        "Even the last chair has heard you are worth the risk. Do not make a liar of the book.",
+        "The final season, and still they hope. That hope is the rarest thing you own.",
+        "They saved the most patient chair for last."
+      ]
+    }
+  }
+}

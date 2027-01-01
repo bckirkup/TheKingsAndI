@@ -5,6 +5,7 @@ export {
   sanitizePieceLabel,
   situationFor,
   situationKeyFor,
+  type CaptureBeat,
   type CredenceReading,
   type DesertionGrievance,
   type DialogueCue,
@@ -14,8 +15,19 @@ export {
 export {
   allSituationKeys,
   DIALOGUE_LINES,
+  dialogueLinesFor,
   totalDialogueLineCount,
 } from './dialogueTree';
+export {
+  DEFAULT_WORLD_ID,
+  NARRATIVE_WORLD_IDS,
+  isNarrativeWorldId,
+  loadNarrativePack,
+  packExists,
+  shippedPackWorldIds,
+  type NarrativePack,
+  type NarrativeWorldId,
+} from './packLoader';
 export {
   MINIMUM_VARIANTS_PER_SITUATION,
   longestConsecutiveRepeat,
@@ -31,6 +43,7 @@ export {
 export {
   NOUN_MAP,
   noticeFor,
+  nounMapFor,
   renderNotice,
   type FixedNotice,
   type NoticeId,

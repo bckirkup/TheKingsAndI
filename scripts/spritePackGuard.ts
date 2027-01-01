@@ -3,6 +3,30 @@
  * Theme manifests name the files the board actually loads.
  */
 
+export const SHIP_TILE_WIDTH = 256;
+export const SHIP_TILE_HEIGHT = 320;
+
+export function themeShipTile(theme: unknown): {
+  readonly width: number;
+  readonly height: number;
+} {
+  if (typeof theme !== 'object' || theme === null) {
+    throw new Error('theme manifest is not an object');
+  }
+  const tile = (theme as { tile?: unknown }).tile;
+  if (typeof tile !== 'object' || tile === null) {
+    throw new Error('theme manifest has no tile');
+  }
+  const width = (tile as { width?: unknown }).width;
+  const height = (tile as { height?: unknown }).height;
+  if (width !== SHIP_TILE_WIDTH || height !== SHIP_TILE_HEIGHT) {
+    throw new Error(
+      `theme tile must be ${SHIP_TILE_WIDTH}x${SHIP_TILE_HEIGHT}, got ${String(width)}x${String(height)}`,
+    );
+  }
+  return { width: SHIP_TILE_WIDTH, height: SHIP_TILE_HEIGHT };
+}
+
 export function themeRequiredSpriteFiles(
   theme: unknown,
   packId: string,

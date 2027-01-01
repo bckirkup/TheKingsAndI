@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "packId": "medieval",
+  "leader": {
+    "title": "Lord",
+    "titleShort": "LD",
+    "superior": "the Suzerain",
+    "institution": "the court",
+    "appointments": 3
+  },
+  "roster": {
+    "name": "company",
+    "member": "sworn piece",
+    "memberPlural": "sworn pieces",
+    "subordinateNouns": ["levy", "the oath", "the hall"],
+    "departure": "breaking oath",
+    "collective": "the company"
+  },
+  "roles": {
+    "Pawn": {
+      "noun": "Levy",
+      "epithets": ["The Levy", "the oath-rank", "the sworn line"]
+    },
+    "Knight": {
+      "noun": "Errant",
+      "epithets": ["The Errant", "the ride", "the flanks"]
+    },
+    "Bishop": {
+      "noun": "Confessor",
+      "epithets": ["The Confessor", "the diagonals", "the cloth"]
+    },
+    "Rook": {
+      "noun": "Castellan",
+      "epithets": ["The Castellan", "the files", "the keep"]
+    },
+    "Queen": {
+      "noun": "Consort",
+      "epithets": ["The Consort", "the court", "the strongest oath"]
+    },
+    "King": {
+      "noun": "Suzerain",
+      "epithets": ["The Suzerain", "the seat", "the banner"]
+    }
+  },
+  "domain": {
+    "board": "the field of honor",
+    "match": "the trial of arms",
+    "campaign": "the commission",
+    "career": "the commissions",
+    "order": "command",
+    "ordersGiven": "commands given",
+    "field": "the field of honor",
+    "enemy": "the opposing host",
+    "square": "square",
+    "file": "file",
+    "rank": "rank"
+  },
+  "events": {
+    "refusal": "sworn refusal",
+    "override": "command against refusal",
+    "desertion": "breaking oath",
+    "quietQuit": "hollow service",
+    "sacrifice": "sworn sacrifice",
+    "capture": "taking",
+    "rout": "rout",
+    "dismissal": "release from service",
+    "reinstatement": "restoration",
+    "suspension": "suspension",
+    "retirement": "release from the roll",
+    "grace": "unlooked-for mercy",
+    "promotion": "raising of rank",
+    "resignation": "forswearing"
+  },
+  "verdicts": {
+    "win": "victory",
+    "loss": "defeat",
+    "draw": "stalemate",
+    "rout": "rout",
+    "dismissed": "release from service",
+    "abandoned": "abandoned"
+  },
+  "stages": {
+    "judgementSeat": "the tally",
+    "debrief": "the tally",
+    "audit": "the oath ledger",
+    "certificate": "the sealed tally",
+    "commendation": "honor"
+  }
+}

@@ -87,14 +87,7 @@ function foldEvent(
     case 'DESERTION':
       return [projectDesertion(board, event.pieceId)];
     case 'REFUSAL':
-      return [
-        {
-          type: 'mood',
-          pieceId: event.pieceId,
-          mood: 'defiant',
-          cause: 'the piece refused the order',
-        },
-      ];
+      return projectRefusal(event.pieceId);
     case 'OVERRIDE':
       return [
         {
@@ -148,6 +141,11 @@ function foldEvent(
           mood: 'smug',
           cause: 'the pawn reached the last rank',
         },
+        {
+          type: 'promote',
+          pieceId: event.pieceId,
+          cause: 'the pawn reached the last rank',
+        },
       ];
     case 'RELIEF':
       return [
@@ -169,8 +167,9 @@ function foldEvent(
     case 'BITTERNESS_FORMED':
     case 'SHAME_EXPOSURE':
       return [];
-    case 'PSYCH_DELTA':
     case 'GRIEF_MOURNING':
+      return [projectMourning(event)];
+    case 'PSYCH_DELTA':
     case 'POSTHUMOUS_CLASS_CREDIT':
     case 'SACRIFICE_WITNESSED':
     case 'ROSTER_BENCH':
@@ -246,6 +245,44 @@ function projectCapture(
     from: last.from,
     square: last.to,
   };
+}
+
+function projectRefusal(pieceId: string): readonly PresentationEvent[] {
+  const cause = 'the piece refused the order';
+  return [
+    { type: 'mutiny', pieceId, phase: 'shiver', cause },
+    { type: 'mutiny', pieceId, phase: 'back_turn', cause },
+    { type: 'mutiny', pieceId, phase: 'refuse', cause },
+    { type: 'mood', pieceId, mood: 'defiant', cause },
+  ];
+}
+
+function projectMourning(
+  event: Extract<MatchEvent, { t: 'GRIEF_MOURNING' }>,
+): PresentationEvent {
+  return {
+    type: 'mourn',
+    pieceId: event.pieceId,
+    mournedId: event.mournedId,
+    cause: griefCause(event.cause),
+  };
+}
+
+function griefCause(
+  cause: Extract<MatchEvent, { t: 'GRIEF_MOURNING' }>['cause'],
+): string {
+  switch (cause) {
+    case 'captured':
+      return 'a captured comrade is mourned';
+    case 'deserted':
+      return 'a departed comrade is mourned';
+    case 'career_ended':
+      return 'a finished career is mourned';
+    default: {
+      const unexpected: never = cause;
+      return unexpected;
+    }
+  }
 }
 
 function projectDesertion(

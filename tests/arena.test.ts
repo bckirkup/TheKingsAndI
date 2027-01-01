@@ -89,11 +89,13 @@ import {
 } from '../src/ui/arena/settings';
 import { StatusWindow } from '../src/ui/arena/StatusWindow';
 import {
+  clipFrameFile,
   parseThemeManifest,
   THEME_SET_IDS,
   type PresentationEvent,
   type PresentationPiece,
 } from '../src/ui/themeSlice/contract';
+import { selectBeatClips } from '../src/ui/arena/clips';
 import { captureScript, mutinyScript } from '../src/ui/themeSlice/feed';
 
 const manifest = parseThemeManifest(
@@ -775,5 +777,75 @@ describe('live arena adapter', () => {
       false,
     );
     expect(quiet?.facts[0]?.value).toBe('wary');
+  });
+});
+
+describe('arena clip selection', () => {
+  const capture: Parameters<typeof selectBeatClips>[0] = {
+    key: 'b3',
+    kind: 'capture',
+    pieceId: 'atk',
+    victimId: 'vic',
+    from: 'e2',
+    to: 'd3',
+  };
+
+  it('pairs victor and victim clips for a capture beat', () => {
+    expect(selectBeatClips(capture, false)).toEqual([
+      { kind: 'clip', pieceId: 'atk', clip: 'capture_victor' },
+      { kind: 'clip', pieceId: 'vic', clip: 'capture_victim' },
+    ]);
+  });
+
+  it('plays Classic Purist slide and tip for a move and a capture', () => {
+    expect(
+      selectBeatClips(
+        { key: 'b1', kind: 'move', pieceId: 'atk', from: 'e2', to: 'e4' },
+        false,
+        'classic_purist',
+      ),
+    ).toEqual([{ kind: 'clip', pieceId: 'atk', clip: 'slide' }]);
+    expect(selectBeatClips(capture, false, 'classic_purist')).toEqual([
+      { kind: 'clip', pieceId: 'atk', clip: 'slide' },
+      { kind: 'clip', pieceId: 'vic', clip: 'tip' },
+    ]);
+  });
+
+  it('selects the destination still when motion is reduced', () => {
+    expect(selectBeatClips(capture, true)).toEqual([
+      { kind: 'still', pieceId: 'atk' },
+      { kind: 'still', pieceId: 'vic' },
+    ]);
+    expect(
+      selectBeatClips(
+        { key: 'b1', kind: 'move', pieceId: 'atk', from: 'e2', to: 'e4' },
+        true,
+      ),
+    ).toEqual([{ kind: 'still', pieceId: 'atk' }]);
+  });
+
+  it('names an enemy by the theme role and keeps private bands off the lookup', () => {
+    const military = parseThemeManifest(
+      JSON.parse(
+        readFileSync('public/assets/themes/military/manifest.json', 'utf8'),
+      ),
+    );
+    const nameOf = makeNameLookup(new Map(), military, 'w');
+    const enemy = piece('x', 'b', 'e7', 'Pawn');
+    const roleName = military.pieces.find(
+      (entry) => entry.role === 'Pawn',
+    )?.name;
+    expect(roleName).toBeDefined();
+    expect(nameOf(enemy)).toBe(roleName);
+    expect(nameOf(enemy)).not.toMatch(/trust|morale|Enemy/i);
+  });
+
+  it('loads processed clip frames under the kebab-case pack names', () => {
+    expect(clipFrameFile('w', 'King', 'capture_victor', 1)).toBe(
+      'white-king-capture-victor-01.png',
+    );
+    expect(clipFrameFile('b', 'Pawn', 'capture_victim', 2)).toBe(
+      'black-pawn-capture-victim-02.png',
+    );
   });
 });

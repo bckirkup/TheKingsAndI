@@ -268,6 +268,8 @@ jobs:
           node-version: '20'
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Sprite pipeline tools
+        run: sudo apt-get update && sudo apt-get install -y imagemagick python3-pil
       - name: Run the heavy Vitest shard
         env:
           CI_TEST_SHARD: '1'
@@ -293,6 +295,8 @@ jobs:
           node-version: '20'
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Sprite pipeline tools
+        run: sudo apt-get update && sudo apt-get install -y imagemagick python3-pil
       - name: Run the filtered heavy Vitest tier
         env:
           VITEST_FILTER: ${{ inputs.vitest_filter }}

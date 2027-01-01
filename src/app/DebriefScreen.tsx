@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { campaignDebriefProse, type NarratedOutcome } from '../narrative';
+import { commendationCitation } from '../persistence/commendations';
+import { loadCareerPack } from './worldPreference';
+import { WorldChrome } from './WorldChromeBanner';
 import { CareerRepository } from '../persistence';
 import type { CampaignDebrief, MatchResult } from '../persistence';
 import { certificateToJson } from '../persistence/certificate';
@@ -47,6 +50,17 @@ export function DebriefScreen({
   if (error !== null) return <p>{error}</p>;
   if (debrief === null) return <p>Computing debrief…</p>;
 
+  let pack;
+  try {
+    pack = loadCareerPack();
+  } catch (cause) {
+    return (
+      <p role="alert">
+        {cause instanceof Error ? cause.message : 'World pack failed.'}
+      </p>
+    );
+  }
+
   const { transcript } = debrief;
 
   const prose = campaignDebriefProse({
@@ -83,12 +97,14 @@ export function DebriefScreen({
   const dismissalReading = dismissalReadingFor(debrief.matches);
   const epilogue = epilogueFor({
     terminal: debrief.actTerminalState,
+    worldId: pack.worldId,
     ...(dismissalReading === undefined ? {} : { dismissalReading }),
   });
 
   return (
     <section className="debrief-screen">
       <h1>Campaign debrief</h1>
+      <WorldChrome pack={pack} />
       <h2>{epilogue.headline}</h2>
       {epilogue.paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
@@ -242,6 +258,33 @@ export function DebriefScreen({
                 ))}
             </ul>
           </>
+        )}
+      </section>
+
+      <section className="debrief-screen__commendations">
+        <h2>{pack.nounMap.stages.commendation}</h2>
+        {debrief.commendations.awards.filter((award) => award.earned).length ===
+        0 ? (
+          <p>No commendation was earned.</p>
+        ) : (
+          <ul>
+            {debrief.commendations.awards
+              .filter((award) => award.earned)
+              .map((award) => (
+                <li key={award.id}>
+                  <strong>
+                    {pack.commendations.player[
+                      award.id as keyof typeof pack.commendations.player
+                    ]?.label ?? award.label}
+                  </strong>
+                  {': '}
+                  {commendationCitation(
+                    award.id as Parameters<typeof commendationCitation>[0],
+                    pack.worldId,
+                  )}
+                </li>
+              ))}
+          </ul>
         )}
       </section>
 
