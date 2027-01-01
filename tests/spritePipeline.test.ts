@@ -16,6 +16,19 @@ import {
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+async function imageMagickConvert(): Promise<{
+  readonly cmd: string;
+  readonly prefix: readonly string[];
+}> {
+  try {
+    await run('magick', ['-version']);
+    return { cmd: 'magick', prefix: [] };
+  } catch {
+    await run('convert', ['-version']);
+    return { cmd: 'convert', prefix: [] };
+  }
+}
+
 async function alphaCentroidY(path: string): Promise<number> {
   const { stdout } = await run('python3', [
     '-c',
@@ -92,9 +105,11 @@ describe('clip sequence crop', () => {
     await mkdir(inputDir, { recursive: true });
     try {
       const drops = [24, 72, 120, 168];
+      const magick = await imageMagickConvert();
       for (const [frame, y] of drops.entries()) {
         const name = `white-king-place-${String(frame).padStart(2, '0')}.png`;
-        await run('convert', [
+        await run(magick.cmd, [
+          ...magick.prefix,
           '-size',
           '240x300',
           'xc:none',
