@@ -1,4 +1,8 @@
-import epiloguesPack from '../narrative/packs/military/epilogues.json';
+import {
+  DEFAULT_WORLD_ID,
+  loadNarrativePack,
+  type EpiloguesPackFile,
+} from '../narrative/packLoader';
 import type { MatchResult, ActTerminalState } from '../persistence/types';
 
 export function classifyMatchResult(input: {
@@ -40,6 +44,8 @@ export interface EpilogueInput {
   readonly act?: number;
   /** Only consulted when terminal === 'dismissal' (ADR 0022 §6). */
   readonly dismissalReading?: DismissalReading;
+  /** Pack world; omitted → military, so old callers keep the previous voice. */
+  readonly worldId?: string;
 }
 
 type EpilogueAct = '1' | '2' | '3';
@@ -52,6 +58,9 @@ function epilogueAct(act: number | undefined): EpilogueAct | null {
 }
 
 export function epilogueFor(input: EpilogueInput): Epilogue {
+  const epiloguesPack = loadNarrativePack(
+    input.worldId ?? DEFAULT_WORLD_ID,
+  ).epilogues;
   const entry = epiloguesPack.terminals[input.terminal];
   if (input.terminal === 'dismissal' && input.dismissalReading !== undefined) {
     return epiloguesPack.terminals.dismissal.readings[input.dismissalReading];
@@ -96,12 +105,16 @@ export function dismissalReadingFor(
   return mean(successor) >= mean(mine) ? 'lost_room' : 'broke_roster';
 }
 
+function defaultEpilogues(): EpiloguesPackFile {
+  return loadNarrativePack().epilogues;
+}
+
 export const EPILOGUE_BY_TERMINAL: Record<ActTerminalState, string> = {
-  ongoing: epilogueText(epiloguesPack.terminals.ongoing.default),
-  checkmate: epilogueText(epiloguesPack.terminals.checkmate.default),
-  dismissal: epilogueText(epiloguesPack.terminals.dismissal.default),
-  rout: epilogueText(epiloguesPack.terminals.rout.default),
-  victory: epilogueText(epiloguesPack.terminals.victory.default),
+  ongoing: epilogueText(defaultEpilogues().terminals.ongoing.default),
+  checkmate: epilogueText(defaultEpilogues().terminals.checkmate.default),
+  dismissal: epilogueText(defaultEpilogues().terminals.dismissal.default),
+  rout: epilogueText(defaultEpilogues().terminals.rout.default),
+  victory: epilogueText(defaultEpilogues().terminals.victory.default),
 };
 
 /** @deprecated Use EPILOGUE_BY_TERMINAL */

@@ -1,6 +1,7 @@
 import type { PieceRole, MoveResponseVerdict } from '../psychology';
 
-import { DIALOGUE_LINES, type SituationKey } from './dialogueTree';
+import { dialogueLinesFor, type SituationKey } from './dialogueTree';
+import { DEFAULT_WORLD_ID } from './packLoader';
 
 export type { SituationKey } from './dialogueTree';
 
@@ -146,14 +147,17 @@ export function sanitizePieceLabel(label: string): string {
     .join('');
 }
 
-export function lineFor(request: NarrationRequest): string {
+export function lineFor(
+  request: NarrationRequest,
+  worldId: string = DEFAULT_WORLD_ID,
+): string {
   const situation = situationFor(
     request.cue,
     request.trust,
     request.cue.verdict,
     request.credence,
   );
-  const variants = DIALOGUE_LINES[situation];
+  const variants = dialogueLinesFor(worldId)[situation];
   const template = pickVariant(
     variants,
     request.seed,

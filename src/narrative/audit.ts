@@ -1,5 +1,5 @@
 import { credenceBand } from './authoredProvider';
-import introsPack from './packs/military/intros.json';
+import { DEFAULT_WORLD_ID, loadNarrativePack } from './packLoader';
 import type { MatchEvent, PieceRole } from '../psychology';
 
 /**
@@ -331,7 +331,7 @@ export interface IntroProseInput {
   readonly act: number;
 }
 
-type IntroAct = keyof typeof introsPack.byAct;
+type IntroAct = keyof ReturnType<typeof loadNarrativePack>['intros']['byAct'];
 
 function introAct(act: number): IntroAct {
   if (act <= 1) return '1';
@@ -343,18 +343,26 @@ function introAct(act: number): IntroAct {
 export function narratorIntroVariants(
   act: number,
   mandate: number,
+  worldId: string = DEFAULT_WORLD_ID,
 ): readonly string[] {
-  return introsPack.byAct[introAct(act)][credenceBand(mandate)];
+  return loadNarrativePack(worldId).intros.byAct[introAct(act)][
+    credenceBand(mandate)
+  ];
 }
 
 export function narratorIntro(
-  input: IntroProseInput & { readonly variant?: number },
+  input: IntroProseInput & {
+    readonly variant?: number;
+    readonly worldId?: string;
+  },
 ): string {
+  const worldId = input.worldId ?? DEFAULT_WORLD_ID;
+  const introsPack = loadNarrativePack(worldId).intros;
   const actNote =
     input.act <= 1
       ? introsPack.actLabel.first
       : introsPack.actLabel.numbered.replaceAll('{act}', String(input.act));
-  const variants = narratorIntroVariants(input.act, input.mandate);
+  const variants = narratorIntroVariants(input.act, input.mandate, worldId);
   const index = Math.abs(input.variant ?? 0) % variants.length;
   return `${actNote} ${variants[index] ?? variants[0] ?? ''}`;
 }

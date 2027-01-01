@@ -1,8 +1,12 @@
 import type { PieceRole } from '../psychology';
 
-import dialoguePack from './packs/military/dialogue.json';
+import {
+  DEFAULT_WORLD_ID,
+  loadNarrativePack,
+  type DialoguePackFile,
+} from './packLoader';
 
-export type SituationKey = keyof typeof dialoguePack.situations;
+export type SituationKey = keyof DialoguePackFile['situations'];
 
 const ROLES: readonly PieceRole[] = [
   'Pawn',
@@ -24,7 +28,7 @@ function expandForRoles(stems: readonly string[]): readonly string[] {
 }
 
 function expandSituations(
-  situations: Record<SituationKey, readonly string[]>,
+  situations: DialoguePackFile['situations'],
 ): Record<SituationKey, readonly string[]> {
   const expanded = {} as Record<SituationKey, readonly string[]>;
   for (const key of Object.keys(situations) as SituationKey[]) {
@@ -33,17 +37,38 @@ function expandSituations(
   return expanded;
 }
 
-/** Authored dialogue leaves expanded per role from the active pack (M4.5, ADR 0023). */
-export const DIALOGUE_LINES: Record<SituationKey, readonly string[]> =
-  expandSituations(dialoguePack.situations);
+const expandedByWorld = new Map<
+  string,
+  Record<SituationKey, readonly string[]>
+>();
 
-export function totalDialogueLineCount(): number {
-  return Object.values(DIALOGUE_LINES).reduce(
+/** Expanded dialogue leaves for a world. Omitted world id → military. */
+export function dialogueLinesFor(
+  worldId: string = DEFAULT_WORLD_ID,
+): Record<SituationKey, readonly string[]> {
+  const cached = expandedByWorld.get(worldId);
+  if (cached !== undefined) return cached;
+  const pack = loadNarrativePack(worldId);
+  const expanded = expandSituations(pack.dialogue.situations);
+  expandedByWorld.set(worldId, expanded);
+  return expanded;
+}
+
+/** Authored dialogue leaves expanded per role from the default pack (M4.5, ADR 0023). */
+export const DIALOGUE_LINES: Record<SituationKey, readonly string[]> =
+  dialogueLinesFor();
+
+export function totalDialogueLineCount(
+  worldId: string = DEFAULT_WORLD_ID,
+): number {
+  return Object.values(dialogueLinesFor(worldId)).reduce(
     (sum, lines) => sum + lines.length,
     0,
   );
 }
 
-export function allSituationKeys(): readonly SituationKey[] {
-  return Object.keys(DIALOGUE_LINES) as SituationKey[];
+export function allSituationKeys(
+  worldId: string = DEFAULT_WORLD_ID,
+): readonly SituationKey[] {
+  return Object.keys(dialogueLinesFor(worldId)) as SituationKey[];
 }
