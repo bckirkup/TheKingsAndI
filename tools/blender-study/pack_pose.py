@@ -2,9 +2,9 @@
 
 Study builders still author an idle pose per role. During a pack render the
 current game mood is installed here so every newly built Mood picks up the
-matching `moods.py` face and body pose, while grip arms stay on the role's
-props. One-cast sets recolor cloth, leather, metal, and wood for the black
-side. Regimental 1776 keeps its two authored casts.
+matching `moods.py` face and body pose, while the role's authored arms stay
+on its props. One-cast sets recolor cloth, leather, metal, and wood for the
+black side. Regimental 1776 keeps its two authored casts.
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ CURRENT_SIDE = "white"
 CURRENT_SET = "military"
 _SKIP_OVERLAY = False
 _HOOKED = False
+_PALETTE_PATCHED = False
+_PALETTE_ORIG: dict = {}
 
 # Names that should keep their authored colour on the black side.
 _KEEP_PREFIXES = (
@@ -47,12 +49,15 @@ _BLACK_SHIFT = {
 
 
 def overlay_mood(base: Mood, mood_name: str) -> Mood:
-    """Port a `moods.py` pose onto a role's authored idle pose."""
+    """Port a `moods.py` face and body onto a role's authored idle pose.
+
+    Study roles hold their own props (swagger stick, shell, book, rifle) with
+    grip, brace, raise, or carry arms. Those arms stay; `moods.py` arms are
+    musket poses and must not replace them.
+    """
     if mood_name == "idle" or mood_name not in MOODS:
         return base
     src = MOODS[mood_name]
-    right = base.right if base.right.hand == "grip" else src.right
-    left = base.left if base.left.hand == "grip" else src.left
     return replace(
         base,
         face=src.face,
@@ -61,8 +66,6 @@ def overlay_mood(base: Mood, mood_name: str) -> Mood:
         stance=src.stance,
         crouch=src.crouch,
         cap_tilt=src.cap_tilt,
-        right=right,
-        left=left,
     )
 
 
@@ -80,18 +83,117 @@ def blacken_hex(color: str, set_id: str) -> str:
     return "#" + "".join(f"{c:02x}" for c in out)
 
 
-def wrap_palette_for_side(pal, set_id: str, side: str) -> None:
-    """Recolor newly created materials when rendering a one-cast black side."""
+def _restore_palette_patches() -> None:
+    global _PALETTE_PATCHED
+    if not _PALETTE_PATCHED:
+        return
+    from materials import Palette
+
+    import wardrobe as w
+
+    Palette._new = _PALETTE_ORIG["new"]
+    Palette._ramp = _PALETTE_ORIG["ramp"]
+    Palette.cloth = _PALETTE_ORIG["cloth"]
+    Palette.woodgrain = _PALETTE_ORIG["woodgrain"]
+    Palette.hairmat = _PALETTE_ORIG["hairmat"]
+    w.textured = _PALETTE_ORIG["textured"]
+    _PALETTE_PATCHED = False
+
+
+def install_side_palette(set_id: str, side: str) -> None:
+    """Patch Palette factories so a one-cast black side darkens cloth ramps.
+
+    Detail-3 cloth, wood, and textured surfaces overwrite Base Color with a
+    ramp built from the original hex strings, so darkening `_new` alone leaves
+    the black side looking like the white side. Patch before `Palette()`.
+    """
+    global _PALETTE_PATCHED
+    _restore_palette_patches()
     if side != "black" or set_id == "regimental_1776":
         return
-    orig_new = pal._new
+    from materials import Palette
 
-    def _new(name, color, rough, metal=0.0):
-        if not _keep_material(str(name)):
-            color = blacken_hex(color, set_id)
-        return orig_new(name, color, rough, metal)
+    import wardrobe as w
 
-    pal._new = _new
+    _PALETTE_ORIG.update(
+        {
+            "new": Palette._new,
+            "ramp": Palette._ramp,
+            "cloth": Palette.cloth,
+            "woodgrain": Palette.woodgrain,
+            "hairmat": Palette.hairmat,
+            "textured": w.textured,
+        }
+    )
+
+    def dark(name: str, color: str) -> str:
+        if _keep_material(str(name)):
+            return color
+        return blacken_hex(color, set_id)
+
+    orig_new = Palette._new
+    orig_ramp = Palette._ramp
+    orig_cloth = Palette.cloth
+    orig_wood = Palette.woodgrain
+    orig_hair = Palette.hairmat
+    orig_textured = w.textured
+    last_name = {"value": ""}
+
+    def _new(self, name, color, rough, metal=0.0):
+        last_name["value"] = str(name)
+        return orig_new(self, name, dark(name, color), rough, metal)
+
+    def _ramp(self, nt, fac, a, b, lo=0.35, hi=0.65):
+        name = last_name["value"]
+        return orig_ramp(self, nt, fac, dark(name, a), dark(name, b), lo, hi)
+
+    def _with_orig_factories(self, fn):
+        self._new = orig_new.__get__(self, Palette)
+        self._ramp = orig_ramp.__get__(self, Palette)
+        try:
+            return fn()
+        finally:
+            self._new = _new.__get__(self, Palette)
+            self._ramp = _ramp.__get__(self, Palette)
+
+    def cloth(self, name, a, b):
+        return _with_orig_factories(
+            self, lambda: orig_cloth(self, name, dark(name, a), dark(name, b))
+        )
+
+    def woodgrain(self, name, a, b, rough=0.38):
+        return _with_orig_factories(
+            self, lambda: orig_wood(self, name, dark(name, a), dark(name, b), rough)
+        )
+
+    def hairmat(self, name, a, b):
+        return _with_orig_factories(
+            self, lambda: orig_hair(self, name, dark(name, a), dark(name, b))
+        )
+
+    def textured(pal, name, a, c, rough=0.7, scale=12, bump=0.6, kind="noise"):
+        pal._new = orig_new.__get__(pal, Palette)
+        pal._ramp = orig_ramp.__get__(pal, Palette)
+        try:
+            return orig_textured(
+                pal, name, dark(name, a), dark(name, c), rough, scale, bump, kind
+            )
+        finally:
+            pal._new = _new.__get__(pal, Palette)
+            pal._ramp = _ramp.__get__(pal, Palette)
+
+    Palette._new = _new
+    Palette._ramp = _ramp
+    Palette.cloth = cloth
+    Palette.woodgrain = woodgrain
+    Palette.hairmat = hairmat
+    w.textured = textured
+    _PALETTE_PATCHED = True
+
+
+def wrap_palette_for_side(pal, set_id: str, side: str) -> None:
+    """Compatibility wrapper: palette factories must be patched before Palette()."""
+    install_side_palette(set_id, side)
 
 
 def install(mood_name: str, side: str, set_id: str) -> None:
@@ -124,6 +226,31 @@ def _overlay_unhooked(base: Mood, mood_name: str) -> Mood:
         return overlay_mood(base, mood_name)
     finally:
         _SKIP_OVERLAY = False
+
+
+def fit_pack_figure(set_id: str, side: str, role: str) -> None:
+    """Shrink musket figures whose mood poses leave the locked board frame.
+
+    Hessian bishop and pawn, and the Continental militiaman, carry a full-length
+    musket. Smug, panicked, and mutinous poses push the barrel or bayonet
+    through the 512×640 pack frame. Scaling the assembled figure about the
+    origin keeps the idle silhouette family and brings those stills inside
+    the camera. The sprite pipeline then trims and fits the tile as usual.
+    """
+    scale = None
+    if set_id == "regimental_1776" and side == "black" and role in ("bishop", "pawn"):
+        scale = 0.78
+    elif set_id == "regimental_1776" and side == "white" and role == "pawn":
+        scale = 0.95
+    if scale is None:
+        return
+    import bpy
+    from mathutils import Matrix
+
+    shrink = Matrix.Scale(scale, 4)
+    for obj in bpy.context.scene.objects:
+        if obj.parent is None:
+            obj.matrix_world = shrink @ obj.matrix_world
 
 
 def apply_purist_mood(mood_name: str) -> None:

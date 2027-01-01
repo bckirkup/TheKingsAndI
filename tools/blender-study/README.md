@@ -79,7 +79,7 @@ to keep the generated `.blend` scene.
 
 - `render_study.py`: command line, camera, and lighting.
 - `render_pack.py`: locked board-camera pack renderer for game filenames.
-- `pack_pose.py`: mood overlay and black-side palettes for pack renders.
+- `pack_pose.py`: mood overlay (face and body from `moods.py`; authored arms stay on the role's props) and black-side palettes for pack renders.
 - `hessian.py`, `continental.py`: the cast for each Regimental 1776 side.
 - `military.py`, `medieval.py`, `corporate.py`, `victorian.py`, `purist.py`:
   the casts for the other sets.

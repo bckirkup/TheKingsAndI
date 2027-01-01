@@ -167,7 +167,7 @@ def arms(b, pal, mood, sleeve, cuff=None, gloves=None, thick=1.0, bell=0.0, inse
             b.tube(f"Cuff{s}", path[35:], lambda t: r + 0.004, cuff, n=28, m=6)
         dirv = (path[-1] - path[-4]).normalized()
         if arm.hand == "grip":
-            at, axis = arm.hold
+            at, axis = arm.hold or (mood.grip, mood.barrel)
             g._grip(b, pal, s, path[-1], V(at), V(axis).normalized(), grip_l if s > 0 else 0.026)
         else:
             g._hand(b, pal, s, path[-1], dirv, replace(arm, scale=arm.scale * hand))

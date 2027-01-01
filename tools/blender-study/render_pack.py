@@ -121,7 +121,7 @@ def render_jobs(args: argparse.Namespace, planned) -> None:
 
     from materials import Palette
     from meshkit import Builder
-    from pack_pose import apply_purist_mood, install, wrap_palette_for_side
+    from pack_pose import apply_purist_mood, fit_pack_figure, install, install_side_palette
     from render_study import VIEWS, add_light, setup_render
 
     if VIEWS["board"] != BOARD_VIEW:
@@ -133,13 +133,14 @@ def render_jobs(args: argparse.Namespace, planned) -> None:
 
     for set_id, side, role, mood, name in planned:
         install(mood, side, set_id)
+        install_side_palette(set_id, side)
         scene = setup_render(args.samples)
         module = importlib.import_module(study_module(set_id, side))
         pal = Palette(args.detail)
-        wrap_palette_for_side(pal, set_id, side)
         module.CAST[role](Builder(args.detail), pal, mood)
         if set_id == "classic_purist":
             apply_purist_mood(mood)
+        fit_pack_figure(set_id, side, role)
 
         rig = bpy.data.objects.new("LightRig", None)
         scene.collection.objects.link(rig)
