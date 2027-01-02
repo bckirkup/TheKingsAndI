@@ -63,3 +63,17 @@ export {
   type MatchProseInput,
   type NarratedOutcome,
 } from './audit';
+export {
+  HELP_COPY,
+  INTRO_SEQUENCE,
+  REQUIRED_HELP_KEYS,
+  REQUIRED_SCENE_KEYS,
+  SCENE_COPY,
+  type HelpCopy,
+  type HelpTopic,
+  type IntroFrame,
+  type IntroPhase,
+  type IntroSequenceCopy,
+  type SceneBeat,
+  type SceneCopy,
+} from './shellCopy';

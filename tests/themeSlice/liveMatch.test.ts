@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { seedFromBoard, studioFromMatch } from '../../src/app/liveMatchStudio';
+import {
+  openingStudioSeed,
+  seedFromBoard,
+  studioFromMatch,
+} from '../../src/app/liveMatchStudio';
 import { LivingBoard } from '../../src/chess';
 import type { MatchEvent } from '../../src/psychology';
 
@@ -140,5 +144,50 @@ describe('live match studio', () => {
     expect(state.pieces.find((piece) => piece.id === enemy.id)?.knowledge).toBe(
       'sure',
     );
+  });
+
+  it('replays opening battle-chat moves from the starting seed after resume', () => {
+    const opening = openingStudioSeed('w', undefined);
+    const board = LivingBoard.standard();
+    const pawn = board.pieceAt('e2');
+    if (pawn === undefined) throw new Error('missing e2 pawn');
+    board.applySan('e4');
+    const events: MatchEvent[] = [
+      {
+        t: 'MOVE',
+        ply: 1,
+        san: 'e4',
+        pieceId: pawn.id,
+        verdict: 'COMPLIANT_EXECUTION',
+      },
+    ];
+    const restoredSeed = seedFromBoard(board);
+    const fromOpening = studioFromMatch({
+      seed: opening,
+      events,
+      board,
+      observation: [],
+      playerSide: 'w',
+    });
+    const fromRestored = studioFromMatch({
+      seed: restoredSeed,
+      events,
+      board,
+      observation: [],
+      playerSide: 'w',
+    });
+    expect(opening.fen).toBe(LivingBoard.standard().fen());
+    expect(
+      fromOpening.pieces.find((piece) => piece.id === pawn.id)?.square,
+    ).toBe('e4');
+    expect(
+      fromRestored.pieces.find((piece) => piece.id === pawn.id)?.square,
+    ).toBe('e4');
+    expect(fromOpening.speech.map((item) => item.quipId)).toEqual([
+      'move_line',
+    ]);
+    expect(fromRestored.speech.map((item) => item.quipId)).not.toEqual([
+      'move_line',
+    ]);
   });
 });

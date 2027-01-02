@@ -23,6 +23,14 @@ import { comparePieceIds } from '../core/ids';
  * every move, capture, castle, promotion, and en passant.
  */
 
+/** Serializable living-board state for match save/resume. */
+export interface LivingBoardCheckpoint {
+  readonly fen: string;
+  readonly identityMap: Readonly<Record<string, PieceId>>;
+  readonly plyCount: number;
+  readonly positionCounts: Readonly<Record<string, number>>;
+}
+
 export class IllegalMoveError extends Error {
   constructor(intent: MoveIntent) {
     super(
@@ -312,6 +320,76 @@ export class LivingBoard {
       if (id !== undefined) map[square] = id;
     }
     return map;
+  }
+
+  /** Position, identities, ply, and repetition counts for a session save. */
+  checkpoint(): LivingBoardCheckpoint {
+    const positionCounts: Record<string, number> = {};
+    for (const hash of [...this.positionCounts.keys()].sort(compareCodeUnits)) {
+      const count = this.positionCounts.get(hash);
+      if (count !== undefined) positionCounts[hash] = count;
+    }
+    return {
+      fen: this.fen(),
+      identityMap: this.identityMap(),
+      plyCount: this.plyCount,
+      positionCounts,
+    };
+  }
+
+  /**
+   * Rebuild a board from a checkpoint. Identities come from the saved map,
+   * never from a fresh mint, so a resumed match keeps the same pieces.
+   */
+  static restore(checkpoint: LivingBoardCheckpoint): LivingBoard {
+    const chess = new Chess(checkpoint.fen);
+    const idBySquare = new Map<Square, PieceId>();
+    const squareById = new Map<PieceId, Square>();
+    const roleById = new Map<PieceId, Role>();
+    const sideById = new Map<PieceId, Side>();
+    for (const row of chess.board()) {
+      for (const entry of row) {
+        if (entry === null) continue;
+        const square = entry.square;
+        const id = checkpoint.identityMap[square];
+        if (id === undefined) {
+          throw new IdentityError(
+            `Checkpoint is missing an identity on ${square}`,
+          );
+        }
+        if (squareById.has(id)) {
+          throw new IdentityError(`Duplicate PieceId in checkpoint: ${id}`);
+        }
+        idBySquare.set(square, id);
+        squareById.set(id, square);
+        roleById.set(id, roleOfGlyph(entry.type));
+        sideById.set(id, entry.color);
+      }
+    }
+    const positionCounts = new Map<string, number>();
+    for (const [hash, count] of Object.entries(checkpoint.positionCounts)) {
+      if (!Number.isInteger(count) || count < 1) {
+        throw new RangeError(`Invalid repetition count for ${hash}`);
+      }
+      positionCounts.set(hash, count);
+    }
+    if (positionCounts.size === 0) {
+      positionCounts.set(chess.hash(), 1);
+    }
+    if (!Number.isInteger(checkpoint.plyCount) || checkpoint.plyCount < 0) {
+      throw new RangeError(
+        'Checkpoint ply count must be a non-negative integer.',
+      );
+    }
+    return new LivingBoard(
+      chess,
+      idBySquare,
+      squareById,
+      roleById,
+      sideById,
+      positionCounts,
+      checkpoint.plyCount,
+    );
   }
 
   /** Enemy pieces attacking `square`, sorted by `PieceId`. */

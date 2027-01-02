@@ -20,6 +20,9 @@ Situation keys stay role-abstract; packs rename nouns and lines only.
 | Commendation labels + citations (8 player, 4 facilitator) | `commendations.json` | `PLAYER_LABELS`, `commendationCitation` | Live |
 | Squad name pool (≥48, pack-specific; existing careers keep stored names) | `names.json` | `squadNamesFor` in careerBootstrap | Live |
 | Noun map (leader/roster/roles/domain/events/verdicts/stages) | `nounMap.json` | `nounMapFor`; the schema every pack must cover | Data (accessible) |
+| Appointment scene beats | `scene.json` | `SCENE_COPY` → first-run / replay scene | Live (military pack) |
+| In-app help topics | `help.json` | `HELP_COPY` → Help panel | Live (military pack) |
+| Opening gathering stills, captions, film and score paths | `introSequence.json` | `INTRO_SEQUENCE` → intro surface | Live (military pack; film and synthesized score shipped) |
 
 ### Role nouns by pack
 
@@ -46,7 +49,8 @@ Situation keys stay role-abstract; packs rename nouns and lines only.
 |---|---|
 | Refusal/override/desertion/quiet-quit panels + divergence explainer | `src/ui/panels/VerdictPanels.tsx` |
 | Phase labels, succession coda, rout panel | `src/app/MatchScreen.tsx` |
-| Campaign hub tagline, suspension notice, reinstatement offer | `src/app/CampaignHub.tsx` |
+| Campaign hub tagline, suspension notice, reinstatement offer, save/resume/new career | `src/app/CampaignHub.tsx` |
+| Session chrome, confirm leave/new career | `src/app/App.tsx`, `src/ui/shell/` |
 | Debrief section headers, certificate button | `src/app/DebriefScreen.tsx` |
 
 Panel and screen copy is keyed, canonical text — candidates to converge into

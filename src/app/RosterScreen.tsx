@@ -24,7 +24,7 @@ import {
 } from '../ui/qualitativeLabels';
 import { loadCareerPack } from './worldPreference';
 import { roleNoun } from './worldChrome';
-import { WorldChrome } from './WorldChrome';
+import { WorldChrome } from './WorldChromeBanner';
 
 export interface RosterScreenProps {
   readonly roster: readonly StoredPieceState[];

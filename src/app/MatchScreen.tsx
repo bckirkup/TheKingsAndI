@@ -13,6 +13,7 @@ import type {
 } from '../persistence';
 import {
   MatchSession,
+  type MatchSessionCheckpoint,
   type MatchSessionSnapshot,
 } from '../orchestration/matchSession';
 import { projectOwnRosterObservation } from '../orchestration/observation';
@@ -33,11 +34,11 @@ import {
 } from '../ui/themeSlice/contract';
 import { loadCareerPack } from './worldPreference';
 import { roleNoun, themeIdForWorld } from './worldChrome';
-import { WorldChrome } from './WorldChrome';
+import { WorldChrome } from './WorldChromeBanner';
 import { JuiceBoard } from '../ui/themeSlice/JuiceBoard';
 import '../ui/themeSlice/themeSlice.css';
 import {
-  seedFromBoard,
+  openingStudioSeed,
   studioFromMatch,
   type MatchStudioSeed,
 } from './liveMatchStudio';
@@ -82,6 +83,7 @@ function useMatchSession(
   opponentArchetype: OpponentArchetype,
   rosterPreamble: readonly MatchEvent[],
   matchIndex: number,
+  checkpoint: MatchSessionCheckpoint | undefined,
 ): {
   readonly snapshot: MatchSessionSnapshot;
   readonly session: MatchSession;
@@ -103,6 +105,7 @@ function useMatchSession(
         }),
     opponentArchetype,
     rosterPreamble,
+    ...(checkpoint === undefined ? {} : { checkpoint }),
   });
   const session = sessionRef.current;
   const [, setRevision] = useState(0);
@@ -121,8 +124,16 @@ export interface MatchScreenProps {
   readonly matches?: readonly MatchRecord[];
   readonly appointmentIndex?: number;
   readonly kingTauAbil?: number;
-  /** Present for an exhibition match, which opens in the arena. */
+  /** Exhibition matches open in the arena and keep their own Leave control. */
+  readonly exhibition?: boolean;
   readonly onExit?: () => void;
+  /** When true, Leave lives in the session bar and is omitted from the board. */
+  readonly chromeOwnsLeave?: boolean;
+  readonly checkpoint?: MatchSessionCheckpoint;
+  readonly initialLocalChat?: readonly ChatLine[];
+  readonly onCheckpoint?: (checkpoint: MatchSessionCheckpoint) => void;
+  readonly onLocalChat?: (lines: readonly ChatLine[]) => void;
+  readonly onCanCheckpoint?: (canCheckpoint: boolean) => void;
   readonly onMatchFinished?: (input: {
     readonly events: MatchSessionSnapshot['events'];
     readonly rosterEnd: StoredPieceState[];
@@ -146,7 +157,14 @@ export function MatchScreen({
   matches = [],
   appointmentIndex = 1,
   kingTauAbil = 50,
+  exhibition = false,
   onExit,
+  chromeOwnsLeave = false,
+  checkpoint,
+  initialLocalChat = [],
+  onCheckpoint,
+  onLocalChat,
+  onCanCheckpoint,
   onMatchFinished,
 }: MatchScreenProps): JSX.Element {
   const packLoad = useMemo(() => {
@@ -169,17 +187,21 @@ export function MatchScreen({
     opponentArchetype,
     rosterPreamble,
     matchIndex,
+    checkpoint,
   );
   const { board, roster, phase, pending, dialogueCue, playerSide } = snapshot;
   const [reported, setReported] = useState(false);
-  const [arenaChat, setArenaChat] = useState<readonly ChatLine[]>([]);
+  const [arenaChat, setArenaChat] =
+    useState<readonly ChatLine[]>(initialLocalChat);
   const [view, setView] = useState<MatchView>(() =>
-    onExit === undefined ? loadMatchView() : 'arena',
+    exhibition ? 'arena' : loadMatchView(),
   );
   const switchView = (next: MatchView): void => {
     setView(next);
-    if (onExit === undefined) saveMatchView(next);
+    if (!exhibition) saveMatchView(next);
   };
+  const leaveHandler =
+    chromeOwnsLeave || onExit === undefined ? undefined : onExit;
   const themeId: ThemeSetId =
     pack === null ? 'military' : themeIdForWorld(pack.worldId);
   const [manifest, setManifest] = useState<ThemeManifest | null>(null);
@@ -193,7 +215,16 @@ export function MatchScreen({
           worldId: pack.worldId,
         });
   const studioSeed = useRef<MatchStudioSeed | null>(null);
-  studioSeed.current ??= seedFromBoard(board);
+  studioSeed.current ??= openingStudioSeed(
+    playerSide,
+    initialLineup?.map(stripStoredStatus),
+  );
+
+  useEffect(() => {
+    void session.settleRestoredTurn().then(() => {
+      refresh();
+    });
+  }, [session]);
   const reducedMotion = usePrefersReducedMotion();
   const speechBornAt = useRef(Date.now());
   const seenSpeech = useRef(0);
@@ -380,7 +411,25 @@ export function MatchScreen({
     snapshot.winScore,
   ]);
 
-  const exhibition = onExit === undefined ? {} : { onExit };
+  useEffect(() => {
+    onCanCheckpoint?.(session.canCheckpoint());
+    if (onCheckpoint === undefined || !session.canCheckpoint()) return;
+    onCheckpoint(session.checkpoint());
+  }, [
+    onCanCheckpoint,
+    onCheckpoint,
+    session,
+    snapshot.ply,
+    snapshot.phase,
+    snapshot.pending,
+    snapshot.events.length,
+  ]);
+
+  useEffect(() => {
+    onLocalChat?.(arenaChat);
+  }, [arenaChat, onLocalChat]);
+
+  const exitProps = leaveHandler === undefined ? {} : { onExit: leaveHandler };
   if (pack === null) {
     return (
       <section className="match-screen" role="alert">
@@ -401,9 +450,7 @@ export function MatchScreen({
         identities={identities}
         dialogue={dialogueLine}
         phase={phaseLabel(phase, playerSide, () => board.turn())}
-        subtitle={
-          onExit === undefined ? `Match ${String(matchIndex)}` : 'Exhibition'
-        }
+        subtitle={exhibition ? 'Exhibition' : `Match ${String(matchIndex)}`}
         interactive={interactive}
         themeId={themeId}
         worldId={pack.worldId}
@@ -418,7 +465,7 @@ export function MatchScreen({
         }}
         local={arenaChat}
         onLocal={setArenaChat}
-        {...exhibition}
+        {...exitProps}
       />
     );
   }
@@ -450,8 +497,8 @@ export function MatchScreen({
           >
             Arena view
           </button>
-          {onExit === undefined ? null : (
-            <button type="button" className="btn" onClick={onExit}>
+          {leaveHandler === undefined ? null : (
+            <button type="button" className="btn" onClick={leaveHandler}>
               Leave
             </button>
           )}

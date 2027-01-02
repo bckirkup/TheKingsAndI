@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "packId": "military",
+  "title": "How command works",
+  "closeLabel": "Close help",
+  "topics": [
+    {
+      "key": "help.command",
+      "title": "Giving an order",
+      "body": "Select one of your pieces, then a lit square. You may also type an order in the arena chat. The piece hears the order and answers from its own reading of the board."
+    },
+    {
+      "key": "help.refusal",
+      "title": "When a piece refuses",
+      "body": "A refusal is not a lost turn. The piece stands, names a cause, and waits. Choose another order, or insist. The board is never left unplayable."
+    },
+    {
+      "key": "help.override",
+      "title": "Forcing a refused order",
+      "body": "Override plays the refused move. The piece obeys. Witnesses see that you insisted. Trust and willingness can fall, and the cost is remembered after the match."
+    },
+    {
+      "key": "help.desertion",
+      "title": "When a piece walks away",
+      "body": "Desertion removes the piece for this match. The King does not desert. A departure can cascade. You cannot talk a deserter back onto the board in the same match."
+    },
+    {
+      "key": "help.sight",
+      "title": "What you can and cannot see",
+      "body": "You see names, roles, and how a piece speaks of trust and effort — in words, not figures. You do not see the hidden arithmetic, the enemy's private state, or the engine's true evaluation. Testimony may be a rationalization; it must still name a cause."
+    },
+    {
+      "key": "help.save",
+      "title": "Saving",
+      "body": "The career is kept on this device as you play. Save writes the campaign and, during a match, the last settled position. An order still being judged is not saved: the engine finishes a ply as one closed round, and a half-judged order is abandoned rather than stored. Closing the tab after a save can resume the same match, including the arena chat from that settled position."
+    },
+    {
+      "key": "help.exit",
+      "title": "Leaving",
+      "body": "Leave, in the session bar, returns you to the campaign table. If a match is unfinished, you will be asked to save the last settled position or to abandon the unfinished match. Abandoned match progress is lost; the campaign record of finished matches remains."
+    },
+    {
+      "key": "help.intro",
+      "title": "The introduction",
+      "body": "The opening is a gathering: the pieces dress the board, take their places, and wait to meet you. The film and score are made for this game, including public-domain fragments arranged as a quiet prelude. Skip on the gathering continues to the appointment. Replay either from the campaign table or from this help. Captions stay on, including the musical beats. Sound starts muted until you press Play or Unmute. Reduced motion holds a still instead of advancing on its own."
+    }
+  ]
+}

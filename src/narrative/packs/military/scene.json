@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "packId": "military",
+  "title": "The appointment",
+  "skipLabel": "Skip introduction",
+  "continueLabel": "Continue",
+  "beginLabel": "Take command",
+  "replayLabel": "Replay the introduction",
+  "beats": [
+    {
+      "key": "scene.appointment",
+      "kicker": "The court",
+      "title": "You are appointed",
+      "body": "They have been waiting. The King seats you as Commander. The army on the board is not a set of wooden pieces. Each one has a name, a memory, and a view of whether you deserve to be followed."
+    },
+    {
+      "key": "scene.living_roster",
+      "kicker": "The roster",
+      "title": "They remember",
+      "body": "A pawn who was spent last match is still that pawn. Rank matters. Bonds matter. What you did to one of them is already being told to the others."
+    },
+    {
+      "key": "scene.command",
+      "kicker": "Orders",
+      "title": "You command; they decide",
+      "body": "Select a piece, then a square. The order is yours. Whether it is carried out is theirs. Counsel is advice. The move you command is the move that is played — if they will play it."
+    },
+    {
+      "key": "scene.refusal",
+      "kicker": "Refusal",
+      "title": "An order may be refused",
+      "body": "A piece that does not trust the order will say so and stand. Refusal costs no turn. You may choose another order. The board is never stuck."
+    },
+    {
+      "key": "scene.override",
+      "kicker": "Insistence",
+      "title": "You may force the order",
+      "body": "You can override a refusal. The piece will move. The room will see it. Insistence spends something that does not come back on its own."
+    },
+    {
+      "key": "scene.desertion",
+      "kicker": "The line",
+      "title": "A piece may walk away",
+      "body": "Push far enough and a piece leaves the board for the rest of the match. They do not change sides. They simply will not serve. One departure can start another."
+    },
+    {
+      "key": "scene.leadership",
+      "kicker": "Command",
+      "title": "Leadership is the game",
+      "body": "Winning the board and keeping an army willing to fight are not the same task. You will not be shown the arithmetic. You will hear what they say, and you will live with what they do."
+    }
+  ]
+}

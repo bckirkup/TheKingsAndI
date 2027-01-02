@@ -18,6 +18,9 @@ const PACK_FILES = [
   'nounMap.json',
 ] as const;
 const EXTRA_SOURCES = [
+  'src/narrative/packs/military/scene.json',
+  'src/narrative/packs/military/help.json',
+  'src/narrative/packs/military/introSequence.json',
   'src/narrative/audit.ts',
   'src/persistence/certificate.ts',
 ] as const;

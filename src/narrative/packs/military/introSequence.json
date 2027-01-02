@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "packId": "military",
+  "title": "The Kings and I",
+  "subtitle": "Before the first order",
+  "placeholderNotice": "Placeholder gathering — authored stills, captions, and timed beats. Used only when the opening film is unavailable.",
+  "audioNotice": "Synthesized opening: an original gathering remixed with public-domain fragments, then the appointment theme. Playback starts muted until you press Play or Unmute.",
+  "expectedVideo": {
+    "webm": "/assets/intro/opening.webm",
+    "mp4": "/assets/intro/opening.mp4",
+    "captions": "/assets/intro/opening.vtt",
+    "poster": "/assets/packs/military/white-king-idle.png"
+  },
+  "expectedAudio": {
+    "gathering": "/assets/intro/gathering.wav",
+    "theme": "/assets/intro/theme.wav"
+  },
+  "playLabel": "Play",
+  "pauseLabel": "Pause",
+  "skipLabel": "Skip",
+  "replayLabel": "Replay introduction",
+  "captionsLabel": "Captions",
+  "muteLabel": "Mute",
+  "unmuteLabel": "Unmute",
+  "frames": [
+    {
+      "key": "intro.gathering.quiet",
+      "phase": "gathering",
+      "still": "/assets/packs/military/white-king-idle.png",
+      "ensemble": ["/assets/packs/military/white-king-idle.png"],
+      "caption": "The hall is quiet. The board is dressed, and the commander's seat is still empty.",
+      "scoreBeat": "A low D drone enters. The hall is almost empty.",
+      "holdMs": 3200
+    },
+    {
+      "key": "intro.gathering.line",
+      "phase": "gathering",
+      "still": "/assets/packs/military/white-pawn-idle.png",
+      "ensemble": [
+        "/assets/packs/military/white-pawn-idle.png",
+        "/assets/packs/military/white-pawn-defiant.png",
+        "/assets/packs/military/white-pawn-smug.png"
+      ],
+      "caption": "The line takes its places. Aethelgard checks the file. Baldric does not look at the empty chair yet.",
+      "scoreBeat": "Scattered pitches and a broken Bach figure search for the note.",
+      "holdMs": 3400
+    },
+    {
+      "key": "intro.gathering.places",
+      "phase": "gathering",
+      "still": "/assets/packs/military/white-knight-idle.png",
+      "ensemble": [
+        "/assets/packs/military/white-knight-idle.png",
+        "/assets/packs/military/white-bishop-idle.png",
+        "/assets/packs/military/white-rook-idle.png"
+      ],
+      "caption": "Riders, clergy, and towers find their squares. Small private preparations: a strap, a glance, a remembered slight.",
+      "scoreBeat": "More voices find their squares. The drone holds.",
+      "holdMs": 3400
+    },
+    {
+      "key": "intro.gathering.preparing",
+      "phase": "gathering",
+      "still": "/assets/packs/military/white-queen-idle.png",
+      "ensemble": [
+        "/assets/packs/military/white-queen-smug.png",
+        "/assets/packs/military/white-rook-smug.png",
+        "/assets/packs/military/white-bishop-defiant.png"
+      ],
+      "caption": "Helena settles the strongest arm. Isolde counts who stood beside her last time. No one is wood.",
+      "scoreBeat": "A short ragtime pickup, then the searching notes thin out.",
+      "holdMs": 3400
+    },
+    {
+      "key": "intro.gathering.waiting",
+      "phase": "gathering",
+      "still": "/assets/packs/military/white-king-defiant.png",
+      "ensemble": [
+        "/assets/packs/military/white-pawn-idle.png",
+        "/assets/packs/military/white-knight-idle.png",
+        "/assets/packs/military/white-queen-idle.png",
+        "/assets/packs/military/white-king-idle.png",
+        "/assets/packs/military/black-king-idle.png"
+      ],
+      "caption": "They look toward the empty commander seat. Across the board, another army is doing the same. Everyone is waiting to meet the players.",
+      "scoreBeat": "The gathering holds on D, waiting.",
+      "holdMs": 3800
+    },
+    {
+      "key": "intro.theme.begin",
+      "phase": "theme",
+      "still": "/assets/packs/military/white-king-idle.png",
+      "ensemble": [
+        "/assets/packs/military/white-pawn-idle.png",
+        "/assets/packs/military/white-knight-idle.png",
+        "/assets/packs/military/white-bishop-idle.png",
+        "/assets/packs/military/white-rook-idle.png",
+        "/assets/packs/military/white-queen-idle.png",
+        "/assets/packs/military/white-king-idle.png"
+      ],
+      "caption": "The gathering ends. The appointment begins. Sacrifice and command.",
+      "scoreBeat": "The appointment theme begins: D, A, G, F, E, D, then a short cadence and an open fifth.",
+      "holdMs": 3600
+    }
+  ]
+}

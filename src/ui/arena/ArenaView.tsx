@@ -16,6 +16,7 @@ import {
   type ThemeManifest,
   type ThemeSetId,
 } from '../themeSlice/contract';
+import { shellModalOpen } from '../shell/modalGuard';
 import { CameraPad, LayoutDrawer } from './ArenaControls';
 import { ArenaStage, PieceArt, type SpeechBubble } from './ArenaStage';
 import { IconButton } from './ArenaWindow';
@@ -358,6 +359,7 @@ export function ArenaView(props: ArenaViewProps): JSX.Element {
   onKey.current = (event) => {
     const el = event.target as HTMLElement;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (shellModalOpen()) return;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
     if (event.key === 'Escape') {
       setConfirming(null);

@@ -5,7 +5,7 @@ import {
   type NarratedOutcome,
 } from '../narrative';
 import { loadCareerPack } from './worldPreference';
-import { WorldChrome } from './WorldChrome';
+import { WorldChrome } from './WorldChromeBanner';
 import type { MatchRecord, MatchResult } from '../persistence';
 import type { PieceRole } from '../psychology';
 

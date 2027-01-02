@@ -14,6 +14,7 @@ import {
 } from '../ui/theme/tacticalBlueprint';
 
 import './tacticalBlueprint.css';
+import '../ui/shell/shell.css';
 
 export function ThemeProvider({
   children,

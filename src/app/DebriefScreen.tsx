@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { campaignDebriefProse, type NarratedOutcome } from '../narrative';
 import { commendationCitation } from '../persistence/commendations';
 import { loadCareerPack } from './worldPreference';
-import { WorldChrome } from './WorldChrome';
+import { WorldChrome } from './WorldChromeBanner';
 import { CareerRepository } from '../persistence';
 import type { CampaignDebrief, MatchResult } from '../persistence';
 import { certificateToJson } from '../persistence/certificate';

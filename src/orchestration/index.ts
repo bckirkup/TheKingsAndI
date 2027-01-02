@@ -31,6 +31,7 @@ export { endpointFor } from './privateEvaluation';
 export { MatchSession } from './matchSession';
 export type {
   MatchPhase,
+  MatchSessionCheckpoint,
   MatchSessionConfig,
   MatchSessionSnapshot,
   PendingVerdict,
